@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { categoryService } from '../../services';
 import { Category } from '../../types';
@@ -15,10 +15,12 @@ import {
   Zap,
   Shirt,
   HeartPulse,
-  ChevronLeft,
-  ChevronRight
+  Wine,
+  Scale,
+  Palette,
+  Laptop,
+  Store,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 
 const ICON_MAP: Record<string, React.ElementType> = {
   Apple,
@@ -30,14 +32,25 @@ const ICON_MAP: Record<string, React.ElementType> = {
   Home,
   Zap,
   Shirt,
-  HeartPulse
+  HeartPulse,
+  Wine,
+  Scale,
+  Palette,
+  Laptop,
+  Store,
+  fashion: Shirt,
+  food: Apple,
+  liquor: Wine,
+  scale: Scale,
+  weighing: Scale,
+  handicrafts: Palette,
+  electronics: Zap,
 };
 
 export default function CategoryBar() {
   const { language, t } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -65,13 +78,6 @@ export default function CategoryBar() {
       window.removeEventListener('categories:updated', handleCategoriesUpdated);
     };
   }, []);
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const offset = direction === 'left' ? -260 : 260;
-      scrollRef.current.scrollBy({ left: offset, behavior: 'smooth' });
-    }
-  };
 
   const currentPath = location.pathname;
 
@@ -101,104 +107,80 @@ export default function CategoryBar() {
     return uniqueCategories;
   }, [categories]);
 
+  const resolveIcon = (cat: Category) => {
+    if (cat.icon && ICON_MAP[cat.icon]) return ICON_MAP[cat.icon];
+    const slugLower = (cat.slug || '').toLowerCase();
+    for (const [key, icon] of Object.entries(ICON_MAP)) {
+      if (slugLower.includes(key)) return icon;
+    }
+    return Package;
+  };
+
   return (
-    <div className="bg-white dark:bg-[#0b0f19] border-b border-slate-200/80 dark:border-slate-800 py-3 relative shadow-2xs transition-colors duration-200 select-none">
-      <div className="w-full px-4 sm:px-6 lg:px-10 relative">
-        
-        {/* Scroll Left Button */}
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.88 }}
-          onClick={() => scroll('left')}
-          aria-label="Scroll categories left"
-          className="hidden md:flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white dark:bg-slate-800 shadow-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+    <nav
+      aria-label="Category Navigation"
+      className="w-full bg-transparent transition-colors duration-200 select-none"
+    >
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-start gap-2.5 overflow-x-auto no-scrollbar">
+        {/* All Stores Pill */}
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
+            currentPath === '/'
+              ? 'bg-[#0F172A] text-white dark:bg-[#059669] shadow-xs'
+              : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-emerald-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+          aria-current={currentPath === '/' ? 'page' : undefined}
         >
-          <ChevronLeft className="w-4 h-4" />
-        </motion.button>
-
-        {/* Scrollable Container with Kinetic Feel */}
-        <div
-          ref={scrollRef}
-          className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth px-1 py-0.5"
-        >
-          {/* All Stores Pill */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={() => navigate('/')}
-            className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
-              currentPath === '/'
-                ? 'text-white'
-                : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700'
+          <Store
+            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors ${
+              currentPath === '/' ? 'text-white' : 'text-[#009640]'
             }`}
-          >
-            {currentPath === '/' && (
-              <motion.div
-                layoutId="activeCategoryPill"
-                className="absolute inset-0 bg-slate-900 dark:bg-emerald-600 rounded-xl shadow-xs"
-                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              />
-            )}
-            <span className="relative z-10">{t('catbar.allStores')}</span>
-          </motion.button>
+          />
+          <span>{t('catbar.allStores') || 'All Stores'}</span>
+        </button>
 
-          {loading ? (
-            Array.from({ length: 8 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-10 w-32 bg-slate-100 dark:bg-slate-800 rounded-xl animate-pulse shrink-0"
-              />
-            ))
-          ) : (
-            (displayCategories || []).map((cat) => {
-              const IconComp = ICON_MAP[cat.icon] || Package;
-              const isActive = currentPath === `/category/${cat.slug}`;
+        {loading ? (
+          Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-9 w-24 sm:w-28 bg-slate-200/70 dark:bg-slate-800/60 rounded-full animate-pulse shrink-0"
+            />
+          ))
+        ) : (
+          (displayCategories || []).map((cat) => {
+            const IconComp = resolveIcon(cat);
+            const isActive =
+              currentPath === `/category/${cat.slug}` ||
+              currentPath === `/categories/${cat.slug}` ||
+              currentPath === `/departments/${cat.slug}`;
 
-              return (
-                <motion.button
-                  key={cat.id}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.94 }}
-                  onClick={() => navigate(`/category/${cat.slug}`)}
-                  className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    isActive
-                      ? 'text-white'
-                      : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => navigate(`/category/${cat.slug}`)}
+                className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
+                  isActive
+                    ? 'bg-[#0F172A] text-white dark:bg-[#059669] shadow-xs'
+                    : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-emerald-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <IconComp
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors ${
+                    isActive ? 'text-white' : 'text-[#009640]'
                   }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeCategoryPill"
-                      className="absolute inset-0 bg-emerald-600 rounded-xl shadow-xs"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                  <IconComp
-                    className={`relative z-10 w-4 h-4 transition-colors ${
-                      isActive ? 'text-white' : 'text-emerald-700 dark:text-emerald-400'
-                    }`}
-                  />
-                  <span className="relative z-10">
-                    {translateCategoryName(cat.slug, cat.name, language)}
-                  </span>
-                </motion.button>
-              );
-            })
-          )}
-        </div>
-
-        {/* Scroll Right Button */}
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.88 }}
-          onClick={() => scroll('right')}
-          aria-label="Scroll categories right"
-          className="hidden md:flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white dark:bg-slate-800 shadow-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </motion.button>
-
+                />
+                <span className="whitespace-nowrap">
+                  {translateCategoryName(cat.slug, cat.name, language)}
+                </span>
+              </button>
+            );
+          })
+        )}
       </div>
-    </div>
+    </nav>
   );
 }

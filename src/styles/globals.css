@@ -5,6 +5,16 @@
 @import "./themes.css";
 
 @theme {
+  --color-brand-red: #EA2825;
+  --color-brand-red-hover: #D01E1B;
+  --color-brand-green: #009640;
+  --color-brand-green-hover: #008237;
+  --color-brand-dark: #18181B;
+  --color-oyo-red: #EA2825;
+  --color-oyo-red-hover: #D01E1B;
+  --color-oyo-green: #009640;
+  --color-oyo-green-hover: #008237;
+  --color-oyo-dark: #18181B;
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.4;
   --text-sm: 1rem;

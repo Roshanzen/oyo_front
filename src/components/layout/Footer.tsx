@@ -5,6 +5,7 @@ import { useApp } from '../../context';
 import { categoryService } from '../../services';
 import { Category } from '../../types';
 import { translateCategoryName } from '../../i18n';
+import BrandLogo from '../common/BrandLogo';
 
 export default function Footer() {
   const { setBecomeSellerModalOpen, publicSettings, t, language } = useApp();
@@ -47,14 +48,9 @@ export default function Footer() {
       <div className="w-full px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-extrabold text-base">
-                O
-              </div>
-              <span className="font-extrabold text-xl text-white font-display">
-                {supportInfo?.brandName || 'OyoPasal'}
-              </span>
-            </div>
+            <Link to="/" className="inline-flex items-center mb-3 group" aria-label="OyoPasal Home">
+              <BrandLogo variant="header" height={42} inverted />
+            </Link>
             <p className="text-sm text-slate-400 leading-relaxed">
               {supportInfo?.tagline || t('home.footerTagline')}
             </p>

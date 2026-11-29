@@ -21,14 +21,17 @@ interface CustomerLayoutProps {
 export default function CustomerLayout({ children, showCategoryBar = true }: CustomerLayoutProps) {
   return (
     <div className="w-full min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
-      <Header />
-      {showCategoryBar && (
-        <ErrorBoundary fallbackTitle="Category navigation unavailable">
-          <CategoryBar />
-        </ErrorBoundary>
-      )}
+      {/* Unified Sticky Header: Main Navigation + Attached Category Strip */}
+      <div className="sticky top-0 z-50 w-full bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors duration-200">
+        <Header />
+        {showCategoryBar && (
+          <ErrorBoundary fallbackTitle="Category navigation unavailable">
+            <CategoryBar />
+          </ErrorBoundary>
+        )}
+      </div>
 
-      <main className="flex-1 w-full">
+      <main className="flex-1 w-full pt-4">
         {children || <Outlet />}
       </main>
 

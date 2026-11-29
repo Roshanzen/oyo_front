@@ -79,7 +79,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <div className="flex items-center justify-between absolute top-4 left-4 right-4 z-10 pointer-events-none">
         <div className="flex flex-col gap-1 items-start">
           {(product.discount_percentage || 0) > 0 && (
-            <span className="bg-emerald-600 text-white font-extrabold text-xs tracking-tight px-2.5 py-0.5 rounded-md shadow-xs">
+            <span className="bg-[#EA2825] text-white font-extrabold text-xs tracking-tight px-2.5 py-0.5 rounded-md shadow-xs">
               {t('pdp.offBadge', { pct: product.discount_percentage || 0 })}
             </span>
           )}

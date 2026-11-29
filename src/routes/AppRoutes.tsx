@@ -19,12 +19,15 @@ const TrackApplicationPage = lazy(() => import('../pages/seller/TrackApplication
 const VendorActivationPage = lazy(() => import('../pages/seller/VendorActivationPage'));
 const CustomerPrivacyPolicyPage = lazy(() => import('../pages/legal/CustomerPrivacyPolicyPage'));
 const VendorPrivacyPolicyPage = lazy(() => import('../pages/legal/VendorPrivacyPolicyPage'));
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 
 function PageFallback() {
   return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-slate-500">
-      <div className="w-8 h-8 border-3 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-      <span className="text-xs font-medium text-slate-400">Loading OyoPasal...</span>
+      <div className="w-8 h-8 border-3 border-[#009640] border-t-[#EA2825] rounded-full animate-spin" />
+      <span className="text-xs font-semibold text-slate-500">
+        Loading <span className="text-[#EA2825] font-extrabold">Oyo</span><span className="text-[#009640] font-extrabold">Pasal</span>...
+      </span>
     </div>
   );
 }
@@ -64,6 +67,9 @@ export function AppRoutes() {
             </SellerRoute>
           }
         />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signin" element={<LoginPage />} />
+        <Route path="/register" element={<LoginPage />} />
         <Route path="/admin" element={<AdminPortalPage />} />
         <Route path="/rider" element={<RiderPortalPage />} />
         <Route path="*" element={<HomePage />} />

@@ -112,9 +112,9 @@ export default function Header() {
   const cartTotal = cart ? cart.total : 0;
 
   return (
-    <header className="sticky top-0 z-40 bg-white dark:bg-[#0b101b] border-b border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors duration-200">
-      <div className="w-full px-3 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
-        <div className="flex flex-wrap md:flex-nowrap items-center gap-x-3 sm:gap-x-4 gap-y-2.5 py-2.5 md:py-0 md:h-[76px]">
+    <header className="w-full bg-transparent border-b border-slate-200/60 dark:border-slate-800/60 transition-colors duration-200">
+      <div className="w-full px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
+        <div className="flex flex-wrap md:flex-nowrap items-center gap-x-3.5 sm:gap-x-4 gap-y-3 py-3.5 md:py-0 md:h-[84px]">
           {/* 1. Brand Logo */}
           <Link
             to="/"
@@ -202,7 +202,7 @@ export default function Header() {
               >
                 <Heart
                   className={`w-5 h-5 stroke-[1.8] transition-colors ${wishlistIds.length > 0
-                      ? 'fill-rose-500 text-rose-500'
+                      ? 'fill-[#EA2825] text-[#EA2825]'
                       : 'text-[#111827] dark:text-slate-200'
                     }`}
                 />
@@ -214,7 +214,7 @@ export default function Header() {
                       animate={{ scale: [1, 1.25, 1], opacity: 1 }}
                       exit={{ scale: 0.6, opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                      className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-500 text-white font-black text-[11px] leading-none flex items-center justify-center border-2 border-white dark:border-[#0b101b] tabular-nums shadow-xs"
+                      className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#EA2825] text-white font-black text-[11px] leading-none flex items-center justify-center border-2 border-white dark:border-[#0b101b] tabular-nums shadow-xs"
                     >
                       {wishlistIds.length}
                     </motion.span>

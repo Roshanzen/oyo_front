@@ -1,6 +1,12 @@
 :root {
   --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
-  --oyopasal-brand-primary: #059669;
+  --oyopasal-red: #EA2825;
+  --oyopasal-red-hover: #D01E1B;
+  --oyopasal-green: #009640;
+  --oyopasal-green-hover: #008237;
+  --oyopasal-dark: #18181B;
+  --oyopasal-brand-primary: #009640;
+  --oyopasal-brand-secondary: #EA2825;
   --oyopasal-brand-accent: #f59e0b;
 }

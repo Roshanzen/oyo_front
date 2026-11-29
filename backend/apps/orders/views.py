@@ -9,7 +9,8 @@ from drf_spectacular.utils import extend_schema, OpenApiParameter
 from apps.common.permissions import IsVendor, IsOperationsAdmin, IsSuperAdmin
 from apps.common.utils import is_valid_uuid
 from apps.customers.models import Address
-from apps.orders.models import Order, VendorSubOrder
+from apps.orders.models import Order, VendorSubOrder, OrderStatus
+from rest_framework import serializers
 from apps.orders.serializers import (
     OrderDetailSerializer,
     OrderListSerializer,
@@ -142,9 +143,15 @@ class CustomerCheckoutView(APIView):
                 'success': False,
                 'error': {'code': 'CHECKOUT_FAILED', 'message': str(e)}
             }, status=status.HTTP_400_BAD_REQUEST)
+        except serializers.ValidationError as e:
+            msg = e.detail if hasattr(e, 'detail') else str(e)
+            return Response({
+                'success': False,
+                'error': {'code': 'VALIDATION_ERROR', 'message': str(msg)}
+            }, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             import logging
-            logging.getLogger(__name__).exception("Checkout processing error")
+            logging.getLogger(__name__).exception("Checkout processing error: %s", e)
             return Response({
                 'success': False,
                 'error': {'code': 'CHECKOUT_ERROR', 'message': f'Unable to complete order: {str(e)}'}

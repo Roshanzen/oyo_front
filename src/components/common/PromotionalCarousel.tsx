@@ -294,7 +294,7 @@ export default function PromotionalCarousel({
                   <motion.div
                     animate={{
                       width: isActive ? 22 : 6,
-                      backgroundColor: isActive ? '#10B981' : 'rgba(255, 255, 255, 0.45)',
+                      backgroundColor: isActive ? '#009640' : 'rgba(255, 255, 255, 0.45)',
                     }}
                     transition={{ type: 'spring', stiffness: 350, damping: 25 }}
                     className="h-1.5 rounded-full"
