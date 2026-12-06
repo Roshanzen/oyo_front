@@ -64,7 +64,7 @@ class ChatErrorBoundary extends React.Component<{ children: React.ReactNode }, {
           onClick={() => this.setState({ hasError: false })}
           className="fixed bottom-20 sm:bottom-6 right-5 z-40 flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-full shadow-xl text-sm font-bold cursor-pointer"
         >
-          <Sparkles className="w-4 h-4 text-amber-300" />
+          <Sparkles className="w-4 h-4 text-amber-700" />
           <span>Reload OyoPasal AI</span>
         </button>
       );
@@ -178,7 +178,7 @@ const ChatConciergeInner: React.FC = () => {
             </div>
 
                 {/* Tooltip on hover: "Ask OyoPasal AI" */}
-                <div className="pointer-events-none absolute -top-8.5 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center px-2.5 py-1 rounded-lg bg-slate-900/95 text-white text-[11px] font-bold whitespace-nowrap shadow-xl border border-emerald-500/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50">
+                <div className="pointer-events-none absolute -top-8.5 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center px-2.5 py-1 rounded-lg bg-white text-slate-900 text-[11px] font-bold whitespace-nowrap shadow-xl border border-emerald-500/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50">
                   <span className="flex items-center gap-1">
                     <span>Ask OyoPasal AI</span>
                     <Sparkles className="w-3 h-3 text-[#FACC15] fill-[#FACC15]" />
@@ -196,7 +196,7 @@ const ChatConciergeInner: React.FC = () => {
                 className={`fixed z-[52] ${isMinimized
                     ? 'bottom-20 sm:bottom-6 right-4 sm:right-5 w-80'
                     : 'bottom-4 sm:bottom-6 right-3 sm:right-6 w-[calc(100vw-24px)] sm:w-[480px] md:w-[500px] max-w-[520px] h-[min(650px,90vh)]'
-                  } bg-white dark:bg-[#111726] rounded-[24px] shadow-2xl border border-emerald-900/20 dark:border-slate-800 flex flex-col overflow-hidden opacity-100`}
+                  } bg-white rounded-[24px] shadow-2xl border border-emerald-200 flex flex-col overflow-hidden opacity-100`}
               >
                 {/* Redesigned Emerald-to-Forest Gradient Header */}
                 <div
@@ -231,7 +231,7 @@ const ChatConciergeInner: React.FC = () => {
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
                           <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-xs" />
                         </span>
-                        <span className="text-[11px] sm:text-xs font-semibold text-emerald-200/90 tracking-wide">
+                        <span className="text-[11px] sm:text-xs font-semibold text-emerald-800 tracking-wide">
                           Online
                         </span>
                       </div>
@@ -311,18 +311,18 @@ const ChatConciergeInner: React.FC = () => {
 
                 {!isMinimized && (
                   <>
-                    <div className="px-3.5 py-2 bg-emerald-50/90 dark:bg-emerald-950/40 border-b border-emerald-200/70 dark:border-emerald-900/50 flex items-center justify-between gap-2 text-xs">
+                    <div className="px-3.5 py-2 bg-emerald-50/90 border-b border-emerald-200/70 flex items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <Navigation className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span className="text-slate-600 dark:text-slate-300 shrink-0">
+                        <Navigation className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span className="text-slate-600 shrink-0">
                           {language === 'ne' ? 'डेलिभरी स्थान:' : 'Delivering to:'}
                         </span>
-                        <span className="font-bold text-slate-900 dark:text-white truncate">{assignedLocationLabel}</span>
+                        <span className="font-bold text-slate-900 truncate">{assignedLocationLabel}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setLocationModalOpen(true)}
-                        className="text-emerald-700 dark:text-emerald-400 hover:underline font-bold shrink-0 cursor-pointer"
+                        className="text-emerald-700 hover:underline font-bold shrink-0 cursor-pointer"
                       >
                         {language === 'ne' ? 'परिवर्तन' : 'Change'}
                       </button>
@@ -331,8 +331,8 @@ const ChatConciergeInner: React.FC = () => {
                     {(isVoiceActive || liveVoice.voiceError) && (
                       <div
                         className={`px-3.5 py-2.5 border-b text-xs flex flex-col gap-1.5 ${liveVoice.voiceStatus === 'error'
-                            ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300'
-                            : 'bg-teal-950/90 border-teal-800 text-emerald-100'
+                            ? 'bg-rose-50 border-rose-200 text-rose-700'
+                            : 'bg-teal-50 border-teal-200 text-emerald-100'
                           }`}
                       >
                         {liveVoice.voiceStatus === 'error' ? (
@@ -386,9 +386,9 @@ const ChatConciergeInner: React.FC = () => {
                                   className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-semibold flex items-center gap-1 cursor-pointer"
                                 >
                                   {liveVoice.isMuted ? (
-                                    <MicOff className="w-3.5 h-3.5 text-amber-300" />
+                                    <MicOff className="w-3.5 h-3.5 text-amber-700" />
                                   ) : (
-                                    <Mic className="w-3.5 h-3.5 text-emerald-300" />
+                                    <Mic className="w-3.5 h-3.5 text-[#059669]" />
                                   )}
                                   <span>{liveVoice.isMuted ? 'Unmute' : 'Mute'}</span>
                                 </button>
@@ -402,7 +402,7 @@ const ChatConciergeInner: React.FC = () => {
                               </div>
                             </div>
                             {(liveVoice.liveUserTranscript || liveVoice.liveModelTranscript) && (
-                              <div className="text-[11px] text-emerald-100/90 space-y-0.5 pt-1 border-t border-teal-800/70">
+                              <div className="text-[11px] text-emerald-100/90 space-y-0.5 pt-1 border-t border-teal-200">
                                 {liveVoice.liveUserTranscript && (
                                   <p className="truncate">
                                     <strong>You:</strong> {liveVoice.liveUserTranscript}
@@ -420,14 +420,14 @@ const ChatConciergeInner: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="flex-1 overflow-y-auto p-3.5 space-y-4 bg-slate-50/70 dark:bg-[#090D16] text-slate-800 dark:text-slate-100 text-sm">
+                    <div className="flex-1 overflow-y-auto p-3.5 space-y-4 bg-slate-50/70 text-slate-800 text-sm">
                       {messages.map((msg) => (
                         <div
                           key={msg.id}
                           className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                         >
                           {msg.role === 'assistant' && (
-                            <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 mt-0.5 ring-1 ring-amber-400/60 border border-emerald-400/40 shadow-xs bg-emerald-950">
+                            <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 mt-0.5 ring-1 ring-amber-400/60 border border-emerald-400/40 shadow-xs bg-emerald-50">
                               <img
                                 src="/assets/images/oyopasal_ai_robot_avatar.png"
                                 alt="OyoPasal AI"
@@ -439,14 +439,14 @@ const ChatConciergeInner: React.FC = () => {
                           <div
                             className={`max-w-[90%] space-y-2.5 ${msg.role === 'user'
                                 ? 'bg-emerald-600 text-white rounded-2xl rounded-tr-none shadow-sm p-3'
-                                : 'bg-white dark:bg-[#111726] text-slate-800 dark:text-slate-100 rounded-2xl rounded-tl-none border border-slate-200 dark:border-slate-800 shadow-sm p-3'
+                                : 'bg-white text-slate-800 rounded-2xl rounded-tl-none border border-slate-200 shadow-sm p-3'
                               }`}
                           >
                             <div className="whitespace-pre-line text-sm leading-relaxed">{msg.content}</div>
 
                             {msg.recommendedOffers && msg.recommendedOffers.length > 0 && (
-                              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                                <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                              <div className="pt-2 border-t border-slate-100 space-y-2">
+                                <div className="text-[11px] font-extrabold text-emerald-700 flex items-center gap-1">
                                   <Store className="w-3.5 h-3.5" />
                                   <span>
                                     {language === 'ne'
@@ -502,7 +502,7 @@ const ChatConciergeInner: React.FC = () => {
                             )}
 
                             {msg.groundingChunks && msg.groundingChunks.length > 0 && (
-                              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5">
+                              <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
                                 {msg.groundingChunks.map((chunk, idx) =>
                                   chunk.maps ? (
                                     <a
@@ -515,7 +515,7 @@ const ChatConciergeInner: React.FC = () => {
                                       }
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="inline-flex items-center gap-1 text-xs bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-800 font-medium"
+                                      className="inline-flex items-center gap-1 text-xs bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-md border border-emerald-200 font-medium"
                                     >
                                       <MapPin className="w-3 h-3 text-red-500" />
                                       <span>{chunk.maps.title || 'View Map'}</span>
@@ -527,7 +527,7 @@ const ChatConciergeInner: React.FC = () => {
                             )}
 
                             <div
-                              className={`text-[11px] text-right ${msg.role === 'user' ? 'text-emerald-100' : 'text-slate-400 dark:text-slate-500'
+                              className={`text-[11px] text-right ${msg.role === 'user' ? 'text-emerald-100' : 'text-slate-400'
                                 }`}
                             >
                               {msg.timestamp}
@@ -535,7 +535,7 @@ const ChatConciergeInner: React.FC = () => {
                           </div>
 
                           {msg.role === 'user' && (
-                            <div className="w-7 h-7 rounded-lg bg-slate-800 dark:bg-slate-700 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <div className="w-7 h-7 rounded-lg bg-slate-100 text-white flex items-center justify-center shrink-0 mt-0.5">
                               <User className="w-4 h-4" />
                             </div>
                           )}
@@ -544,14 +544,14 @@ const ChatConciergeInner: React.FC = () => {
 
                       {loading && (
                         <div className="flex gap-2 justify-start">
-                          <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-400/60 border border-emerald-400/40 shadow-xs bg-emerald-950">
+                          <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-400/60 border border-emerald-400/40 shadow-xs bg-emerald-50">
                             <img
                               src="/assets/images/oyopasal_ai_robot_avatar.png"
                               alt="OyoPasal AI"
                               className="w-full h-full object-cover"
                             />
                           </div>
-                          <div className="bg-white dark:bg-[#111726] rounded-2xl rounded-tl-none border border-slate-200 dark:border-slate-800 p-3 shadow-sm flex items-center gap-2">
+                          <div className="bg-white rounded-2xl rounded-tl-none border border-slate-200 p-3 shadow-sm flex items-center gap-2">
                             <div className="flex space-x-1.5">
                               <div
                                 className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"
@@ -566,7 +566,7 @@ const ChatConciergeInner: React.FC = () => {
                                 style={{ animationDelay: '300ms' }}
                               />
                             </div>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            <span className="text-xs text-slate-500 font-medium">
                               {t('chat.checking')}
                             </span>
                           </div>
@@ -577,9 +577,9 @@ const ChatConciergeInner: React.FC = () => {
                     </div>
 
                     {messages.length <= 2 && (
-                      <div className="p-2.5 bg-slate-100/70 dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800">
-                        <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 px-1 flex items-center gap-1">
-                          <ShoppingBag className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <div className="p-2.5 bg-slate-100/70 border-t border-slate-200/80">
+                        <div className="text-xs font-semibold text-slate-500 mb-1.5 px-1 flex items-center gap-1">
+                          <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" />
                           <span>{t('chat.quickQuestions')}</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -588,7 +588,7 @@ const ChatConciergeInner: React.FC = () => {
                               key={i}
                               type="button"
                               onClick={() => handleSendMessage(sug)}
-                              className="text-xs bg-white dark:bg-[#111726] hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-700 transition-colors text-left cursor-pointer"
+                              className="text-xs bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 px-2.5 py-1 rounded-full border border-slate-200 hover:border-emerald-300 transition-colors text-left cursor-pointer"
                             >
                               {sug}
                             </button>
@@ -597,7 +597,7 @@ const ChatConciergeInner: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="p-3 bg-white dark:bg-[#111726] border-t border-slate-200 dark:border-slate-800">
+                    <div className="p-3 bg-white border-t border-slate-200">
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
@@ -616,7 +616,7 @@ const ChatConciergeInner: React.FC = () => {
                           }
                           className={`p-2.5 rounded-xl transition-all shrink-0 cursor-pointer border ${isVoiceActive
                               ? 'bg-rose-500 hover:bg-rose-600 text-white border-rose-500 animate-pulse'
-                              : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                              : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 border-slate-200'
                             }`}
                         >
                           {isVoiceActive ? <PhoneOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -626,7 +626,7 @@ const ChatConciergeInner: React.FC = () => {
                           value={input}
                           onChange={(e) => setInput(e.target.value)}
                           placeholder={t('chat.placeholder')}
-                          className="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                          className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                           disabled={loading}
                         />
                         <button

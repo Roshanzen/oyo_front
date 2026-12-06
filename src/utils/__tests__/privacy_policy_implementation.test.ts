@@ -61,7 +61,7 @@ describe('OYOPASAL – Customer & Vendor Privacy Policy Implementation Suite', (
       'Must use single-column max-w-5xl outer container'
     );
     assert.ok(
-      content.includes('w-full bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 space-y-8'),
+      content.includes('w-full bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 space-y-8'),
       'Must use unified full-width card with space-y-8'
     );
 

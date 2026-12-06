@@ -15,6 +15,7 @@ export interface AuthContextType {
   loginModalOpen: boolean;
   setLoginModalOpen: (open: boolean) => void;
   loginCustomer: (payload: CustomerLoginPayload) => Promise<UserProfile>;
+  loginRider: (payload: CustomerLoginPayload) => Promise<UserProfile>;
   registerCustomer: (payload: CustomerRegisterPayload) => Promise<UserProfile>;
   logoutCustomer: () => void;
 }
@@ -55,6 +56,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             (me as any)?.vendor ||
             (me as any)?.has_vendor_access
           ),
+          rider: (me as any)?.rider || null,
+          has_rider_access: Boolean((me as any)?.has_rider_access),
+          is_rider: Boolean((me as any)?.is_rider),
         };
         setUser(profileUser);
         safeStorage.set(APP_CONFIG.STORAGE_KEYS.CUSTOMER_LOGGED_IN, 'true');
@@ -134,6 +138,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [refreshAddresses, refreshCart, refreshWishlist, showToast, t]
   );
 
+  const loginRider = useCallback(
+    async (payload: CustomerLoginPayload): Promise<UserProfile> => {
+      try {
+        const res = await authService.loginRider(payload);
+        if (res.token) {
+          httpClient.setToken(res.token);
+        }
+        const profileUser: UserProfile = {
+          ...res.user,
+          rider: (res.user as any)?.rider || (res as any)?.rider || null,
+          has_rider_access: Boolean((res.user as any)?.has_rider_access),
+          is_rider: Boolean((res.user as any)?.is_rider ?? true),
+        };
+        setUser(profileUser);
+        safeStorage.set(APP_CONFIG.STORAGE_KEYS.CUSTOMER_LOGGED_IN, 'true');
+        showToast(`Welcome back, ${res.user.full_name}`, 'success');
+        return profileUser;
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Rider login failed';
+        showToast(msg, 'error');
+        throw err;
+      }
+    },
+    [showToast]
+  );
+
   const registerCustomer = useCallback(
     async (payload: CustomerRegisterPayload): Promise<UserProfile> => {
       try {
@@ -186,6 +216,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loginModalOpen,
         setLoginModalOpen,
         loginCustomer,
+        loginRider,
         registerCustomer,
         logoutCustomer,
       }}

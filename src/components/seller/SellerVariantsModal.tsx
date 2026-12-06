@@ -271,30 +271,30 @@ export default function SellerVariantsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-900">
         {/* Modal Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50/80 dark:bg-slate-950/50">
+        <div className="p-4 sm:p-6 border-b border-slate-200 flex items-center justify-between gap-4 bg-slate-50/80">
           <div className="flex items-center gap-3.5 min-w-0">
             {product.image_url ? (
               <img
                 src={product.image_url}
                 alt={product.name}
-                className="w-12 h-12 rounded-xl object-cover bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700"
+                className="w-12 h-12 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-200"
               />
             ) : (
-              <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-emerald-600 shrink-0">
                 <Layers className="w-6 h-6" />
               </div>
             )}
             <div className="truncate">
               <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">{product.name}</h3>
-                <span className="text-xs bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full font-semibold shrink-0">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">{product.name}</h3>
+                <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold shrink-0">
                   {currentVariants.length > 0 ? `${currentVariants.length} Variants` : 'Single Product'}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Manage color swatches, size options, and individual inventory levels.
               </p>
             </div>
@@ -303,19 +303,19 @@ export default function SellerVariantsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 border border-slate-200 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center gap-2 px-6 pt-4 border-b border-slate-800/80 bg-slate-950/20">
+        <div className="flex items-center gap-2 px-6 pt-4 border-b border-slate-200/80 bg-[#F8FAFC]">
           <button
             type="button"
             onClick={() => setActiveTab('matrix')}
             className={`pb-3 px-3 font-semibold text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'matrix'
-              ? 'border-emerald-500 text-emerald-400'
+              ? 'border-emerald-500 text-[#059669]'
               : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
           >
@@ -326,7 +326,7 @@ export default function SellerVariantsModal({
             type="button"
             onClick={() => setActiveTab('builder')}
             className={`pb-3 px-3 font-semibold text-sm border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeTab === 'builder'
-              ? 'border-emerald-500 text-emerald-400'
+              ? 'border-emerald-500 text-[#059669]'
               : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
           >
@@ -341,7 +341,7 @@ export default function SellerVariantsModal({
           {activeTab === 'matrix' && (
             <div className="space-y-4">
               {currentVariants.length === 0 ? (
-                <div className="p-8 text-center bg-slate-950/40 border border-slate-800 rounded-2xl space-y-3">
+                <div className="p-8 text-center bg-[#F8FAFC] border border-slate-200/80 rounded-2xl space-y-3">
                   <Palette className="w-10 h-10 text-slate-500 mx-auto" />
                   <h4 className="text-base font-bold text-white">No Color or Size Variants Configured</h4>
                   <p className="text-xs text-slate-400 max-w-md mx-auto">
@@ -365,17 +365,17 @@ export default function SellerVariantsModal({
                     <button
                       type="button"
                       onClick={() => setActiveTab('builder')}
-                      className="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-[#059669] hover:text-emerald-300 font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <Palette className="w-3.5 h-3.5" />
                       <span>Edit or Add More Colors / Sizes</span>
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto border border-slate-800 rounded-2xl">
+                  <div className="overflow-x-auto border border-slate-200/80 rounded-2xl">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="bg-slate-950/80 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                        <tr className="bg-[#F8FAFC] text-slate-500 text-xs border-b border-slate-200/80">
                           <th className="py-3 px-4 font-semibold">Color</th>
                           <th className="py-3 px-4 font-semibold">Size</th>
                           <th className="py-3 px-4 font-semibold">SKU</th>
@@ -385,7 +385,7 @@ export default function SellerVariantsModal({
                           <th className="py-3 px-4 font-semibold text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60">
+                      <tbody className="divide-y divide-slate-100">
                         {currentVariants.map((v) => {
                           const cName = v.color || v.color_name || 'Standard';
                           const cCode = v.color_code || '#6B7280';
@@ -394,7 +394,7 @@ export default function SellerVariantsModal({
                           const inStock = v.in_stock && (v.stock || 0) > 0;
 
                           return (
-                            <tr key={v.id} className="hover:bg-slate-800/40 transition-colors">
+                            <tr key={v.id} className="hover:bg-slate-100 transition-colors">
                               {/* Color */}
                               <td className="py-3 px-4">
                                 <div className="flex items-center gap-2">
@@ -408,25 +408,25 @@ export default function SellerVariantsModal({
 
                               {/* Size */}
                               <td className="py-3 px-4">
-                                <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
+                                <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-200">
                                   {v.size || 'One Size'}
                                 </span>
                               </td>
 
                               {/* SKU */}
-                              <td className="py-3 px-4 font-mono text-xs text-slate-400">
+                              <td className="py-3 px-4 tabular-nums text-xs text-slate-400">
                                 {v.sku}
                               </td>
 
                               {/* Price */}
-                              <td className="py-3 px-4 font-mono text-xs font-bold text-white">
+                              <td className="py-3 px-4 tabular-nums text-xs font-bold text-white">
                                 {formatPrice(v.selling_price || product.discounted_price)}
                               </td>
 
                               {/* Stock */}
                               <td className="py-3 px-4">
                                 <span
-                                  className={`font-mono text-xs font-bold ${(v.stock || 0) === 0 ? 'text-red-400' : (v.stock || 0) <= 5 ? 'text-amber-400' : 'text-emerald-400'
+                                  className={`tabular-nums text-xs font-bold ${(v.stock || 0) === 0 ? 'text-rose-600' : (v.stock || 0) <= 5 ? 'text-amber-700' : 'text-[#059669]'
                                     }`}
                                 >
                                   {v.stock || 0} units
@@ -436,11 +436,11 @@ export default function SellerVariantsModal({
                               {/* Status */}
                               <td className="py-3 px-4">
                                 {inStock ? (
-                                  <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-semibold">
+                                  <span className="inline-flex items-center gap-1 text-xs text-[#059669] font-semibold">
                                     <CheckCircle2 className="w-3.5 h-3.5" /> In Stock
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 text-xs text-red-400 font-semibold">
+                                  <span className="inline-flex items-center gap-1 text-xs text-rose-600 font-semibold">
                                     <AlertCircle className="w-3.5 h-3.5" /> Out of Stock
                                   </span>
                                 )}
@@ -454,7 +454,7 @@ export default function SellerVariantsModal({
                                     disabled={isRestocking}
                                     onClick={() => handleRestockVariant(v.id, 10)}
                                     title="Add +10 units"
-                                    className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-mono font-bold border border-slate-700 cursor-pointer"
+                                    className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-100 text-[#059669] text-xs tabular-nums font-bold border border-slate-200 cursor-pointer"
                                   >
                                     {isRestocking ? <RefreshCw className="w-3 h-3 animate-spin" /> : '+10'}
                                   </button>
@@ -463,7 +463,7 @@ export default function SellerVariantsModal({
                                     disabled={isRestocking}
                                     onClick={() => handleRestockVariant(v.id, 25)}
                                     title="Add +25 units"
-                                    className="px-2 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 text-xs font-mono font-bold border border-emerald-800 cursor-pointer"
+                                    className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-900 text-[#059669] text-xs tabular-nums font-bold border border-emerald-200 cursor-pointer"
                                   >
                                     +25
                                   </button>
@@ -472,10 +472,10 @@ export default function SellerVariantsModal({
                                     disabled={isToggling}
                                     onClick={() => handleToggleVariantStock(v.id)}
                                     title="Toggle Stock"
-                                    className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                                    className="p-1 rounded-lg bg-slate-100 hover:bg-slate-100 text-slate-300 cursor-pointer"
                                   >
                                     {inStock ? (
-                                      <ToggleRight className="w-4 h-4 text-emerald-400" />
+                                      <ToggleRight className="w-4 h-4 text-[#059669]" />
                                     ) : (
                                       <ToggleLeft className="w-4 h-4 text-slate-500" />
                                     )}
@@ -497,10 +497,10 @@ export default function SellerVariantsModal({
           {activeTab === 'builder' && (
             <div className="space-y-6">
               {/* Step 1: Colors Selection */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Palette className="w-4 h-4 text-emerald-400" />
-                  <h4 className="text-sm font-bold text-white uppercase tracking-wider">
+                  <Palette className="w-4 h-4 text-[#059669]" />
+                  <h4 className="text-sm font-bold text-white">
                     Step 1: Choose Available Colors
                   </h4>
                 </div>
@@ -517,8 +517,8 @@ export default function SellerVariantsModal({
                         type="button"
                         onClick={() => toggleColor(col)}
                         className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${isSelected
-                          ? 'bg-emerald-950/70 border-emerald-500 text-white shadow-xs'
-                          : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:border-slate-500'
+                          ? 'bg-emerald-50 border-emerald-500 text-white shadow-xs'
+                          : 'bg-white border-slate-200 text-slate-700 hover:border-slate-500'
                           }`}
                       >
                         <span
@@ -526,19 +526,19 @@ export default function SellerVariantsModal({
                           style={{ backgroundColor: col.code }}
                         />
                         <span>{col.name}</span>
-                        {isSelected && <span className="text-emerald-400">✓</span>}
+                        {isSelected && <span className="text-[#059669]">✓</span>}
                       </button>
                     );
                   })}
                 </div>
 
                 {/* Custom Color Adder */}
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-200/80">
                   <input
                     type="color"
                     value={customColorCode ?? '#000000'}
                     onChange={(e) => setCustomColorCode(e.target.value)}
-                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer border border-slate-700 p-0.5"
+                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer border border-slate-200 p-0.5"
                     title="Select color swatch"
                   />
                   <input
@@ -546,12 +546,12 @@ export default function SellerVariantsModal({
                     value={customColorName ?? ''}
                     onChange={(e) => setCustomColorName(e.target.value)}
                     placeholder="Custom Color Name (e.g., Lavender Purple)"
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomColor}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-100 text-white text-xs font-semibold cursor-pointer"
                   >
                     + Add Color
                   </button>
@@ -559,10 +559,10 @@ export default function SellerVariantsModal({
               </div>
 
               {/* Step 2: Sizes Selection */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Ruler className="w-4 h-4 text-emerald-400" />
-                  <h4 className="text-sm font-bold text-white uppercase tracking-wider">
+                  <Ruler className="w-4 h-4 text-[#059669]" />
+                  <h4 className="text-sm font-bold text-white">
                     Step 2: Choose Available Sizes
                   </h4>
                 </div>
@@ -580,7 +580,7 @@ export default function SellerVariantsModal({
                           onClick={() => toggleSize(sz)}
                           className={`w-11 h-9 rounded-xl font-bold text-xs flex items-center justify-center border transition-all cursor-pointer ${isSelected
                             ? 'bg-emerald-600 border-emerald-500 text-white shadow-xs'
-                            : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:border-slate-500'
+                            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-500'
                             }`}
                         >
                           {sz}
@@ -601,9 +601,9 @@ export default function SellerVariantsModal({
                           key={sz}
                           type="button"
                           onClick={() => toggleSize(sz)}
-                          className={`w-11 h-9 rounded-xl font-mono font-bold text-xs flex items-center justify-center border transition-all cursor-pointer ${isSelected
+                          className={`w-11 h-9 rounded-xl tabular-nums font-bold text-xs flex items-center justify-center border transition-all cursor-pointer ${isSelected
                             ? 'bg-emerald-600 border-emerald-500 text-white shadow-xs'
-                            : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:border-slate-500'
+                            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-500'
                             }`}
                         >
                           {sz}
@@ -614,18 +614,18 @@ export default function SellerVariantsModal({
                 </div>
 
                 {/* Custom Size Input */}
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-200/80">
                   <input
                     type="text"
                     value={customSizeInput ?? ''}
                     onChange={(e) => setCustomSizeInput(e.target.value)}
                     placeholder="Custom Size (e.g. Free Size, 250g, 1 Litre)"
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomSize}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-100 text-white text-xs font-semibold cursor-pointer"
                   >
                     + Add Size
                   </button>
@@ -633,13 +633,13 @@ export default function SellerVariantsModal({
               </div>
 
               {/* Step 3: Generate Combinations Button */}
-              <div className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-emerald-950/60 to-slate-950 border border-emerald-800/60">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
                 <div>
-                  <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-emerald-400" />
+                  <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#059669]" />
                     <span>Generate Variant Matrix</span>
                   </h4>
-                  <p className="text-xs text-slate-300 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
                     {selectedColors.length} colors × {selectedSizes.length} sizes ={' '}
                     <strong>{selectedColors.length * selectedSizes.length} total combinations</strong>
                   </p>
@@ -647,7 +647,7 @@ export default function SellerVariantsModal({
                 <button
                   type="button"
                   onClick={handleGenerateCombinations}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-xs shadow-2xs transition-all cursor-pointer"
                 >
                   Generate Combinations
                 </button>
@@ -657,21 +657,21 @@ export default function SellerVariantsModal({
               {builderVariants.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h5 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    <h5 className="text-xs font-bold text-slate-700">
                       Review & Customize ({builderVariants.length} Variants)
                     </h5>
                     <button
                       type="button"
                       onClick={() => setBuilderVariants([])}
-                      className="text-xs text-red-400 hover:text-red-300 cursor-pointer"
+                      className="text-xs text-rose-600 hover:text-red-300 cursor-pointer"
                     >
                       Clear All
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto border border-slate-800 rounded-2xl max-h-72">
+                  <div className="overflow-x-auto border border-slate-200/80 rounded-2xl max-h-72">
                     <table className="w-full text-left text-xs">
-                      <thead className="sticky top-0 bg-slate-950 z-10 border-b border-slate-800 text-slate-400 uppercase">
+                      <thead className="sticky top-0 bg-[#F8FAFC] z-10 border-b border-slate-200/80 text-slate-500">
                         <tr>
                           <th className="py-2.5 px-3">Color</th>
                           <th className="py-2.5 px-3">Size</th>
@@ -681,9 +681,9 @@ export default function SellerVariantsModal({
                           <th className="py-2.5 px-3 text-right">Remove</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60">
+                      <tbody className="divide-y divide-slate-100">
                         {builderVariants.map((row, idx) => (
-                          <tr key={`${row.color}-${row.size}-${idx}`} className="hover:bg-slate-800/40">
+                          <tr key={`${row.color}-${row.size}-${idx}`} className="hover:bg-slate-100">
                             <td className="py-2 px-3">
                               <div className="flex items-center gap-1.5">
                                 <span
@@ -693,8 +693,8 @@ export default function SellerVariantsModal({
                                 <span className="font-semibold text-white">{row.color}</span>
                               </div>
                             </td>
-                            <td className="py-2 px-3 font-bold text-emerald-300">{row.size}</td>
-                            <td className="py-2 px-3 font-mono text-slate-400">{row.sku}</td>
+                            <td className="py-2 px-3 font-bold text-[#059669]">{row.size}</td>
+                            <td className="py-2 px-3 tabular-nums text-slate-400">{row.sku}</td>
                             <td className="py-2 px-3">
                               <input
                                 type="number"
@@ -705,7 +705,7 @@ export default function SellerVariantsModal({
                                   updated[idx].price = Number(e.target.value);
                                   setBuilderVariants(updated);
                                 }}
-                                className="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono"
+                                className="w-20 bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-900 tabular-nums"
                               />
                             </td>
                             <td className="py-2 px-3">
@@ -718,14 +718,14 @@ export default function SellerVariantsModal({
                                   updated[idx].stock = Number(e.target.value);
                                   setBuilderVariants(updated);
                                 }}
-                                className="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono"
+                                className="w-20 bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-900 tabular-nums"
                               />
                             </td>
                             <td className="py-2 px-3 text-right">
                               <button
                                 type="button"
                                 onClick={() => setBuilderVariants(builderVariants.filter((_, i) => i !== idx))}
-                                className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
+                                className="text-rose-600 hover:text-red-300 p-1 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

@@ -1,2 +1,0 @@
-"""Delivery and logistics module."""
-

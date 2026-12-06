@@ -135,11 +135,11 @@ export default function SellerPortalPage() {
         label: s.language === 'ne' ? 'क्याटलग र मौज्दात' : 'Catalog & Inventory',
         icon: Package,
         badge: lowStockItems.length > 0 ? (
-          <span className="text-[11px] bg-red-600 text-white font-mono px-1.5 py-0.5 rounded-full font-bold">
+          <span className="text-[11px] bg-rose-50 text-rose-600 border border-rose-200 tabular-nums px-2 py-0.5 rounded-full font-semibold">
             {lowStockItems.length}
           </span>
         ) : (
-          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+          <span className="text-[11px] text-slate-400 tabular-nums font-medium">
             {safeProducts.length}
           </span>
         ),
@@ -149,11 +149,11 @@ export default function SellerPortalPage() {
         label: s.language === 'ne' ? 'प्रत्यक्ष अर्डरहरू' : 'Live Dispatch Orders',
         icon: Truck,
         badge: activeOrdersList.length > 0 ? (
-          <span className="text-[11px] bg-amber-500 text-slate-950 font-mono px-2 py-0.5 rounded-full font-extrabold">
+          <span className="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 tabular-nums px-2 py-0.5 rounded-full font-semibold">
             {activeOrdersList.length}
           </span>
         ) : (
-          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+          <span className="text-[11px] text-slate-400 tabular-nums font-medium">
             {safeOrders.length}
           </span>
         ),
@@ -163,7 +163,7 @@ export default function SellerPortalPage() {
         label: s.language === 'ne' ? 'ग्राहक सन्देश' : 'Messages',
         icon: MessageSquare,
         badge: vendorUnreadCount > 0 ? (
-          <span className="text-[11px] bg-[#059669] text-white font-mono px-2 py-0.5 rounded-full font-extrabold flex items-center gap-1">
+          <span className="text-[11px] bg-[#059669] text-white tabular-nums px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
             <span>{vendorUnreadCount}</span>
           </span>
@@ -174,7 +174,7 @@ export default function SellerPortalPage() {
         label: s.language === 'ne' ? 'ग्राहक समीक्षा' : 'Reviews',
         icon: Star,
         badge: safeReviews.length > 0 ? (
-          <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+          <span className="text-[11px] text-slate-400 tabular-nums font-medium">
             {safeReviews.length}
           </span>
         ) : null,
@@ -198,27 +198,27 @@ export default function SellerPortalPage() {
 
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex flex-col justify-between min-h-full">
-      <div>
+      <div className="flex flex-col flex-1 min-h-0">
         {/* Top Store Identity Card */}
-        <div className="bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-emerald-600 text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-xs">
+        <div className="mb-3 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#059669] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
               {storeFirstLetter}
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white truncate" title={effectiveVendor.name}>
+              <h2 className="text-[13px] font-bold text-slate-900 truncate" title={effectiveVendor.name}>
                 {effectiveVendor.name}
               </h2>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                  <span>{isApproved ? (s.language === 'ne' ? 'प्रमाणित विक्रेता' : 'Verified Vendor') : approvalStatus.toUpperCase()}</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-[#059669] inline-flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 shrink-0" />
+                  <span>{isApproved ? (s.language === 'ne' ? 'प्रमाणित विक्रेता' : 'Verified Vendor') : approvalStatus}</span>
                 </span>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
-            <span className={`w-2 h-2 rounded-full ${s.storeOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+          <div className="mt-2.5 pt-2 border-t border-slate-200/70 flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
+            <span className={`w-2 h-2 rounded-full ${s.storeOnline ? 'bg-[#059669] animate-pulse' : 'bg-amber-500'}`} />
             <span>
               {s.storeOnline
                 ? (s.language === 'ne' ? 'पसल अनलाइन छ' : 'Store Online')
@@ -227,24 +227,25 @@ export default function SellerPortalPage() {
           </div>
         </div>
 
-        {/* Back to Customer Marketplace Navigation */}
-        <div className="mb-3">
-          <Link
-            to="/"
-            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60 transition-colors group cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:-translate-x-0.5 transition-transform" />
-              <span>{s.language === 'ne' ? 'किनमेलमा फर्कनुहोस्' : 'Customer Shopping'}</span>
-            </div>
-            <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-800/60 text-emerald-950 dark:text-emerald-100 font-extrabold">
-              Market
-            </span>
-          </Link>
-        </div>
+        {/* Mode Switcher Pill */}
+        <Link
+          to="/"
+          className="mb-2.5 px-3 py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between hover:bg-emerald-100/80 transition-colors group cursor-pointer shrink-0"
+        >
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669]">
+            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            <span>{s.language === 'ne' ? 'किनमेलमा फर्कनुहोस्' : 'Customer Shopping'}</span>
+          </span>
+          <span className="px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-bold text-[#059669]">
+            MARKET
+          </span>
+        </Link>
 
-        {/* Vertical Navigation Menu */}
-        <nav className="flex flex-col gap-1.5 flex-1">
+        {/* Vertically Scrollable Navigation */}
+        <nav
+          aria-label="Vendor sections"
+          className="flex-1 overflow-y-auto overflow-x-hidden sidebar-scroll scroll-smooth overscroll-contain space-y-1 py-2"
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = s.activeTab === item.id;
@@ -256,13 +257,14 @@ export default function SellerPortalPage() {
                   s.setActiveTab(item.id);
                   if (isMobile) setMobileNavOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer text-left ${isActive
-                  ? 'bg-[#059669] text-white font-semibold shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                  }`}
+                className={`w-full rounded-xl px-3.5 py-2.5 text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] ${
+                  isActive
+                    ? 'bg-[#059669] text-white font-semibold shadow-sm shadow-emerald-600/20'
+                    : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
+                <div className="flex items-center gap-3 min-w-0">
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
                   <span className="truncate">{item.label}</span>
                 </div>
                 {item.badge}
@@ -273,23 +275,23 @@ export default function SellerPortalPage() {
       </div>
 
       {/* Bottom Sidebar Quick Actions */}
-      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-1.5 shrink-0 mt-4">
+      <div className="mt-auto pt-3 pb-4 border-t border-slate-100 flex flex-col gap-1 shrink-0">
         <Link
           to={customerStoreUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
         >
-          <ExternalLink className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <ExternalLink className="w-3.5 h-3.5 text-[#059669] shrink-0" />
           <span className="truncate">{s.t('seller.viewCustomerStore')}</span>
         </Link>
 
         <button
           type="button"
           onClick={handleSync}
-          className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer text-left"
         >
-          <RefreshCw className={`w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 ${s.loadingProducts ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-slate-500 shrink-0 ${s.loadingProducts ? 'animate-spin' : ''}`} />
           <span>{s.language === 'ne' ? 'डाटा सिंक गर्नुहोस्' : 'Sync'}</span>
         </button>
 
@@ -299,9 +301,9 @@ export default function SellerPortalPage() {
             s.logoutSeller();
             navigate('/');
           }}
-          className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
         >
-          <LogOut className="w-4 h-4 shrink-0" />
+          <LogOut className="w-3.5 h-3.5 shrink-0" />
           <span>{s.t('header.signOut')}</span>
         </button>
       </div>
@@ -309,15 +311,15 @@ export default function SellerPortalPage() {
   );
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-64px)] md:min-h-[calc(100vh-76px)] bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="flex flex-col min-h-[calc(100vh-64px)] md:min-h-[calc(100vh-76px)] font-sans antialiased tracking-tight bg-[#F8FAFC] text-slate-900 transition-colors">
       {/* Mobile Top Navigation Bar (screens < lg) */}
-      <div className="lg:hidden sticky top-16 z-30 flex items-center justify-between px-4 py-3 bg-white dark:bg-[#0B1120] border-b border-slate-200 dark:border-slate-800">
+      <div className="lg:hidden sticky top-16 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200/80">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-8 h-8 rounded-lg bg-[#059669] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
             {storeFirstLetter}
           </div>
           <div className="min-w-0">
-            <h2 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+            <h2 className="text-xs font-bold text-slate-900 truncate">
               {effectiveVendor.name}
             </h2>
             <span className="text-[11px] font-semibold text-[#059669] block truncate">
@@ -329,15 +331,15 @@ export default function SellerPortalPage() {
         <div className="flex items-center gap-2 shrink-0">
           <Link
             to="/"
-            className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-emerald-600" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#059669]" />
             <span>Shop</span>
           </Link>
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
+            className="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
             aria-label="Open Navigation"
           >
             <Menu className="w-5 h-5" />
@@ -349,23 +351,23 @@ export default function SellerPortalPage() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileNavOpen(false)}
           />
-          <div className="fixed inset-y-0 left-0 w-[270px] max-w-[85vw] bg-white dark:bg-[#0B1120] border-r border-slate-200 dark:border-slate-800 p-4 z-50 flex flex-col justify-between shadow-2xl">
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <div className="fixed inset-y-0 left-0 w-[270px] max-w-[85vw] bg-white border-r border-slate-200/80 z-50 flex flex-col justify-between shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+              <span className="text-xs font-bold text-slate-500">
                 {s.language === 'ne' ? 'विक्रेता मेनु' : 'Vendor Portal'}
               </span>
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto overflow-x-hidden sidebar-scrollbar overscroll-y-contain">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden sidebar-scroll overscroll-contain px-3.5 py-3.5">
               {renderSidebarContent(true)}
             </div>
           </div>
@@ -375,22 +377,22 @@ export default function SellerPortalPage() {
       {/* Two-Column App Shell */}
       <div className="flex flex-1 w-full">
         {/* Left Vertical Sidebar (Desktop) */}
-        <aside className="w-[260px] shrink-0 bg-white dark:bg-[#0B1120] border-r border-slate-200 dark:border-slate-800 p-4 sticky top-16 md:top-[76px] h-[calc(100vh-64px)] md:h-[calc(100vh-76px)] overflow-y-auto overflow-x-hidden overscroll-y-contain scroll-smooth sidebar-scrollbar hidden lg:flex flex-col select-none">
+        <aside className="w-64 shrink-0 sticky top-0 h-screen bg-white border-r border-slate-200/80 hidden lg:flex flex-col px-3.5 py-3.5 select-none">
           {renderSidebarContent(false)}
         </aside>
 
         {/* Right Main Workspace */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
           {s.dashboardError && (
-            <div className="mb-5 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+            <div className="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 text-sm font-semibold">
-                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
                 <span>{s.dashboardError}</span>
               </div>
               <button
                 type="button"
                 onClick={handleSync}
-                className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer shrink-0"
+                className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shrink-0"
               >
                 Retry
               </button>
@@ -398,15 +400,15 @@ export default function SellerPortalPage() {
           )}
 
           {!isApproved && (
-            <div className="mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-700/80 text-amber-900 dark:text-amber-100 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-bold text-sm text-amber-900 dark:text-amber-200">
+                <h3 className="font-bold text-sm text-amber-900">
                   {s.language === 'ne'
                     ? `पसल स्थिति: ${approvalStatus.toUpperCase()} — एडमिन स्वीकृति बाँकी छ`
                     : `Store Status: ${approvalStatus.toUpperCase()} — Admin Approval Required`}
                 </h3>
-                <p className="text-xs text-amber-800/90 dark:text-amber-300/90 mt-1">
+                <p className="text-xs text-amber-800 mt-1">
                   {s.language === 'ne'
                     ? 'ग्राहक पसलमा नयाँ सामान प्रकाशित गर्न र अर्डर व्यवस्थापन गर्न सुपर एडमिन कन्सोल (/admin) बाट स्वीकृति आवश्यक छ।'
                     : 'Publishing new products and updating live fulfillments require approval from the Admin Console (/admin).'}
@@ -415,20 +417,20 @@ export default function SellerPortalPage() {
             </div>
           )}
 
-          {/* Compact Top Action Banner */}
+          {/* Active Order Callout Banner */}
           {s.activeTab !== 'orders' && activeOrdersList.length > 0 && (
-            <div className="mb-6 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-700/80 text-emerald-950 dark:text-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="mb-6 p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-[#059669] text-white flex items-center justify-center shrink-0 shadow-xs">
                   <Clock className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="font-bold text-sm sm:text-base text-emerald-950 dark:text-white">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900">
                     {s.language === 'ne'
                       ? `${activeOrdersList.length} नयाँ ग्राहक अर्डर प्राप्त भयो`
                       : `${activeOrdersList.length} Active Customer Order(s) Ready for Action`}
                   </h3>
-                  <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-200/90 mt-0.5">
+                  <p className="text-xs text-[#047857] mt-0.5 truncate">
                     {newestActiveOrder
                       ? `Latest: ${newestActiveOrder.order_number} · ${newestActiveOrder.customer_name} (${newestActiveOrder.customer_area}) · ${Array.isArray(newestActiveOrder.items) ? newestActiveOrder.items.map((i) => `${i.quantity}x ${i.product_name}`).join(', ') : ''}`
                       : ''}
@@ -438,7 +440,7 @@ export default function SellerPortalPage() {
               <button
                 type="button"
                 onClick={() => s.setActiveTab('orders')}
-                className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-xs sm:text-sm transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 self-start sm:self-auto shadow-xs"
+                className="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-xs shadow-xs transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <span>{s.language === 'ne' ? 'अर्डर हेर्नुहोस्' : 'View & Pack Orders'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -449,22 +451,22 @@ export default function SellerPortalPage() {
           {s.activeTab === 'analytics' && (
             <div className="space-y-6">
               <SellerVisualSummary vendorId={effectiveVendor.id} vendorName={effectiveVendor.name} />
-              <div className="bg-slate-900/80 rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h4 className="text-base font-bold text-white">{s.t('seller.readyExpand')}</h4>
-                  <p className="text-sm text-slate-400">{s.t('seller.readyExpandSub')}</p>
+                  <h4 className="text-base font-bold text-slate-900">{s.t('seller.readyExpand')}</h4>
+                  <p className="text-xs text-slate-500 mt-0.5">{s.t('seller.readyExpandSub')}</p>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <button
                     onClick={() => s.setActiveTab('add')}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-xs transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                   >
                     <PlusCircle className="w-4 h-4" />
                     <span>{s.t('seller.addNow')}</span>
                   </button>
                   <Link
                     to="/"
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-semibold text-sm border border-slate-700 transition-colors"
+                    className="px-4 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-200 transition-colors"
                   >
                     {s.t('seller.viewCustomerStore')}
                   </Link>

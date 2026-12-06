@@ -282,12 +282,21 @@ class HttpClient {
             }
 
             if (errJson?.error) {
-              if (errJson.error.details && typeof errJson.error.details === 'object') {
-                const firstKey = Object.keys(errJson.error.details)[0];
-                const firstVal = errJson.error.details[firstKey];
-                errorDetail = Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal);
-              } else {
-                errorDetail = errJson.error.message || errJson.error.detail || errorDetail;
+              const primaryMsg = String(errJson.error.message || errJson.error.detail || '').trim();
+              if (primaryMsg) {
+                errorDetail = primaryMsg;
+              }
+              const detailsObj = errJson.error.details;
+              const isGenericMsg =
+                !primaryMsg ||
+                primaryMsg.toLowerCase() === 'an error occurred while processing your request.';
+              if (isGenericMsg && detailsObj && typeof detailsObj === 'object') {
+                const ignoredKeys = new Set(['documentation', 'health_check']);
+                const firstKey = Object.keys(detailsObj).find((k) => !ignoredKeys.has(k));
+                if (firstKey) {
+                  const firstVal = detailsObj[firstKey];
+                  errorDetail = Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal);
+                }
               }
             } else if (errJson?.message) {
               errorDetail = String(errJson.message);
@@ -308,7 +317,11 @@ class HttpClient {
               }
             }
           } catch {
-            // default error kept
+            if (response.status >= 500) {
+              errorDetail = `Server error (${response.status}). Please try again shortly.`;
+            } else if (response.status === 404) {
+              errorDetail = `Endpoint not found (${response.status}): ${endpoint}`;
+            }
           }
 
           if (response.status === 401) {
@@ -332,7 +345,7 @@ class HttpClient {
               endpoint.includes('/notifications') ||
               endpoint.includes('/auth/logout');
 
-            if (isSilentEndpoint || isTokenNotValid) {
+            if (isSilentEndpoint) {
               if (endpoint.includes('unread-count')) {
                 return { customer_unread: 0, vendor_unread: 0, total: 0 } as T;
               }
@@ -369,7 +382,16 @@ class HttpClient {
           throw new ApiRequestError(response.status, errorDetail, parsedCode, errJson, retryAfterSeconds);
         }
 
-        const data = (await response.json()) as T;
+        let data: T;
+        try {
+          data = (await response.json()) as T;
+        } catch {
+          throw new ApiRequestError(
+            response.status,
+            `Unexpected non-JSON response from ${endpoint}`,
+            'INVALID_RESPONSE'
+          );
+        }
 
         // Store in cache if configured
         if (isGet && options.cacheTtlMs && options.cacheTtlMs > 0) {
@@ -400,9 +422,14 @@ class HttpClient {
 
     if (shouldDedupe) {
       this.inFlightRequests.set(cacheKey, promise);
-      promise.finally(() => {
-        this.inFlightRequests.delete(cacheKey);
-      });
+      promise.then(
+        () => {
+          this.inFlightRequests.delete(cacheKey);
+        },
+        () => {
+          this.inFlightRequests.delete(cacheKey);
+        }
+      );
     }
 
     return promise;

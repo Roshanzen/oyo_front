@@ -1,1 +1,0 @@
-# OyoPasal Django Apps Package

@@ -197,8 +197,8 @@ export default function ProductImageUploadGrid({
       {/* Header Row: Title & Dynamic Counter Badge */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <label className="text-sm font-bold text-slate-800 dark:text-slate-200">
-            Product Images <span className="text-xs font-normal text-slate-500 dark:text-slate-400">(Up to {maxImages})</span>
+          <label className="text-sm font-bold text-slate-800">
+            Product Images <span className="text-xs font-normal text-slate-500">(Up to {maxImages})</span>
           </label>
           <span className="text-rose-500 font-bold">*</span>
         </div>
@@ -208,7 +208,7 @@ export default function ProductImageUploadGrid({
             type="button"
             disabled={disabled || isMaxReached}
             onClick={() => setShowUrlField((prev) => !prev)}
-            className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer disabled:opacity-40"
+            className="text-xs font-semibold text-[#059669] hover:text-[#047857] flex items-center gap-1 cursor-pointer disabled:opacity-40"
           >
             <LinkIcon className="w-3.5 h-3.5" />
             <span>{showUrlField ? 'Close URL' : 'Paste URL'}</span>
@@ -216,12 +216,12 @@ export default function ProductImageUploadGrid({
 
           {/* Dynamic Counter Badge */}
           <span
-            className={`text-xs font-bold px-2.5 py-0.5 rounded-full border transition-colors ${
+            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border transition-colors tabular-nums ${
               currentCount === 0
-                ? 'bg-rose-950/60 text-rose-300 border-rose-800/80'
+                ? 'bg-rose-50 text-rose-600 border-rose-200'
                 : isMaxReached
-                ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700/80'
-                : 'bg-slate-800 text-slate-300 border-slate-700'
+                ? 'bg-emerald-50 text-[#059669] border-emerald-200'
+                : 'bg-slate-100 text-slate-600 border-slate-200'
             }`}
           >
             {currentCount} / {maxImages} uploaded
@@ -238,7 +238,7 @@ export default function ProductImageUploadGrid({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="flex gap-2 p-2.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div className="flex gap-2 p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
               <input
                 type="text"
                 value={urlInput}
@@ -250,13 +250,13 @@ export default function ProductImageUploadGrid({
                   }
                 }}
                 placeholder="Paste direct image URL (https://... or /uploads/...)"
-                className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                className="flex-1 h-9 px-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
               />
               <button
                 type="button"
                 onClick={handleAddUrl}
                 disabled={!urlInput.trim()}
-                className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-bold cursor-pointer transition-colors"
+                className="h-9 px-3.5 rounded-lg bg-[#059669] hover:bg-[#047857] disabled:opacity-40 text-white text-xs font-semibold cursor-pointer transition-colors"
               >
                 Add Image
               </button>
@@ -270,10 +270,10 @@ export default function ProductImageUploadGrid({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-3.5 p-3 rounded-2xl border transition-colors ${
+        className={`grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-3.5 p-3.5 rounded-2xl border-2 border-dashed transition-colors ${
           isDragging
-            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 ring-2 ring-emerald-500/30'
-            : 'border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60'
+            ? 'border-[#4F46E5] bg-indigo-50/50 ring-2 ring-[#4F46E5]/20'
+            : 'border-slate-300 hover:border-[#4F46E5]/60 bg-[#F8FAFC]'
         }`}
       >
         {/* Render 6 Slots total */}
@@ -290,10 +290,10 @@ export default function ProductImageUploadGrid({
                 initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.92 }}
-                className={`relative aspect-square rounded-xl overflow-hidden bg-slate-900 shadow-sm group border transition-all ${
+                className={`relative aspect-square rounded-xl overflow-hidden bg-white shadow-2xs group border transition-all ${
                   isCover
                     ? 'border-2 border-[#059669] ring-2 ring-emerald-500/20'
-                    : 'border-slate-700/80 hover:border-slate-600'
+                    : 'border-slate-200 hover:border-indigo-300'
                 }`}
               >
                 {/* 1:1 Image Preview */}
@@ -306,7 +306,7 @@ export default function ProductImageUploadGrid({
 
                 {/* Cover Photo Badge for Slot 1 */}
                 {isCover ? (
-                  <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#059669] text-white text-[10px] font-extrabold shadow-md flex items-center gap-1 backdrop-blur-xs">
+                  <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-[#059669] text-white text-[10px] font-bold shadow-sm flex items-center gap-1 backdrop-blur-xs">
                     <Star className="w-3 h-3 fill-white" />
                     <span>Cover Photo</span>
                   </div>
@@ -316,7 +316,7 @@ export default function ProductImageUploadGrid({
                     type="button"
                     onClick={() => handleMakeCover(slotIndex)}
                     title="Set as Cover Photo"
-                    className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-black/70 hover:bg-[#059669] text-white text-[10px] font-bold shadow-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 cursor-pointer"
+                    className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-white/95 hover:bg-[#059669] text-slate-800 hover:text-white border border-slate-200 text-[10px] font-bold shadow-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 cursor-pointer"
                   >
                     <Star className="w-2.5 h-2.5" />
                     <span>Make Cover</span>
@@ -328,24 +328,24 @@ export default function ProductImageUploadGrid({
                   type="button"
                   onClick={() => handleRemoveImage(slotIndex)}
                   title="Remove image"
-                  className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-slate-950/80 hover:bg-rose-600 text-white flex items-center justify-center text-xs font-bold shadow-md cursor-pointer transition-all hover:scale-110"
+                  className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-white/95 hover:bg-rose-600 text-slate-700 hover:text-white border border-slate-200 flex items-center justify-center text-xs font-bold shadow-sm cursor-pointer transition-all hover:scale-110"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
 
                 {/* Bottom Reorder Bar (Arrows) */}
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-1.5 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-900/75 via-slate-900/35 to-transparent p-1.5 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     type="button"
                     disabled={slotIndex === 0}
                     onClick={() => handleMoveLeft(slotIndex)}
                     title="Move earlier"
-                    className="w-6 h-6 rounded-lg bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="w-6 h-6 rounded-lg bg-white/25 hover:bg-white/40 text-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
 
-                  <span className="text-[10px] font-mono text-white/80 font-bold">
+                  <span className="text-[10px] text-white/90 font-semibold tabular-nums">
                     #{slotIndex + 1}
                   </span>
 
@@ -354,7 +354,7 @@ export default function ProductImageUploadGrid({
                     disabled={slotIndex === images.length - 1}
                     onClick={() => handleMoveRight(slotIndex)}
                     title="Move later"
-                    className="w-6 h-6 rounded-lg bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="w-6 h-6 rounded-lg bg-white/25 hover:bg-white/40 text-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
@@ -378,32 +378,32 @@ export default function ProductImageUploadGrid({
               whileTap={!disabled && !isUploading ? { scale: 0.98 } : undefined}
               className={`relative aspect-square rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-3 text-center transition-all cursor-pointer ${
                 slotIndex === 0
-                  ? 'border-emerald-600/70 bg-emerald-950/20 hover:bg-emerald-950/40 text-emerald-400'
+                  ? 'border-emerald-300 bg-emerald-50/50 hover:border-[#4F46E5] hover:bg-indigo-50/40 text-[#059669]'
                   : isFirstEmptySlot
-                  ? 'border-emerald-700/60 hover:border-emerald-500 bg-emerald-950/10 hover:bg-emerald-950/30 text-emerald-400'
-                  : 'border-slate-800 bg-slate-900/30 hover:border-slate-700 text-slate-500 hover:text-slate-400'
+                  ? 'border-slate-300 hover:border-[#4F46E5] bg-white hover:bg-indigo-50/40 text-slate-700'
+                  : 'border-slate-200 bg-white/80 hover:border-indigo-300 text-slate-500 hover:text-slate-700'
               }`}
             >
               {isUploading && isFirstEmptySlot ? (
                 <div className="flex flex-col items-center gap-1.5">
-                  <RefreshCw className="w-5 h-5 text-emerald-400 animate-spin" />
-                  <span className="text-[11px] font-bold text-emerald-300">Uploading...</span>
+                  <RefreshCw className="w-5 h-5 text-[#059669] animate-spin" />
+                  <span className="text-[11px] font-semibold text-[#059669]">Uploading...</span>
                 </div>
               ) : (
                 <>
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-colors ${
                       slotIndex === 0 || isFirstEmptySlot
-                        ? 'bg-emerald-900/40 text-emerald-400'
-                        : 'bg-slate-800/60 text-slate-500'
+                        ? 'bg-emerald-50 border border-emerald-200 text-[#059669]'
+                        : 'bg-slate-100 text-slate-500'
                     }`}
                   >
                     {slotIndex === 0 ? <Camera className="w-4.5 h-4.5" /> : <Plus className="w-4.5 h-4.5" />}
                   </div>
-                  <span className="text-xs font-bold">
+                  <span className="text-xs font-semibold">
                     {slotIndex === 0 ? 'Add Cover Image' : 'Add Image'}
                   </span>
-                  <span className="text-[10px] text-slate-500 mt-0.5">
+                  <span className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
                     Slot {slotIndex + 1}
                   </span>
                 </>
@@ -415,16 +415,16 @@ export default function ProductImageUploadGrid({
 
       {/* Helper Note / Max limit announcement */}
       {isMaxReached ? (
-        <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-emerald-400 font-semibold">
-            <Check className="w-4 h-4 text-emerald-400" />
+        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-slate-600 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-[#059669] font-semibold">
+            <Check className="w-4 h-4 text-[#059669]" />
             <span>Maximum 6 images reached.</span>
           </div>
           <span className="text-[11px] text-slate-500">Remove an image to replace it.</span>
         </div>
       ) : (
         <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
-          <span>Click any empty slot or drag & drop multiple files (JPG, PNG, WebP)</span>
+          <span>Click any empty slot or drag &amp; drop multiple files (JPG, PNG, WebP)</span>
           <span>Slot 1 is your main storefront cover</span>
         </div>
       )}

@@ -1,12 +1,23 @@
 import React from 'react';
+import { Search, ShoppingBag } from 'lucide-react';
 import { AdminRiderItem, Order } from '../../types';
 
 interface AdminOrdersDispatchTabProps {
   orders: Order[];
   riders: AdminRiderItem[];
   loading: boolean;
-  selectedRiderByOrder: Record<string, number>;
-  onSelectRider: (orderId: string, riderId: number) => void;
+  search?: string;
+  statusFilter?: string;
+  paymentStatusFilter?: string;
+  page?: number;
+  totalPages?: number;
+  totalCount?: number;
+  onChangeSearch?: (v: string) => void;
+  onChangeStatusFilter?: (v: string) => void;
+  onChangePaymentStatusFilter?: (v: string) => void;
+  onPageChange?: (p: number) => void;
+  selectedRiderByOrder: Record<string, number | string>;
+  onSelectRider: (orderId: string, riderId: number | string) => void;
   onAssignRider: (orderId: string, orderNumber: string) => void;
   formatPrice: (n: number) => string;
 }
@@ -15,58 +26,194 @@ export default function AdminOrdersDispatchTab({
   orders,
   riders,
   loading,
+  search = '',
+  statusFilter = 'ALL',
+  paymentStatusFilter = 'ALL',
+  page = 1,
+  totalPages = 1,
+  totalCount,
+  onChangeSearch,
+  onChangeStatusFilter,
+  onChangePaymentStatusFilter,
+  onPageChange,
   selectedRiderByOrder,
   onSelectRider,
   onAssignRider,
   formatPrice,
 }: AdminOrdersDispatchTabProps) {
-  if (loading) {
-    return <p className="text-center py-10 text-slate-400">Loading orders...</p>;
-  }
-  if (orders.length === 0) {
-    return <p className="text-center py-10 text-slate-400">No orders placed yet.</p>;
-  }
-
   return (
-    <div className="space-y-3">
-      {orders.map((ord) => (
-        <div
-          key={ord.id}
-          className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-        >
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-white">{ord.order_number}</span>
-              <span className="text-xs px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 font-bold">{ord.status}</span>
-              <span className="text-xs text-emerald-400 font-mono">{formatPrice(ord.total_amount)}</span>
-            </div>
-            <p className="text-xs text-slate-400 mt-1">
-              {ord.delivery_address?.recipient_name} · {ord.delivery_address?.street}, {ord.delivery_address?.area} ·{' '}
-              {ord.payment_method} ({ord.payment_status})
-            </p>
+    <div className="space-y-4 font-sans antialiased">
+      {/* Search & Status Filters */}
+      <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-1 flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[240px]">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => onChangeSearch?.(e.target.value)}
+              placeholder="Search order #, customer name/email, or store..."
+              aria-label="Search orders"
+              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors"
+            />
           </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => onChangeStatusFilter?.(e.target.value)}
+            aria-label="Filter by order status"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+          >
+            <option value="ALL">All Order Statuses</option>
+            <option value="PENDING_PAYMENT">Pending Payment</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="PACKED">Packed</option>
+            <option value="READY_FOR_DISPATCH">Ready for Dispatch</option>
+            <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+          <select
+            value={paymentStatusFilter}
+            onChange={(e) => onChangePaymentStatusFilter?.(e.target.value)}
+            aria-label="Filter by payment status"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+          >
+            <option value="ALL">All Payment Statuses</option>
+            <option value="PAID">Paid</option>
+            <option value="UNPAID">Unpaid</option>
+            <option value="PENDING">Pending</option>
+            <option value="FAILED">Failed</option>
+          </select>
+        </div>
+        {typeof totalCount === 'number' && (
+          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-600 tabular-nums shrink-0">
+            {totalCount} order{totalCount === 1 ? '' : 's'}
+          </span>
+        )}
+      </div>
 
+      {loading ? (
+        <div className="p-10 text-center text-sm font-medium text-slate-500 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
+          Loading orders...
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="p-10 text-center text-sm font-medium text-slate-500 bg-white rounded-2xl border border-slate-200/80 shadow-2xs">
+          No orders match the selected filters.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {orders.map((ord) => {
+            const vendorNames =
+              ord.vendors && ord.vendors.length > 0
+                ? ord.vendors.map((v) => v.store_name || v.vendor_name).join(', ')
+                : ord.items_by_vendor?.map((g) => g.vendor?.name).filter(Boolean).join(', ');
+            const totalItems =
+              ord.items_by_vendor?.reduce(
+                (acc, grp) => acc + grp.items.reduce((sum, it) => sum + Number(it.quantity || 0), 0),
+                0
+              ) ?? 0;
+
+            return (
+              <div
+                key={ord.id}
+                className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-[#4F46E5] flex items-center justify-center shrink-0">
+                    <ShoppingBag className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-bold text-slate-900 tabular-nums">{ord.order_number}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-[#4F46E5] text-[10px] font-bold uppercase tracking-wide">
+                        {ord.status}
+                      </span>
+                      {ord.delivery_status && ord.delivery_status !== ord.status && (
+                        <span className="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-semibold">
+                          Delivery: {ord.delivery_status}
+                        </span>
+                      )}
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold tabular-nums">
+                        {formatPrice(ord.total_amount)}
+                      </span>
+                      <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                        ({totalItems} item{totalItems === 1 ? '' : 's'})
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1.5">
+                      {ord.customer?.full_name || ord.delivery_address?.recipient_name}
+                      {ord.customer?.email ? ` (${ord.customer.email})` : ''} · {ord.delivery_address?.street},{' '}
+                      {ord.delivery_address?.area} · {ord.payment_method} ({ord.payment_status})
+                    </p>
+                    {vendorNames && (
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Vendor/Store: {vendorNames} · Placed:{' '}
+                        <span className="tabular-nums">
+                          {ord.created_at ? new Date(ord.created_at).toLocaleString() : '—'}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  <select
+                    value={selectedRiderByOrder[ord.id] || riders[0]?.id || ''}
+                    onChange={(e) => onSelectRider(ord.id, e.target.value)}
+                    disabled={riders.length === 0}
+                    className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] disabled:opacity-50"
+                  >
+                    {riders.length === 0 ? (
+                      <option value="">No active riders</option>
+                    ) : (
+                      riders.map((r) => (
+                        <option key={String(r.id)} value={String(r.id)}>
+                          {r.fullName} ({r.vehicleNumber} · {r.availabilityStatus})
+                        </option>
+                      ))
+                    )}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={riders.length === 0}
+                    onClick={() => onAssignRider(ord.id, ord.order_number)}
+                    className="h-9 px-3.5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                  >
+                    Assign Rider
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {totalPages > 1 && onPageChange && (
+        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-xs font-medium text-slate-600">
+          <span className="tabular-nums">
+            Page {page} of {totalPages}
+          </span>
           <div className="flex items-center gap-2">
-            <select
-              value={selectedRiderByOrder[ord.id] || riders[0]?.id || ''}
-              onChange={(e) => onSelectRider(ord.id, Number(e.target.value))}
-              className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
-            >
-              {riders.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.fullName} ({r.vehicleNumber} · {r.availabilityStatus})
-                </option>
-              ))}
-            </select>
             <button
-              onClick={() => onAssignRider(ord.id, ord.order_number)}
-              className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+              type="button"
+              disabled={page <= 1}
+              onClick={() => onPageChange(page - 1)}
+              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold disabled:opacity-40 transition-colors cursor-pointer"
             >
-              Assign Rider
+              Previous
+            </button>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => onPageChange(page + 1)}
+              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              Next
             </button>
           </div>
         </div>
-      ))}
+      )}
     </div>
   );
 }

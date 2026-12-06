@@ -71,13 +71,32 @@ export const adminService = {
     return httpClient.request(`/admin/users/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
   },
 
-  getAdminSellers(): Promise<{ count: number; results: AdminSellerItem[] }> {
-    return httpClient.request('/admin/sellers/');
+  getAdminSellers(params?: {
+    search?: string;
+    status?: string;
+    is_active?: string;
+    page?: number;
+    page_size?: number;
+  }): Promise<{
+    count: number;
+    next?: string | null;
+    previous?: string | null;
+    results: AdminSellerItem[];
+    meta?: { page: number; page_size: number; total_count: number; total_pages: number; has_next: boolean; has_previous: boolean };
+  }> {
+    const qs = new URLSearchParams();
+    if (params?.search?.trim()) qs.set('search', params.search.trim());
+    if (params?.status && params.status !== 'ALL') qs.set('status', params.status);
+    if (params?.is_active && params.is_active !== 'ALL') qs.set('is_active', params.is_active);
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.page_size) qs.set('page_size', String(params.page_size));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return httpClient.request(`/admin/sellers/${suffix}`, { bypassCache: true });
   },
 
   updateSellerApproval(
-    vendorDbId: number,
-    payload: { approval_status?: string; commission_rate?: number; rejection_reason?: string }
+    vendorDbId: number | string,
+    payload: { approval_status?: string; commission_rate?: number; rejection_reason?: string; is_active?: boolean }
   ): Promise<{ success: boolean; vendor: AdminSellerItem }> {
     return httpClient.request(`/admin/sellers/${vendorDbId}/approval/`, {
       method: 'PATCH',
@@ -124,7 +143,7 @@ export const adminService = {
   },
 
   getAdminPromotions(): Promise<{ count: number; results: Promotion[] }> {
-    return httpClient.request('/admin/promotions/');
+    return httpClient.request('/admin/promotions/', { bypassCache: true });
   },
 
   createAdminPromotion(payload: Record<string, unknown>): Promise<{ success: boolean; promotion: Promotion }> {
@@ -132,18 +151,18 @@ export const adminService = {
   },
 
   updateAdminPromotion(
-    id: number,
+    id: number | string,
     payload: Record<string, unknown>
   ): Promise<{ success: boolean; promotion: Promotion }> {
     return httpClient.request(`/admin/promotions/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
   },
 
-  deleteAdminPromotion(id: number): Promise<{ success: boolean }> {
+  deleteAdminPromotion(id: number | string): Promise<{ success: boolean }> {
     return httpClient.request(`/admin/promotions/${id}/`, { method: 'DELETE' });
   },
 
   getAdminAdvertisements(): Promise<{ count: number; results: Advertisement[] }> {
-    return httpClient.request('/admin/advertisements/');
+    return httpClient.request('/admin/advertisements/', { bypassCache: true });
   },
 
   createAdminAdvertisement(
@@ -153,13 +172,13 @@ export const adminService = {
   },
 
   updateAdminAdvertisement(
-    id: number,
+    id: number | string,
     payload: Record<string, unknown>
   ): Promise<{ success: boolean; advertisement: Advertisement }> {
     return httpClient.request(`/admin/advertisements/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
   },
 
-  deleteAdminAdvertisement(id: number): Promise<{ success: boolean }> {
+  deleteAdminAdvertisement(id: number | string): Promise<{ success: boolean }> {
     return httpClient.request(`/admin/advertisements/${id}/`, { method: 'DELETE' });
   },
 
@@ -167,11 +186,40 @@ export const adminService = {
     return httpClient.request('/admin/payments/');
   },
 
-  getAdminOrders(): Promise<{ count: number; results: Order[] }> {
-    return httpClient.request('/admin/orders/');
+  getAdminOrders(params?: {
+    search?: string;
+    status?: string;
+    payment_status?: string;
+    page?: number;
+    page_size?: number;
+  }): Promise<{
+    count: number;
+    next?: string | null;
+    previous?: string | null;
+    results: Order[];
+    meta?: { page: number; page_size: number; total_count: number; total_pages: number; has_next: boolean; has_previous: boolean };
+  }> {
+    const qs = new URLSearchParams();
+    if (params?.search?.trim()) qs.set('search', params.search.trim());
+    if (params?.status && params.status !== 'ALL') qs.set('status', params.status);
+    if (params?.payment_status && params.payment_status !== 'ALL') qs.set('payment_status', params.payment_status);
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.page_size) qs.set('page_size', String(params.page_size));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return httpClient.request(`/admin/orders/${suffix}`, { bypassCache: true });
   },
 
-  assignRiderToOrder(orderId: string, agentId: number): Promise<{ success: boolean; message?: string }> {
+  assignRiderToOrder(
+    orderId: string,
+    agentId: number | string,
+    subOrderId?: string
+  ): Promise<{ success: boolean; message?: string }> {
+    if (subOrderId) {
+      return httpClient.request('/delivery/admin/assignments/', {
+        method: 'POST',
+        body: JSON.stringify({ sub_order_id: subOrderId, rider_id: agentId }),
+      });
+    }
     return httpClient.request(`/admin/orders/${orderId}/assign-rider/`, {
       method: 'POST',
       body: JSON.stringify({ agent_id: agentId }),
@@ -201,8 +249,25 @@ export const adminService = {
     return httpClient.request('/admin/zones/', { method: 'POST', body: JSON.stringify(payload) });
   },
 
-  getAdminRiders(): Promise<{ count: number; results: AdminRiderItem[] }> {
-    return httpClient.request('/admin/riders/');
+  async getAdminRiders(): Promise<{ count: number; results: AdminRiderItem[] }> {
+    const resp = await httpClient.request<{ count?: number; results?: Record<string, unknown>[] }>('/delivery/admin/riders/');
+    const rawList = Array.isArray(resp?.results) ? resp.results : [];
+    const results: AdminRiderItem[] = rawList.map((r) => ({
+      id: (r.id as string | number) ?? '',
+      userId: (r.user as string | number) ?? '',
+      fullName: String(r.fullName || r.full_name || 'Rider'),
+      phone: String(r.phone || ''),
+      vehicleType: String(r.vehicleType || r.vehicle_type || ''),
+      vehicleNumber: String(r.vehicleNumber || r.vehicle_number || ''),
+      licenseNumber: (r.licenseNumber as string | null) ?? (r.license_number as string | null) ?? null,
+      verificationStatus: String(r.verificationStatus || r.verification_status || 'pending').toLowerCase(),
+      availabilityStatus: String(r.availabilityStatus || r.availability_status || 'offline').toLowerCase(),
+      currentLat: (r.currentLat as string | null) ?? (r.current_lat != null ? String(r.current_lat) : null),
+      currentLng: (r.currentLng as string | null) ?? (r.current_lng != null ? String(r.current_lng) : null),
+      rating: String(r.rating ?? '5.0'),
+      totalDeliveries: Number(r.totalDeliveries ?? r.total_deliveries ?? 0),
+    }));
+    return { count: Number(resp?.count ?? results.length), results };
   },
 
   updateAdminRider(
@@ -213,14 +278,14 @@ export const adminService = {
   },
 
   getAdminCoupons(): Promise<{ count: number; results: AdminCouponItem[] }> {
-    return httpClient.request('/admin/coupons/');
+    return httpClient.request('/admin/coupons/', { bypassCache: true });
   },
 
   createAdminCoupon(payload: Record<string, unknown>): Promise<{ success: boolean; coupon: AdminCouponItem }> {
     return httpClient.request('/admin/coupons/', { method: 'POST', body: JSON.stringify(payload) });
   },
 
-  toggleAdminCoupon(id: number, is_active: boolean): Promise<{ success: boolean; coupon: AdminCouponItem }> {
+  toggleAdminCoupon(id: number | string, is_active: boolean): Promise<{ success: boolean; coupon: AdminCouponItem }> {
     return httpClient.request(`/admin/coupons/${id}/`, { method: 'PATCH', body: JSON.stringify({ is_active }) });
   },
 

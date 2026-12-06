@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -11,6 +11,7 @@ import {
   LifeBuoy,
   LogOut,
   Megaphone,
+  Menu,
   Package,
   RefreshCw,
   Settings,
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react';
 import { AdminTab, useAdminPortal } from '../../hooks/useAdminPortal';
 import AdminAuthView from '../../components/admin/AdminAuthView';
+import AdminSidebarNav, { AdminNavItem } from '../../components/admin/AdminSidebarNav';
 import AdminOverviewTab from '../../components/admin/AdminOverviewTab';
 import AdminSellerApplicationsTab from '../../components/admin/AdminSellerApplicationsTab';
 import AdminSellersTab from '../../components/admin/AdminSellersTab';
@@ -44,7 +46,7 @@ import {
   AdminTicketsTab,
 } from '../../components/admin/AdminGovernanceTabs';
 
-const ADMIN_TABS: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+export const ADMIN_TABS: AdminNavItem[] = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'applications', label: 'Seller Applications', icon: UserCheck },
   { id: 'hero-banners', label: 'Hero Banners', icon: ImageIcon },
@@ -65,6 +67,26 @@ const ADMIN_TABS: { id: AdminTab; label: string; icon: React.ComponentType<{ cla
 export default function AdminPortalPage() {
   const admin = useAdminPortal();
   const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileDrawerOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileDrawerOpen]);
 
   if (!admin.isAdmin) {
     return (
@@ -84,84 +106,141 @@ export default function AdminPortalPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 text-slate-100 py-6 px-4 sm:px-6 lg:px-10 pb-24">
-      <div className="bg-slate-900 rounded-2xl p-5 border border-slate-800 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
-            <Shield className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-extrabold text-white">OyoPasal Operations & Admin Console</h1>
-            <p className="text-xs text-slate-400">
-              Signed in as {admin.user?.full_name} ({admin.user?.email}) · Live PostgreSQL Governance
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setManageCategoriesOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-800 text-xs font-bold text-emerald-300 flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <FolderPlus className="w-3.5 h-3.5" />
-            <span>Manage Categories</span>
-          </button>
-          <button
-            onClick={admin.loadTabData}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${admin.loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
-          <Link to="/" className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-400">
-            Storefront
-          </Link>
-          <button
-            onClick={admin.logoutCustomer}
-            className="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </div>
+    <div className="flex min-h-[calc(100vh-4rem)] w-full font-sans antialiased tracking-tight bg-[#F8FAFC] text-slate-900">
+      {/* Desktop Left Sidebar */}
+      <aside
+        aria-label="Admin Console navigation"
+        className="hidden lg:flex w-64 shrink-0 sticky top-0 h-screen border-r border-slate-200/80 bg-white flex-col"
+      >
+        <AdminSidebarNav
+          items={ADMIN_TABS}
+          activeTab={admin.activeTab}
+          onSelectTab={admin.setActiveTab}
+        />
+      </aside>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2 border-b border-slate-800">
-        {ADMIN_TABS.map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => admin.setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                admin.activeTab === tab.id
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Error + Retry Banner */}
-      {admin.loadError && (
-        <div className="mb-6 p-4 rounded-2xl bg-rose-950/60 border border-rose-800 text-rose-200 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
-            <span>{admin.loadError}</span>
-          </div>
-          <button
-            type="button"
-            onClick={admin.loadTabData}
-            className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer shrink-0"
-          >
-            Retry
-          </button>
+      {/* Mobile & Tablet Slide-Over Drawer */}
+      {mobileDrawerOpen && (
+        <div
+          id="admin-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin Console menu"
+          className="fixed inset-0 z-50 flex lg:hidden"
+        >
+          <div
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+            onClick={() => setMobileDrawerOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-white border-r border-slate-200/80 shadow-2xl flex flex-col">
+            <AdminSidebarNav
+              items={ADMIN_TABS}
+              activeTab={admin.activeTab}
+              onSelectTab={admin.setActiveTab}
+              onCloseMobile={() => setMobileDrawerOpen(false)}
+              isDrawer
+            />
+          </aside>
         </div>
       )}
+
+      {/* Main Content Workspace */}
+      <div className="flex-1 min-w-0 p-4 sm:p-6 pt-5 space-y-5 overflow-x-hidden pb-20">
+        {/* Top Console Header Card */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label="Open console menu"
+              aria-expanded={mobileDrawerOpen}
+              aria-controls="admin-mobile-drawer"
+              className="lg:hidden px-3 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+            >
+              <Menu className="w-4 h-4" />
+              <span>Console Menu</span>
+            </button>
+            <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100 text-[#4F46E5] flex items-center justify-center shrink-0">
+              <Shield className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                OyoPasal Operations &amp; Admin Console
+              </h1>
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span>
+                  Signed in as Platform Administrator ({admin.user?.email || 'admin@oyopasal.np'})
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700">
+                  Live PostgreSQL Governance
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/admin/fleet"
+              className="px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-colors"
+            >
+              <Bike className="w-3.5 h-3.5" />
+              <span>Fleet &amp; Delivery Console</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setManageCategoriesOpen(true)}
+              className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:border-indigo-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <FolderPlus className="w-3.5 h-3.5" />
+              <span>Manage Categories</span>
+            </button>
+            <button
+              type="button"
+              onClick={admin.loadTabData}
+              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:border-slate-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${admin.loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+            <Link
+              to="/"
+              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:border-slate-300 transition-colors"
+            >
+              Storefront
+            </Link>
+            <button
+              type="button"
+              onClick={admin.logoutCustomer}
+              className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-100 flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Inline Notice & Retry Card */}
+        {admin.loadError && (
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-6 text-center shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-left">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+                <AlertCircle className="w-4.5 h-4.5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-900">Some admin telemetry is temporarily unavailable</p>
+                <p className="text-xs text-slate-500 mt-0.5">{admin.loadError}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={admin.loadTabData}
+              className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold cursor-pointer shrink-0 transition-colors shadow-2xs"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
       {admin.activeTab === 'overview' && (
         <AdminOverviewTab
@@ -187,6 +266,16 @@ export default function AdminPortalPage() {
         <AdminSellersTab
           sellers={admin.sellers}
           loading={admin.loading}
+          search={admin.sellerSearch}
+          statusFilter={admin.sellerStatusFilter}
+          activeFilter={admin.sellerActiveFilter}
+          page={admin.sellersPage}
+          totalPages={admin.sellersTotalPages}
+          totalCount={admin.sellersCount}
+          onChangeSearch={admin.setSellerSearch}
+          onChangeStatusFilter={admin.setSellerStatusFilter}
+          onChangeActiveFilter={admin.setSellerActiveFilter}
+          onPageChange={admin.setSellersPage}
           onApprove={admin.handleApproveSeller}
           onToggleCommission={admin.handleToggleCommissionRate}
         />
@@ -197,6 +286,16 @@ export default function AdminPortalPage() {
           orders={admin.orders}
           riders={admin.riders}
           loading={admin.loading}
+          search={admin.orderSearch}
+          statusFilter={admin.orderStatusFilter}
+          paymentStatusFilter={admin.orderPaymentStatusFilter}
+          page={admin.ordersPage}
+          totalPages={admin.ordersTotalPages}
+          totalCount={admin.ordersCount}
+          onChangeSearch={admin.setOrderSearch}
+          onChangeStatusFilter={admin.setOrderStatusFilter}
+          onChangePaymentStatusFilter={admin.setOrderPaymentStatusFilter}
+          onPageChange={admin.setOrdersPage}
           selectedRiderByOrder={admin.selectedRiderByOrder}
           onSelectRider={(orderId, riderId) =>
             admin.setSelectedRiderByOrder((prev) => ({ ...prev, [orderId]: riderId }))
@@ -360,14 +459,15 @@ export default function AdminPortalPage() {
 
       {admin.activeTab === 'audit' && <AdminAuditTab auditLogs={admin.auditLogs} />}
 
-      <ManageCategoriesModal
-        isOpen={manageCategoriesOpen}
-        onClose={() => setManageCategoriesOpen(false)}
-        showToast={admin.showToast}
-        onCategoryCreated={() => {
-          admin.loadTabData();
-        }}
-      />
+        <ManageCategoriesModal
+          isOpen={manageCategoriesOpen}
+          onClose={() => setManageCategoriesOpen(false)}
+          showToast={admin.showToast}
+          onCategoryCreated={() => {
+            admin.loadTabData();
+          }}
+        />
+      </div>
     </div>
   );
 }

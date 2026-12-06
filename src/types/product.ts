@@ -89,7 +89,7 @@ export interface Product {
 
 export interface Promotion {
   id: string;
-  db_id?: number;
+  db_id?: number | string;
   title: string;
   title_ne?: string;
   subtitle: string;
@@ -112,7 +112,7 @@ export interface Promotion {
 
 export interface Advertisement {
   id: string;
-  db_id: number;
+  db_id: number | string;
   title: string;
   title_ne?: string;
   subtitle: string;

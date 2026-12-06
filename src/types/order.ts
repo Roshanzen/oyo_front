@@ -52,6 +52,23 @@ export interface Order {
   total_amount: number;
   grand_total?: number;
   delivery_total?: number;
+  customer?: {
+    id: string | null;
+    full_name: string;
+    email: string;
+    phone: string;
+  };
+  vendors?: {
+    vendor_id: string;
+    vendor_name: string;
+    store_name: string;
+    sub_order_id: string;
+    sub_order_number: string;
+    status: string;
+    subtotal: number;
+  }[];
+  delivery_status?: string;
+  suborder_count?: number;
   tracking_updates: TrackingStep[];
   delivery_assignment?: DeliveryTrackingTelemetry['assignment'];
   tracking_events?: DeliveryTrackingTelemetry['events'];

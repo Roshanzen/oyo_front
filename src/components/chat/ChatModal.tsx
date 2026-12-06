@@ -35,7 +35,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({
           onClose={onClose}
           asRole={asRole}
           compact
-          className="shadow-2xl h-full border-t sm:border border-slate-300 dark:border-slate-700 rounded-t-2xl sm:rounded-2xl"
+          className="shadow-2xl h-full border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-2xl"
         />
       </div>
     </div>

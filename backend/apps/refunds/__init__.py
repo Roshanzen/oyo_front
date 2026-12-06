@@ -1,2 +1,0 @@
-"""Refunds management module."""
-

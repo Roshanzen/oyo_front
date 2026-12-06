@@ -22,6 +22,7 @@ export const orderService = {
     payment_method: string;
     delivery_option?: string;
     notes?: string;
+    coupon_code?: string;
   }): Promise<Order> {
     const res = await httpClient.request<any>('/orders/', {
       method: 'POST',

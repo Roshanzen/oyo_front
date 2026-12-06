@@ -167,15 +167,17 @@ export default function AdminHeroBannersTab({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 font-sans antialiased">
       {/* Top Header Summary */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900 border border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
         <div>
-          <h2 className="text-xl font-extrabold text-white flex items-center gap-2.5">
-            <ImageIcon className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center shrink-0">
+              <ImageIcon className="w-4 h-4" />
+            </span>
             <span>Storefront Hero Banners</span>
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Manage full-width promotional banners rotating on the OyoPasal Customer Homepage hero carousel.
           </p>
         </div>
@@ -184,24 +186,24 @@ export default function AdminHeroBannersTab({
           type="button"
           onClick={fetchBanners}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer transition-colors shrink-0"
+          className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition-colors shrink-0 shadow-2xs"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loading ? 'animate-spin text-[#4F46E5]' : ''}`} />
           <span>Refresh Banners</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* =========================================================================
             1. UPLOAD CARD (LEFT COLUMN - 5 cols)
             ========================================================================= */}
-        <div className="lg:col-span-5 p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl space-y-5">
-          <div className="border-b border-slate-800 pb-3">
-            <h3 className="font-extrabold text-white text-base flex items-center gap-2">
-              <Plus className="w-4 h-4 text-emerald-400" />
+        <div className="lg:col-span-5 p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-5">
+          <div className="border-b border-slate-100 pb-3">
+            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[#059669]" />
               <span>Upload New Hero Banner</span>
             </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5">
               Photo uploads publish live directly to the storefront hero carousel.
             </p>
           </div>
@@ -209,8 +211,8 @@ export default function AdminHeroBannersTab({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* File Dropzone */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Banner Artwork Photo <span className="text-rose-400">*</span>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Banner Artwork Photo <span className="text-rose-500">*</span>
               </label>
 
               <div
@@ -221,12 +223,12 @@ export default function AdminHeroBannersTab({
                 onDragLeave={() => setIsDragOver(false)}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`relative cursor-pointer rounded-2xl border-2 border-dashed transition-all p-5 text-center flex flex-col items-center justify-center min-h-[160px] overflow-hidden ${
+                className={`relative cursor-pointer rounded-2xl border-2 border-dashed transition-all p-6 text-slate-600 text-center flex flex-col items-center justify-center min-h-[160px] overflow-hidden ${
                   isDragOver
-                    ? 'border-emerald-500 bg-emerald-500/10'
+                    ? 'border-[#4F46E5] bg-indigo-50/50'
                     : filePreview
-                    ? 'border-emerald-500/50 bg-slate-950'
-                    : 'border-slate-700 hover:border-slate-600 bg-slate-950/70 hover:bg-slate-950'
+                    ? 'border-[#059669] bg-[#F8FAFC]'
+                    : 'border-slate-300 hover:border-[#4F46E5] bg-[#F8FAFC]'
                 }`}
               >
                 <input
@@ -242,44 +244,44 @@ export default function AdminHeroBannersTab({
 
                 {filePreview ? (
                   <div className="w-full space-y-2">
-                    <div className="w-full aspect-[21/7] rounded-xl overflow-hidden border border-slate-800 bg-black">
+                    <div className="w-full aspect-[21/7] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                       <img
                         src={filePreview}
                         alt="Preview"
                         className="w-full h-full object-cover object-center"
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-                      <span className="truncate max-w-[200px] text-emerald-400 font-medium">
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
+                      <span className="truncate max-w-[200px] text-[#059669] font-semibold">
                         {selectedFile?.name || 'Artwork selected'}
                       </span>
-                      <span className="text-slate-500 underline hover:text-slate-300">Click to replace</span>
+                      <span className="text-slate-600 underline hover:text-slate-900">Click to replace</span>
                     </div>
                   </div>
                 ) : (
                   <>
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-2.5">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center mb-2.5">
                       <UploadCloud className="w-6 h-6" />
                     </div>
-                    <p className="text-xs font-bold text-white">
-                      Click to choose or drag & drop photo here
+                    <p className="text-xs font-semibold text-slate-800">
+                      Click to choose or drag &amp; drop photo here
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-1">PNG, JPG, or WebP</p>
+                    <p className="text-[11px] text-slate-500 mt-1">PNG, JPG, or WebP</p>
                   </>
                 )}
               </div>
 
               {/* Recommended Dimensions Note */}
-              <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
-                <span className="font-bold text-amber-400">Recommended:</span>{' '}
-                <strong className="text-white">1920 × 600 px</strong> widescreen graphic — all text, branding, and
+              <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                <span className="font-semibold text-amber-700">Recommended:</span>{' '}
+                <strong className="text-slate-900">1920 × 600 px</strong> widescreen graphic — all text, branding, and
                 promotions should be designed inside the image itself.
               </p>
             </div>
 
             {/* Click Destination URL */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Click Destination URL (Optional)
               </label>
               <input
@@ -287,7 +289,7 @@ export default function AdminHeroBannersTab({
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="e.g. /category/fruits-vegetables or /outlets/fresh"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
               />
               <span className="text-[10px] text-slate-500 mt-0.5 block">
                 Customers are redirected here when they click anywhere on this banner slide.
@@ -296,7 +298,7 @@ export default function AdminHeroBannersTab({
 
             {/* Alt Text / Accessible Label */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Banner Description / Alt Text
               </label>
               <input
@@ -304,19 +306,19 @@ export default function AdminHeroBannersTab({
                 value={altText}
                 onChange={(e) => setAltText(e.target.value)}
                 placeholder="e.g. Super Savings - Fresh Vegetables Festival"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
               />
             </div>
 
             {/* Display Order */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">Display Order</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Display Order</label>
               <input
                 type="number"
                 min={0}
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(parseInt(e.target.value) || 0)}
-                className="w-32 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-32 h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
               />
               <span className="text-[10px] text-slate-500 mt-0.5 block">
                 Lower numbers display first (e.g., 1 is the opening slide).
@@ -327,7 +329,7 @@ export default function AdminHeroBannersTab({
             <button
               type="submit"
               disabled={isSubmitting || !filePreview}
-              className="w-full py-3 px-6 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-2.5 px-6 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -337,7 +339,7 @@ export default function AdminHeroBannersTab({
               ) : (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Upload & Publish Banner</span>
+                  <span>Upload &amp; Publish Banner</span>
                 </>
               )}
             </button>
@@ -349,23 +351,23 @@ export default function AdminHeroBannersTab({
             ========================================================================= */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between pb-1">
-            <h3 className="font-extrabold text-white text-base flex items-center gap-2">
-              <Eye className="w-4 h-4 text-emerald-400" />
+            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <Eye className="w-4 h-4 text-[#059669]" />
               <span>Live Banners on Storefront ({banners.length})</span>
             </h3>
-            <span className="text-xs text-slate-400 font-medium">Sorted by Display Order</span>
+            <span className="text-xs text-slate-500 font-medium">Sorted by Display Order</span>
           </div>
 
           {loading ? (
-            <div className="p-10 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-3">
-              <RefreshCw className="w-6 h-6 animate-spin text-emerald-400 mx-auto" />
-              <p className="text-xs text-slate-400 font-medium">Loading hero banners from database...</p>
+            <div className="p-10 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-center space-y-3">
+              <RefreshCw className="w-6 h-6 animate-spin text-[#059669] mx-auto" />
+              <p className="text-xs text-slate-500 font-medium">Loading hero banners from database...</p>
             </div>
           ) : banners.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-slate-900 border border-dashed border-slate-800 text-center space-y-2">
-              <ImageIcon className="w-10 h-10 text-slate-600 mx-auto" />
-              <p className="text-sm font-bold text-white">No custom hero banners found</p>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            <div className="p-10 rounded-2xl bg-white border border-dashed border-slate-300 text-center space-y-2">
+              <ImageIcon className="w-10 h-10 text-slate-400 mx-auto" />
+              <p className="text-sm font-bold text-slate-900">No custom hero banners found</p>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 Upload your first widescreen promotional banner using the upload card on the left.
               </p>
             </div>
@@ -378,14 +380,14 @@ export default function AdminHeroBannersTab({
                 return (
                   <div
                     key={banner.id}
-                    className={`p-4 rounded-2xl bg-slate-900 border transition-all flex flex-col sm:flex-row items-start sm:items-center gap-4 ${
+                    className={`p-4 rounded-2xl bg-white border shadow-2xs transition-all flex flex-col sm:flex-row items-start sm:items-center gap-4 ${
                       banner.is_active
-                        ? 'border-slate-800 hover:border-slate-700'
-                        : 'border-slate-800/60 opacity-60 bg-slate-950/40'
+                        ? 'border-slate-200/80 hover:border-indigo-300/80'
+                        : 'border-slate-200/60 opacity-70 bg-slate-50'
                     }`}
                   >
                     {/* Widescreen Banner Thumbnail Preview */}
-                    <div className="relative w-full sm:w-48 aspect-[16/6] rounded-xl overflow-hidden bg-black shrink-0 border border-slate-800">
+                    <div className="relative w-full sm:w-48 aspect-[16/6] rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
                       <img
                         src={banner.image_url || banner.image}
                         alt={banner.alt_text}
@@ -396,41 +398,41 @@ export default function AdminHeroBannersTab({
                             '/assets/images/hero_groceries_fresh_1794407355931.jpg';
                         }}
                       />
-                      <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur-xs text-[10px] font-mono font-bold text-white">
+                      <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-white/95 border border-slate-200 text-[10px] font-mono font-bold text-slate-900 shadow-2xs">
                         #{banner.display_order}
                       </span>
                     </div>
 
                     {/* Banner Information & Target Link */}
                     <div className="flex-1 min-w-0 space-y-1">
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-xs font-bold text-white truncate max-w-[280px]">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="text-xs font-bold text-slate-900 truncate max-w-[280px]">
                           {banner.alt_text || `Hero Banner #${banner.id}`}
                         </h4>
                         <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                             banner.is_active
-                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                              : 'bg-slate-800 text-slate-400 border border-slate-700'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-slate-100 text-slate-600 border-slate-200'
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              banner.is_active ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+                              banner.is_active ? 'bg-[#059669] animate-pulse' : 'bg-slate-400'
                             }`}
                           />
                           {banner.is_active ? 'Live on Storefront' : 'Hidden'}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400 truncate">
-                        <ExternalLink className="w-3 h-3 text-emerald-400 shrink-0" />
-                        <span className="font-mono text-emerald-300 truncate">
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-500 truncate">
+                        <ExternalLink className="w-3 h-3 text-[#059669] shrink-0" />
+                        <span className="font-mono text-[#059669] truncate">
                           {banner.target_url || '/'}
                         </span>
                       </div>
 
-                      <p className="text-[10px] text-slate-500">
+                      <p className="text-[10px] text-slate-500 tabular-nums">
                         Slide position: <strong>{index + 1}</strong> of {banners.length}
                       </p>
                     </div>
@@ -444,7 +446,7 @@ export default function AdminHeroBannersTab({
                           onClick={() => handleReorder(banner.id, 'up')}
                           disabled={isFirst}
                           title="Move banner up"
-                          className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -453,7 +455,7 @@ export default function AdminHeroBannersTab({
                           onClick={() => handleReorder(banner.id, 'down')}
                           disabled={isLast}
                           title="Move banner down"
-                          className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -464,10 +466,10 @@ export default function AdminHeroBannersTab({
                         type="button"
                         onClick={() => handleToggleActive(banner)}
                         title={banner.is_active ? 'Hide banner from storefront' : 'Show banner on storefront'}
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer border ${
                           banner.is_active
-                            ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border border-emerald-500/30'
-                            : 'bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700'
+                            ? 'bg-emerald-50 text-[#059669] hover:bg-emerald-100 border-emerald-200'
+                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200 border-slate-200'
                         }`}
                       >
                         {banner.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -478,7 +480,7 @@ export default function AdminHeroBannersTab({
                         type="button"
                         onClick={() => handleDelete(banner)}
                         title="Delete banner"
-                        className="w-9 h-9 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/20 flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

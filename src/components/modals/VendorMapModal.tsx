@@ -157,7 +157,7 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs cursor-pointer"
+            className="absolute inset-0 bg-white backdrop-blur-xs cursor-pointer"
           />
 
           {/* Modal Container with Spring Scale */}
@@ -166,24 +166,24 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: 'spring', damping: 28, stiffness: 350 }}
-            className="relative bg-white dark:bg-[#111726] rounded-3xl shadow-2xl w-full max-w-4xl h-[650px] max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800 z-10"
+            className="relative bg-white rounded-3xl shadow-2xl w-full max-w-4xl h-[650px] max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 z-10"
           >
             {/* Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#111726] z-10">
+            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-white z-10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 flex items-center justify-center">
-                  <Store className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+                <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                  <Store className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-extrabold text-lg text-slate-900 dark:text-white font-display">
+                    <h3 className="font-extrabold text-lg text-slate-900 font-display">
                       {t('vmap.title')}
                     </h3>
-                    <span className="bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                    <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full">
                       {t('vmap.badge')}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  <p className="text-xs sm:text-sm text-slate-500">
                     {t('vmap.subtitle')}
                   </p>
                 </div>
@@ -192,7 +192,7 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                 aria-label="Close vendor map"
               >
                 <X className="w-5 h-5" />
@@ -200,16 +200,16 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
             </div>
 
             {/* Map Container */}
-            <div className="flex-1 relative bg-slate-100 dark:bg-slate-900">
+            <div className="flex-1 relative bg-slate-100">
               <div ref={mapContainerRef} className="w-full h-full z-0" />
 
               {/* Selected Vendor Floating Info Card */}
               {selectedVendor && (
-                <div className="absolute top-4 left-4 right-4 sm:right-auto sm:max-w-sm bg-white dark:bg-[#0f1422] p-4 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 z-400 space-y-2">
+                <div className="absolute top-4 left-4 right-4 sm:right-auto sm:max-w-sm bg-white p-4 rounded-2xl shadow-xl border border-slate-200 z-400 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h4 className="font-bold text-sm text-slate-900 dark:text-white">{selectedVendor.name}</h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                      <h4 className="font-bold text-sm text-slate-900">{selectedVendor.name}</h4>
+                      <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                         <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                         <span>{selectedVendor.location}</span>
                       </p>
@@ -217,20 +217,20 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSelectedVendor(null)}
-                      className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                      className="text-slate-400 hover:text-slate-600 cursor-pointer"
                       aria-label="Dismiss info card"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-3 text-xs pt-1 border-t border-slate-100">
                     <span className="flex items-center gap-1 text-amber-600 font-bold">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-700" />
                       {selectedVendor.rating}
                     </span>
-                    <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-                      <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="flex items-center gap-1 text-emerald-700 font-semibold">
+                      <Clock className="w-3.5 h-3.5 text-emerald-600" />
                       {translateDurationText(selectedVendor.delivery_time_mins, language)}
                     </span>
                   </div>
@@ -252,7 +252,7 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
               )}
 
               {/* Quick Vendor Drawer at Bottom */}
-              <div className="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-[#0b0f19]/95 backdrop-blur-md rounded-2xl p-3 border border-slate-200/90 dark:border-slate-800 shadow-lg flex items-center gap-3 overflow-x-auto no-scrollbar z-400">
+              <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-slate-200/90 shadow-lg flex items-center gap-3 overflow-x-auto no-scrollbar z-400">
                 {vendors.map((v) => (
                   <button
                     key={v.id}
@@ -260,18 +260,18 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
                     onClick={() => handleSelectVendor(v)}
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border text-left shrink-0 transition-all cursor-pointer ${
                       selectedVendor?.id === v.id
-                        ? 'border-emerald-600 bg-emerald-50/80 dark:bg-emerald-950/70 shadow-xs ring-1 ring-emerald-500'
-                        : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60 bg-white dark:bg-[#111726]'
+                        ? 'border-emerald-600 bg-emerald-50/80 shadow-xs ring-1 ring-emerald-500'
+                        : 'border-slate-200 hover:bg-slate-50 bg-white'
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 flex items-center justify-center shrink-0">
-                      <Store className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                    <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
+                      <Store className="w-4 h-4 text-emerald-700" />
                     </div>
                     <div>
-                      <h5 className="font-bold text-sm text-slate-900 dark:text-white leading-tight truncate max-w-[160px]">
+                      <h5 className="font-bold text-sm text-slate-900 leading-tight truncate max-w-[160px]">
                         {v.name}
                       </h5>
-                      <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                      <p className="text-xs text-emerald-700 font-medium">
                         {translateDurationText(v.delivery_time_mins, language)} • {v.distance_km}{' '}
                         {language === 'ne' ? 'कि.मि.' : 'km'}
                       </p>

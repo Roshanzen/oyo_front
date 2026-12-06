@@ -1,2 +1,0 @@
-"""Commission management module."""
-

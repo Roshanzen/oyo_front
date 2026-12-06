@@ -135,9 +135,9 @@ export default function HomePage() {
       {/* Empty Catalog State */}
       {!loading && !error && products.length === 0 && (
         <div className="w-full px-4 sm:px-6 lg:px-10 py-10">
-          <div className="p-10 rounded-3xl bg-white dark:bg-[#111726] border border-slate-200 dark:border-slate-800 text-center space-y-2">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">No active products available</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="p-10 rounded-3xl bg-white border border-slate-200 text-center space-y-2">
+            <h3 className="text-lg font-bold text-slate-900">No active products available</h3>
+            <p className="text-sm text-slate-500">
               Check back shortly or browse active categories once sellers publish items.
             </p>
           </div>
@@ -183,7 +183,7 @@ export default function HomePage() {
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.99 }}
                   onClick={() => handleAdClick(ad)}
-                  className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-slate-900 text-left min-h-[150px] flex items-center p-6 group cursor-pointer shadow-sm"
+                  className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white text-left min-h-[150px] flex items-center p-6 group cursor-pointer shadow-sm"
                 >
                   {ad.image_url && !brokenImages[adKey] && (
                     <img
@@ -196,13 +196,13 @@ export default function HomePage() {
                   )}
                   <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
                   <div className="relative z-10 max-w-lg">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2.5 py-0.5 rounded-full mb-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/20 border border-amber-400/30 px-2.5 py-0.5 rounded-full mb-2">
                       <Megaphone className="w-3 h-3" />
                       <span>Featured Spotlight</span>
                     </span>
                     <h3 className="text-lg sm:text-xl font-extrabold text-white">{titleText}</h3>
                     {subText && <p className="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-2">{subText}</p>}
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 mt-3 group-hover:translate-x-0.5 transition-transform">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#059669] mt-3 group-hover:translate-x-0.5 transition-transform">
                       <span>Explore Offer</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </span>
@@ -264,7 +264,7 @@ export default function HomePage() {
                   type="button"
                   whileHover={{ y: -2 }}
                   onClick={() => handleAdClick(ad)}
-                  className="relative overflow-hidden rounded-3xl border border-emerald-800/40 bg-emerald-950 text-left min-h-[130px] flex items-center justify-between p-6 sm:p-8 group cursor-pointer shadow-sm"
+                  className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-emerald-50 text-left min-h-[130px] flex items-center justify-between p-6 sm:p-8 group cursor-pointer shadow-sm"
                 >
                   {ad.image_url && !brokenImages[adKey] && (
                     <img
@@ -292,18 +292,18 @@ export default function HomePage() {
       )}
 
       {/* 8. Popular Nearby Vendors */}
-      <section className="py-6 sm:py-8 bg-white dark:bg-[#0b0f19] border-t border-slate-200/80 dark:border-slate-800 transition-colors duration-200 select-none">
+      <section className="py-6 sm:py-8 bg-white border-t border-slate-200/80 transition-colors duration-200 select-none">
         <div className="w-full px-4 sm:px-6 lg:px-10">
           <div className="flex items-end justify-between mb-4 sm:mb-5">
             <div>
-              <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-bold mb-1">
                 <Store className="w-4 h-4" />
                 <span>{t('home.hyperlocalBadge')}</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display">
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 font-display">
                 {t('home.nearbyVendorsTitle')}
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-sm text-slate-500 mt-0.5">
                 {t('home.nearbyVendorsSub')}
               </p>
             </div>
@@ -313,9 +313,9 @@ export default function HomePage() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => setVendorMapOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
               >
-                <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <MapPin className="w-4 h-4 text-emerald-600" />
                 <span>{t('home.exploreMaps')}</span>
                 <ArrowRight className="w-4 h-4" />
               </motion.button>
@@ -329,8 +329,8 @@ export default function HomePage() {
                   aria-label="Scroll vendors left"
                   className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
                     canVendorScrollLeft
-                      ? 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-emerald-500 cursor-pointer shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-300 dark:text-slate-700 cursor-not-allowed opacity-40'
+                      ? 'border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-emerald-500 cursor-pointer shadow-xs'
+                      : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
                   }`}
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -342,8 +342,8 @@ export default function HomePage() {
                   aria-label="Scroll vendors right"
                   className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
                     canVendorScrollRight
-                      ? 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-emerald-500 cursor-pointer shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-300 dark:text-slate-700 cursor-not-allowed opacity-40'
+                      ? 'border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-emerald-500 cursor-pointer shadow-xs'
+                      : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
                   }`}
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -360,7 +360,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => handleVendorScroll('left')}
                 aria-label="Scroll vendors left"
-                className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-800 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
+                className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-emerald-600 transition-all cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -372,7 +372,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => handleVendorScroll('right')}
                 aria-label="Scroll vendors right"
-                className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-800 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
+                className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-emerald-600 transition-all cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -391,10 +391,10 @@ export default function HomePage() {
                     whileHover={{ y: -4, transition: { duration: 0.18 } }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => navigate(`/stores/${vendor.slug || vendor.id}`)}
-                    className="w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px] shrink-0 snap-start rounded-2xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-500/60 p-4 transition-colors hover:shadow-lg cursor-pointer bg-slate-50/50 dark:bg-[#111726] hover:bg-white dark:hover:bg-slate-800/80 group flex flex-col justify-between"
+                    className="w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px] shrink-0 snap-start rounded-2xl border border-slate-200/90 hover:border-emerald-300 p-4 transition-colors hover:shadow-lg cursor-pointer bg-slate-50/50 hover:bg-white group flex flex-col justify-between"
                   >
                     <div>
-                      <div className="relative h-36 rounded-xl overflow-hidden mb-3 bg-slate-200 dark:bg-slate-800">
+                      <div className="relative h-36 rounded-xl overflow-hidden mb-3 bg-slate-200">
                         {vendor.image && !brokenImages[vImgKey] ? (
                           <img
                             src={vendor.image}
@@ -404,31 +404,31 @@ export default function HomePage() {
                             className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-emerald-900/40 to-slate-800 flex items-center justify-center">
-                            <Store className="w-8 h-8 text-emerald-400" />
+                          <div className="w-full h-full bg-emerald-50 border-b border-emerald-100 flex items-center justify-center">
+                            <Store className="w-8 h-8 text-[#059669]" />
                           </div>
                         )}
-                        <div className="absolute top-2 right-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs text-slate-900 dark:text-white text-xs font-bold px-2.5 py-0.5 rounded-md flex items-center gap-1 shadow-xs border border-slate-100 dark:border-slate-800">
+                        <div className="absolute top-2 right-2 bg-white/95 backdrop-blur-xs text-slate-900 text-xs font-bold px-2.5 py-0.5 rounded-md flex items-center gap-1 shadow-xs border border-slate-100">
                           <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                           <span>{vendor.rating}</span>
                         </div>
-                        <div className="absolute bottom-2 left-2 bg-slate-900/85 backdrop-blur-xs text-white text-xs font-semibold px-2.5 py-0.5 rounded-md flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                        <div className="absolute bottom-2 left-2 bg-white backdrop-blur-xs text-slate-900 text-xs font-semibold px-2.5 py-0.5 rounded-md flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#059669]" />
                           <span>{vDist.etaText}</span>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-extrabold text-base text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors truncate">
+                        <h3 className="font-extrabold text-base text-slate-900 group-hover:text-emerald-700 transition-colors truncate">
                           {vendor.name}
                         </h3>
                         {vendor.verified && (
-                          <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 ml-1" />
+                          <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 ml-1" />
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400 font-semibold mb-2">
-                        <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-sm text-emerald-700 font-semibold mb-2">
+                        <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span>
                           {t('home.distanceAwayFrom', {
                             dist: vDist.distanceText,
@@ -437,7 +437,7 @@ export default function HomePage() {
                         </span>
                       </div>
 
-                      <p className="text-xs text-slate-400 dark:text-slate-500 truncate mb-2.5">
+                      <p className="text-xs text-slate-400 truncate mb-2.5">
                         {vendor.location || vendor.area}
                       </p>
                     </div>
@@ -447,7 +447,7 @@ export default function HomePage() {
                         {vendor.tags.map((tag, idx) => (
                           <span
                             key={idx}
-                            className="text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-0.5 rounded-md"
+                            className="text-xs font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-md"
                           >
                             {tag}
                           </span>

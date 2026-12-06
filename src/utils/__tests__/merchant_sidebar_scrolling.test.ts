@@ -16,8 +16,12 @@ test('Merchant Dashboard Sidebar 1: Desktop aside implements independent scrolli
     'Sidebar must have position: sticky'
   );
   assert.ok(
-    sellerPageContent.includes('h-[calc(100vh-64px)]') || sellerPageContent.includes('100vh'),
-    'Sidebar must occupy viewport height accounting for header'
+    sellerPageContent.includes('h-screen') || sellerPageContent.includes('100vh'),
+    'Sidebar must occupy viewport height'
+  );
+  assert.ok(
+    sellerPageContent.includes('w-64 shrink-0 sticky top-0 h-screen'),
+    'Desktop sidebar must use Ezeyhostel w-64 sticky top-0 h-screen'
   );
   assert.ok(
     sellerPageContent.includes('overflow-y-auto'),
@@ -36,8 +40,8 @@ test('Merchant Dashboard Sidebar 1: Desktop aside implements independent scrolli
     'Sidebar must isolate scroll chaining using overscroll-contain so main content never moves'
   );
   assert.ok(
-    sellerPageContent.includes('sidebar-scrollbar'),
-    'Sidebar must apply custom unobtrusive scrollbar'
+    sellerPageContent.includes('sidebar-scroll'),
+    'Sidebar must apply invisible-by-default .sidebar-scroll custom scrollbar'
   );
 });
 
@@ -69,9 +73,9 @@ test('Merchant Dashboard Sidebar 3: Preserves Rahul Pasal Superstore vendor prof
   assert.ok(sellerPageContent.includes('Verified Vendor'), 'Must display verified vendor badge');
   assert.ok(sellerPageContent.includes('Store Online'), 'Must display store online status indicator');
 
-  // Customer Shopping / Market button
+  // Customer Shopping / MARKET button
   assert.ok(sellerPageContent.includes('Customer Shopping'), 'Must preserve Customer Shopping link');
-  assert.ok(sellerPageContent.includes('Market'), 'Must preserve MARKET badge');
+  assert.ok(sellerPageContent.includes('MARKET'), 'Must preserve MARKET badge');
 });
 
 test('Merchant Dashboard Sidebar 4: Preserves all 9 navigation items, active highlighting & badges', () => {
@@ -121,5 +125,34 @@ test('Merchant Dashboard Sidebar 6: Preserves mobile slide-over drawer independe
 
   assert.ok(sellerPageContent.includes('mobileNavOpen'), 'Must retain mobile drawer state');
   assert.ok(sellerPageContent.includes('flex-1 overflow-y-auto'), 'Mobile drawer must retain overflow-y-auto');
-  assert.ok(sellerPageContent.includes('sidebar-scrollbar'), 'Mobile drawer must use sidebar-scrollbar');
+  assert.ok(sellerPageContent.includes('sidebar-scroll'), 'Mobile drawer must use sidebar-scroll');
+});
+
+test('Merchant Dashboard Ezeyhostel Redesign 7: Typography, KPI cards, segmented toggle, and charts match Ezeyhostel design system', () => {
+  const summaryContent = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/seller/SellerVisualSummary.tsx'),
+    'utf-8'
+  );
+  const sellerPageContent = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/pages/seller/SellerPortalPage.tsx'),
+    'utf-8'
+  );
+
+  assert.ok(
+    sellerPageContent.includes('font-sans antialiased tracking-tight'),
+    'SellerPortalPage must apply Inter / Plus Jakarta Sans typography system'
+  );
+  assert.ok(
+    sellerPageContent.includes('Active Customer Order(s) Ready for Action') &&
+      sellerPageContent.includes('View & Pack Orders'),
+    'Active order callout banner and CTA must be preserved'
+  );
+  assert.ok(summaryContent.includes('tabular-nums'), 'Seller KPI metrics must use tabular-nums');
+  assert.equal(summaryContent.includes('font-mono'), false, 'SellerVisualSummary must eliminate monospace terminal figures');
+  assert.equal(summaryContent.includes('uppercase tracking-wider'), false, 'SellerVisualSummary must eliminate all-caps micro-labels');
+  assert.ok(
+    summaryContent.includes('grid-cols-1 md:grid-cols-3 gap-4') &&
+      summaryContent.includes('bg-white border border-slate-200/80 shadow-2xs'),
+    'Seller KPI row and cards must use unified Ezeyhostel Light Mode card surfaces'
+  );
 });

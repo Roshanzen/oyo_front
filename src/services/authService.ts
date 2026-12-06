@@ -80,4 +80,11 @@ export const authService = {
       body: JSON.stringify(data),
     }, true);
   },
+
+  loginRider(data: CustomerLoginPayload): Promise<{ success?: boolean; token: string; user: UserProfile }> {
+    return httpClient.request('/auth/login-rider/', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
 };

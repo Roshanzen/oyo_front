@@ -294,7 +294,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </div>
         <span
           className={`font-extrabold uppercase mt-0.5 leading-tight tracking-[0.14em] whitespace-nowrap ${
-            inverted ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'
+            inverted ? 'text-slate-200' : 'text-slate-800'
           }`}
           style={{ fontSize: `${subtitleSize}px` }}
         >
@@ -332,7 +332,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           </div>
           <span
             className={`font-extrabold uppercase mt-0.5 sm:mt-1 leading-tight tracking-[0.14em] whitespace-nowrap ${
-              inverted ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'
+              inverted ? 'text-slate-200' : 'text-slate-800'
             }`}
             style={{ fontSize: `${subtitleSize}px` }}
           >

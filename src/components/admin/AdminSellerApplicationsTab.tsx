@@ -236,83 +236,83 @@ export default function AdminSellerApplicationsTab() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'PENDING':
-        return 'bg-amber-950/80 text-amber-300 border-amber-800';
+        return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'UNDER_REVIEW':
-        return 'bg-blue-950/80 text-blue-300 border-blue-800';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'APPROVED':
-        return 'bg-emerald-950/80 text-emerald-300 border-emerald-800';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'INVITATION_SENT':
-        return 'bg-purple-950/80 text-purple-300 border-purple-800';
+        return 'bg-purple-50 text-purple-700 border-purple-200';
       case 'ACTIVE':
-        return 'bg-teal-950/80 text-teal-300 border-teal-800';
+        return 'bg-teal-50 text-teal-700 border-teal-200';
       case 'REJECTED':
-        return 'bg-rose-950/80 text-rose-300 border-rose-800';
+        return 'bg-rose-50 text-rose-600 border-rose-200';
       case 'SUSPENDED':
-        return 'bg-slate-800 text-slate-300 border-slate-700';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
       default:
-        return 'bg-slate-800 text-slate-300 border-slate-700';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
     }
   };
 
   const safeApplications = Array.isArray(applications) ? applications : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-sans antialiased">
       {/* 1. Dashboard Overview Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <span className="text-xs font-bold text-slate-400 block mb-1">Total Apps</span>
-          <span className="text-2xl font-black text-white">{summary.total}</span>
+        <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
+          <span className="text-xs font-semibold text-slate-500 block mb-1">Total Apps</span>
+          <span className="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">{summary.total}</span>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <span className="text-xs font-bold text-amber-400 block mb-1">Pending</span>
-          <span className="text-2xl font-black text-amber-400">{summary.pending}</span>
+        <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
+          <span className="text-xs font-semibold text-amber-700 block mb-1">Pending</span>
+          <span className="text-2xl font-extrabold tracking-tight text-amber-600 tabular-nums">{summary.pending}</span>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <span className="text-xs font-bold text-blue-400 block mb-1">Under Review</span>
-          <span className="text-2xl font-black text-blue-400">{summary.under_review}</span>
+        <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
+          <span className="text-xs font-semibold text-blue-700 block mb-1">Under Review</span>
+          <span className="text-2xl font-extrabold tracking-tight text-blue-600 tabular-nums">{summary.under_review}</span>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <span className="text-xs font-bold text-emerald-400 block mb-1">Approved</span>
-          <span className="text-2xl font-black text-emerald-400">{summary.approved}</span>
+        <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
+          <span className="text-xs font-semibold text-emerald-700 block mb-1">Approved</span>
+          <span className="text-2xl font-extrabold tracking-tight text-[#059669] tabular-nums">{summary.approved}</span>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <span className="text-xs font-bold text-purple-400 block mb-1">Invited</span>
-          <span className="text-2xl font-black text-purple-400">{summary.invitation_sent}</span>
+        <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
+          <span className="text-xs font-semibold text-purple-700 block mb-1">Invited</span>
+          <span className="text-2xl font-extrabold tracking-tight text-purple-600 tabular-nums">{summary.invitation_sent}</span>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <span className="text-xs font-bold text-teal-400 block mb-1">Active Vendors</span>
-          <span className="text-2xl font-black text-teal-400">{summary.active}</span>
+        <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
+          <span className="text-xs font-semibold text-teal-700 block mb-1">Active Vendors</span>
+          <span className="text-2xl font-extrabold tracking-tight text-teal-600 tabular-nums">{summary.active}</span>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-          <span className="text-xs font-bold text-rose-400 block mb-1">Rejected</span>
-          <span className="text-2xl font-black text-rose-400">{summary.rejected}</span>
+        <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
+          <span className="text-xs font-semibold text-rose-600 block mb-1">Rejected</span>
+          <span className="text-2xl font-extrabold tracking-tight text-rose-600 tabular-nums">{summary.rejected}</span>
         </div>
       </div>
 
       {/* 2. Controls & Filter Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full md:w-auto flex-1 max-w-md">
+      <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+        <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full md:w-auto flex-1 max-w-lg">
           <div className="relative flex-1">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search reference, store, applicant, email, phone..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
           </div>
           <button
             type="submit"
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer transition-colors"
+            className="h-10 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold cursor-pointer shadow-2xs transition-colors"
           >
             Search
           </button>
         </form>
 
         <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
-          <span className="text-xs font-bold text-slate-400 flex items-center gap-1">
+          <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
             <Filter className="w-3.5 h-3.5" />
             <span>Status:</span>
           </span>
@@ -322,7 +322,7 @@ export default function AdminSellerApplicationsTab() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">Pending Review</option>
@@ -337,31 +337,31 @@ export default function AdminSellerApplicationsTab() {
           <button
             type="button"
             onClick={loadApplications}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+            className="h-10 w-10 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer transition-colors"
             title="Refresh list"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#4F46E5]' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* 3. Applications Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xs">
         {loading && safeApplications.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 space-y-3">
-            <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="py-16 text-center text-slate-500 space-y-3">
+            <div className="w-8 h-8 border-2 border-[#059669] border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-xs font-medium">Loading seller applications from database...</p>
           </div>
         ) : safeApplications.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 space-y-2">
-            <Store className="w-10 h-10 text-slate-600 mx-auto" />
-            <p className="text-sm font-bold text-slate-300">No seller applications found</p>
+          <div className="py-16 text-center text-slate-500 space-y-2">
+            <Store className="w-10 h-10 text-slate-400 mx-auto" />
+            <p className="text-sm font-bold text-slate-900">No seller applications found</p>
             <p className="text-xs text-slate-500">Applications submitted through the public portal will appear here.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="bg-slate-950/60 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
+            <table className="w-full text-left text-xs text-slate-700 border-collapse">
+              <thead className="bg-[#F8FAFC] text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4">Ref Number</th>
                   <th className="py-3 px-4">Store Name</th>
@@ -374,29 +374,29 @@ export default function AdminSellerApplicationsTab() {
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-medium">
+              <tbody className="divide-y divide-slate-100 font-medium">
                 {safeApplications.map((app) => (
-                  <tr key={app.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">
+                  <tr key={app.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3.5 px-4 font-mono font-bold text-[#059669] tabular-nums">
                       {app.application_number}
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-white max-w-[180px] truncate">
+                    <td className="py-3.5 px-4 font-bold text-slate-900 max-w-[180px] truncate">
                       {app.business_name}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-200">
+                    <td className="py-3.5 px-4 text-slate-700">
                       {app.full_name}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-400">
-                      <div>{app.phone}</div>
+                    <td className="py-3.5 px-4 text-slate-600">
+                      <div className="tabular-nums">{app.phone}</div>
                       <div className="text-[11px] text-slate-500">{app.email}</div>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-300">
+                    <td className="py-3.5 px-4 text-slate-600">
                       {app.business_category}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-400">
+                    <td className="py-3.5 px-4 text-slate-500">
                       {app.district}, {app.province?.split(' ')[0]}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-400 whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap tabular-nums">
                       {new Date(app.created_at).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
@@ -405,7 +405,7 @@ export default function AdminSellerApplicationsTab() {
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <span
-                        className={`inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-bold uppercase tracking-wider ${getStatusBadge(
+                        className={`inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wide ${getStatusBadge(
                           app.status
                         )}`}
                       >
@@ -416,9 +416,9 @@ export default function AdminSellerApplicationsTab() {
                       <button
                         type="button"
                         onClick={() => handleOpenDetail(app)}
-                        className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5 text-[#4F46E5]" />
                         <span>Review</span>
                       </button>
                     </td>
@@ -432,22 +432,22 @@ export default function AdminSellerApplicationsTab() {
 
       {/* 4. Application Details & Review Modal */}
       {selectedApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/80 backdrop-blur-xs select-none">
-          <div className="relative w-full max-w-4xl bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl overflow-hidden my-8 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-900/40 backdrop-blur-xs select-none">
+          <div className="relative w-full max-w-4xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden my-8 max-h-[90vh] flex flex-col">
             {/* Modal Header */}
-            <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/60 shrink-0">
+            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-[#F8FAFC] shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
+                <div className="w-10 h-10 rounded-2xl bg-[#059669] text-white flex items-center justify-center">
                   <Store className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-white">{selectedApp.business_name}</h2>
-                    <span className="font-mono text-xs text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-lg font-bold text-slate-900">{selectedApp.business_name}</h2>
+                    <span className="font-mono text-xs text-[#059669] font-bold bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
                       {selectedApp.application_number}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Category: {selectedApp.business_category} · Submitted {new Date(selectedApp.created_at).toLocaleString()}
                   </p>
                 </div>
@@ -455,7 +455,7 @@ export default function AdminSellerApplicationsTab() {
 
               <div className="flex items-center gap-3">
                 <span
-                  className={`px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider ${getStatusBadge(
+                  className={`px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wide ${getStatusBadge(
                     selectedApp.status
                   )}`}
                 >
@@ -464,7 +464,7 @@ export default function AdminSellerApplicationsTab() {
                 <button
                   type="button"
                   onClick={() => setSelectedApp(null)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                  className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -472,23 +472,23 @@ export default function AdminSellerApplicationsTab() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 space-y-6 overflow-y-auto flex-1">
+            <div className="p-6 space-y-6 overflow-y-auto flex-1 bg-white">
               {detailLoading && (
-                <div className="py-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-                  <div className="w-4 h-4 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                <div className="py-4 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                  <div className="w-4 h-4 border-2 border-[#059669] border-t-transparent rounded-full animate-spin" />
                   <span>Loading full records and audit history...</span>
                 </div>
               )}
 
               {/* Action Buttons Toolbar */}
-              <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 flex flex-wrap items-center gap-2 justify-between">
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 flex flex-wrap items-center gap-2 justify-between">
                 <div className="flex items-center gap-2 flex-wrap">
                   {['PENDING'].includes(selectedApp.status) && (
                     <button
                       type="button"
                       disabled={actionLoading}
                       onClick={handleMoveUnderReview}
-                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Search className="w-3.5 h-3.5" />
                       <span>Move to Under Review</span>
@@ -500,10 +500,10 @@ export default function AdminSellerApplicationsTab() {
                       type="button"
                       disabled={actionLoading}
                       onClick={handleApprove}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md shadow-emerald-900/30 disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Approve & Send Invitation</span>
+                      <span>Approve &amp; Send Invitation</span>
                     </button>
                   )}
 
@@ -512,7 +512,7 @@ export default function AdminSellerApplicationsTab() {
                       type="button"
                       disabled={actionLoading}
                       onClick={() => setRequestInfoModalOpen(true)}
-                      className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <HelpCircle className="w-3.5 h-3.5" />
                       <span>Request Additional Info</span>
@@ -524,7 +524,7 @@ export default function AdminSellerApplicationsTab() {
                       type="button"
                       disabled={actionLoading}
                       onClick={handleResendInvitation}
-                      className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Resend Activation Email</span>
@@ -536,7 +536,7 @@ export default function AdminSellerApplicationsTab() {
                       type="button"
                       disabled={actionLoading}
                       onClick={() => setRejectionModalOpen(true)}
-                      className="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Reject Application</span>
@@ -544,91 +544,91 @@ export default function AdminSellerApplicationsTab() {
                   )}
                 </div>
 
-                <div className="text-xs text-slate-400">
-                  Reviewed by: <span className="font-semibold text-slate-200">{selectedApp.reviewed_by_email || 'Pending'}</span>
+                <div className="text-xs text-slate-500">
+                  Reviewed by: <span className="font-semibold text-slate-800">{selectedApp.reviewed_by_email || 'Pending'}</span>
                 </div>
               </div>
 
               {/* Information Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Applicant Info */}
-                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-3">
-                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <User className="w-4 h-4 text-emerald-400" />
+                <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                  <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                    <User className="w-4 h-4 text-[#059669]" />
                     <span>Applicant Details</span>
                   </h3>
                   <div className="text-xs space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Full Name</span>
-                      <span className="font-semibold text-white">{selectedApp.full_name}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Full Name</span>
+                      <span className="font-semibold text-slate-900">{selectedApp.full_name}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Email</span>
-                      <span className="font-semibold text-white">{selectedApp.email}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Email</span>
+                      <span className="font-semibold text-slate-900">{selectedApp.email}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Mobile Number</span>
-                      <span className="font-semibold text-white">{selectedApp.phone}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Mobile Number</span>
+                      <span className="font-semibold text-slate-900 tabular-nums">{selectedApp.phone}</span>
                     </div>
                     {selectedApp.alt_phone && (
-                      <div className="flex justify-between">
-                        <span className="text-slate-400">Alt Phone</span>
-                        <span className="font-semibold text-white">{selectedApp.alt_phone}</span>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500">Alt Phone</span>
+                        <span className="font-semibold text-slate-900 tabular-nums">{selectedApp.alt_phone}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Business Info */}
-                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-3">
-                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <Building className="w-4 h-4 text-emerald-400" />
+                <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                  <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                    <Building className="w-4 h-4 text-[#059669]" />
                     <span>Business Information</span>
                   </h3>
                   <div className="text-xs space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Store Name</span>
-                      <span className="font-semibold text-white">{selectedApp.business_name}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Store Name</span>
+                      <span className="font-semibold text-slate-900">{selectedApp.business_name}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Category</span>
-                      <span className="font-semibold text-white">{selectedApp.business_category}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Category</span>
+                      <span className="font-semibold text-slate-900">{selectedApp.business_category}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">PAN / VAT</span>
-                      <span className="font-semibold text-white">{selectedApp.pan_vat_number || 'N/A'}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">PAN / VAT</span>
+                      <span className="font-semibold text-slate-900 tabular-nums">{selectedApp.pan_vat_number || 'N/A'}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Registration #</span>
-                      <span className="font-semibold text-white">{selectedApp.registration_number || 'N/A'}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Registration #</span>
+                      <span className="font-semibold text-slate-900 tabular-nums">{selectedApp.registration_number || 'N/A'}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Physical Location */}
-                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-3">
-                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-emerald-400" />
+                <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                  <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-[#059669]" />
                     <span>Store Location</span>
                   </h3>
                   <div className="text-xs space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Province</span>
-                      <span className="font-semibold text-white">{selectedApp.province || 'Bagmati'}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Province</span>
+                      <span className="font-semibold text-slate-900">{selectedApp.province || 'Bagmati'}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">District</span>
-                      <span className="font-semibold text-white">{selectedApp.district}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">District</span>
+                      <span className="font-semibold text-slate-900">{selectedApp.district}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Municipality / Ward</span>
-                      <span className="font-semibold text-white">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Municipality / Ward</span>
+                      <span className="font-semibold text-slate-900">
                         {selectedApp.municipality} {selectedApp.ward_number ? `Ward ${selectedApp.ward_number}` : ''}
                       </span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Complete Address</span>
-                      <span className="font-semibold text-white text-right max-w-[200px]">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Complete Address</span>
+                      <span className="font-semibold text-slate-900 text-right max-w-[200px]">
                         {selectedApp.complete_address}
                       </span>
                     </div>
@@ -636,58 +636,58 @@ export default function AdminSellerApplicationsTab() {
                 </div>
 
                 {/* Submitted Documents & Logo */}
-                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-3">
-                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-emerald-400" />
-                    <span>Documents & Assets</span>
+                <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                  <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-[#059669]" />
+                    <span>Documents &amp; Assets</span>
                   </h3>
                   <div className="space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Store Logo</span>
+                      <span className="text-slate-500">Store Logo</span>
                       {selectedApp.logo_url ? (
                         <a
                           href={selectedApp.logo_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-emerald-400 hover:underline flex items-center gap-1 font-semibold"
+                          className="text-[#059669] hover:underline flex items-center gap-1 font-semibold"
                         >
                           <span>View Logo</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       ) : (
-                        <span className="text-slate-500">Not provided</span>
+                        <span className="text-slate-400">Not provided</span>
                       )}
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">PAN / VAT Certificate</span>
+                      <span className="text-slate-500">PAN / VAT Certificate</span>
                       {selectedApp.pan_vat_doc_url ? (
                         <a
                           href={selectedApp.pan_vat_doc_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-emerald-400 hover:underline flex items-center gap-1 font-semibold"
+                          className="text-[#059669] hover:underline flex items-center gap-1 font-semibold"
                         >
                           <span>View Document</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       ) : (
-                        <span className="text-slate-500">Not uploaded</span>
+                        <span className="text-slate-400">Not uploaded</span>
                       )}
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Company Registration</span>
+                      <span className="text-slate-500">Company Registration</span>
                       {selectedApp.registration_doc_url ? (
                         <a
                           href={selectedApp.registration_doc_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-emerald-400 hover:underline flex items-center gap-1 font-semibold"
+                          className="text-[#059669] hover:underline flex items-center gap-1 font-semibold"
                         >
                           <span>View Document</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       ) : (
-                        <span className="text-slate-500">Not uploaded</span>
+                        <span className="text-slate-400">Not uploaded</span>
                       )}
                     </div>
                   </div>
@@ -695,12 +695,12 @@ export default function AdminSellerApplicationsTab() {
               </div>
 
               {/* Internal Notes Section */}
-              <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-3">
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+              <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                <h3 className="text-xs font-bold text-slate-700">
                   Internal Review Notes
                 </h3>
                 {selectedApp.admin_notes && (
-                  <pre className="text-xs text-slate-300 font-sans whitespace-pre-wrap bg-slate-900 p-3 rounded-xl border border-slate-800">
+                  <pre className="text-xs text-slate-700 font-sans whitespace-pre-wrap bg-white p-3 rounded-xl border border-slate-200">
                     {selectedApp.admin_notes}
                   </pre>
                 )}
@@ -710,13 +710,13 @@ export default function AdminSellerApplicationsTab() {
                     value={internalNote}
                     onChange={(e) => setInternalNote(e.target.value)}
                     placeholder="Add an internal note or observation for this application..."
-                    className="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                    className="flex-1 h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
                   />
                   <button
                     type="button"
                     onClick={handleAddNote}
                     disabled={actionLoading || !internalNote.trim()}
-                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer disabled:opacity-50"
+                    className="h-9 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer disabled:opacity-50"
                   >
                     Save Note
                   </button>
@@ -725,23 +725,23 @@ export default function AdminSellerApplicationsTab() {
 
               {/* Audit History Timeline */}
               {selectedApp.audit_logs && selectedApp.audit_logs.length > 0 && (
-                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-3">
-                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                    <History className="w-4 h-4 text-emerald-400" />
+                <div className="bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                  <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2">
+                    <History className="w-4 h-4 text-[#059669]" />
                     <span>Application Audit Trail</span>
                   </h3>
                   <div className="space-y-2">
                     {selectedApp.audit_logs.map((log) => (
                       <div
                         key={log.id}
-                        className="p-3 rounded-xl bg-slate-900 border border-slate-800/70 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1"
+                        className="p-3 rounded-xl bg-white border border-slate-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1"
                       >
                         <div>
-                          <span className="font-bold text-emerald-400 font-mono mr-2">{log.action}</span>
-                          <span className="text-slate-300">{log.notes}</span>
+                          <span className="font-bold text-[#059669] font-mono mr-2">{log.action}</span>
+                          <span className="text-slate-700">{log.notes}</span>
                         </div>
-                        <div className="text-[11px] text-slate-500 shrink-0">
-                          by <span className="font-semibold text-slate-400">{log.actor_name}</span> at{' '}
+                        <div className="text-[11px] text-slate-500 shrink-0 tabular-nums">
+                          by <span className="font-semibold text-slate-700">{log.actor_name}</span> at{' '}
                           {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
@@ -756,20 +756,20 @@ export default function AdminSellerApplicationsTab() {
 
       {/* Rejection Modal */}
       {rejectionModalOpen && selectedApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs select-none">
-          <div className="w-full max-w-md bg-slate-900 rounded-3xl border border-slate-800 p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs select-none">
+          <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-rose-950/80 border border-rose-800 text-rose-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Reject Seller Application</h3>
-                <p className="text-xs text-slate-400">{selectedApp.business_name} ({selectedApp.application_number})</p>
+                <h3 className="text-base font-bold text-slate-900">Reject Seller Application</h3>
+                <p className="text-xs text-slate-500">{selectedApp.business_name} ({selectedApp.application_number})</p>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Rejection Reason (will be emailed to applicant) <span className="text-rose-500">*</span>
               </label>
               <textarea
@@ -778,7 +778,7 @@ export default function AdminSellerApplicationsTab() {
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="Explain clearly why this application is rejected (e.g. invalid PAN document, store category not supported, etc.)..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-rose-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
               />
             </div>
 
@@ -786,7 +786,7 @@ export default function AdminSellerApplicationsTab() {
               <button
                 type="button"
                 onClick={() => setRejectionModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
               >
                 Cancel
               </button>
@@ -794,7 +794,7 @@ export default function AdminSellerApplicationsTab() {
                 type="button"
                 disabled={actionLoading || !rejectionReason.trim()}
                 onClick={handleReject}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 Confirm Rejection
               </button>
@@ -805,20 +805,20 @@ export default function AdminSellerApplicationsTab() {
 
       {/* Additional Info Request Modal */}
       {requestInfoModalOpen && selectedApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xs select-none">
-          <div className="w-full max-w-md bg-slate-900 rounded-3xl border border-slate-800 p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs select-none">
+          <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-950/80 border border-amber-800 text-amber-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
                 <HelpCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Request Additional Information</h3>
-                <p className="text-xs text-slate-400">{selectedApp.business_name} ({selectedApp.application_number})</p>
+                <h3 className="text-base font-bold text-slate-900">Request Additional Information</h3>
+                <p className="text-xs text-slate-500">{selectedApp.business_name} ({selectedApp.application_number})</p>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Information or Documents Required <span className="text-amber-500">*</span>
               </label>
               <textarea
@@ -827,7 +827,7 @@ export default function AdminSellerApplicationsTab() {
                 value={additionalInfoText}
                 onChange={(e) => setAdditionalInfoText(e.target.value)}
                 placeholder="Specify the additional files or clarifications the applicant must provide..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
               />
             </div>
 
@@ -835,7 +835,7 @@ export default function AdminSellerApplicationsTab() {
               <button
                 type="button"
                 onClick={() => setRequestInfoModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
               >
                 Cancel
               </button>
@@ -843,7 +843,7 @@ export default function AdminSellerApplicationsTab() {
                 type="button"
                 disabled={actionLoading || !additionalInfoText.trim()}
                 onClick={handleRequestInfo}
-                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 Send Request
               </button>

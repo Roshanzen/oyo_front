@@ -371,13 +371,13 @@ export default function StoreProfileSetupTab() {
   return (
     <div className="space-y-6">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Store className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
+            <Store className="w-6 h-6 text-emerald-600" />
             <span>{language === 'ne' ? 'पसल प्रोफाइल सेटअप' : 'Store Profile Setup'}</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             {language === 'ne'
               ? 'आफ्नो पसलको नाम, ब्यानर, लोगो, ठेगाना, समय र ग्यालरी तस्बिरहरू ग्राहकका लागि मिलाउनुहोस्।'
               : 'Customize your public storefront banner, logo, business details, operating hours, and gallery.'}
@@ -387,7 +387,7 @@ export default function StoreProfileSetupTab() {
         <button
           type="button"
           onClick={fetchProfile}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer self-start sm:self-auto"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Reset Form</span>
@@ -401,13 +401,13 @@ export default function StoreProfileSetupTab() {
            ========================================================================= */}
         <form onSubmit={handleSubmit} className="xl:col-span-7 space-y-6">
           {/* Card A: Cover Banner Uploader */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <label className="block text-sm font-bold text-slate-900 dark:text-white">
+                <label className="block text-sm font-bold text-slate-900">
                   {language === 'ne' ? 'पसल कभर ब्यानर' : 'Store Cover Banner'}
                 </label>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-slate-500">
                   Recommended size: 1600 × 450 px (max 10MB)
                 </span>
               </div>
@@ -415,7 +415,7 @@ export default function StoreProfileSetupTab() {
                 <button
                   type="button"
                   onClick={handleRemoveBanner}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove Banner</span>
@@ -424,7 +424,7 @@ export default function StoreProfileSetupTab() {
             </div>
 
             {/* Banner Preview Area */}
-            <div className="relative w-full aspect-[16/5] rounded-xl overflow-hidden border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 flex items-center justify-center group">
+            <div className="relative w-full aspect-[16/5] rounded-xl overflow-hidden border-2 border-dashed border-slate-300 bg-slate-100 flex items-center justify-center group">
               {previewBannerSrc ? (
                 <>
                   <img
@@ -446,10 +446,10 @@ export default function StoreProfileSetupTab() {
               ) : (
                 <div
                   onClick={() => bannerInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition w-full h-full"
+                  className="flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:bg-slate-50 transition w-full h-full"
                 >
-                  <Upload className="w-8 h-8 text-slate-400 dark:text-slate-500 mb-2" />
-                  <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  <Upload className="w-8 h-8 text-slate-400 mb-2" />
+                  <p className="text-xs sm:text-sm font-semibold text-slate-700">
                     Click or drag image to upload Store Cover Banner
                   </p>
                   <span className="text-[11px] text-slate-400 mt-1">Supports JPG, PNG, WEBP</span>
@@ -466,13 +466,13 @@ export default function StoreProfileSetupTab() {
           </div>
 
           {/* Card B: Store Logo Uploader */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <label className="block text-sm font-bold text-slate-900 dark:text-white">
+                <label className="block text-sm font-bold text-slate-900">
                   {language === 'ne' ? 'पसल लोगो' : 'Store Logo'}
                 </label>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-slate-500">
                   Recommended size: 1:1 square, at least 400 × 400 px (max 5MB)
                 </span>
               </div>
@@ -480,7 +480,7 @@ export default function StoreProfileSetupTab() {
                 <button
                   type="button"
                   onClick={handleRemoveLogo}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700 dark:text-red-400 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove Logo</span>
@@ -490,7 +490,7 @@ export default function StoreProfileSetupTab() {
 
             <div className="flex items-center gap-4">
               {/* Square Logo Box */}
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 overflow-hidden flex items-center justify-center shrink-0 group">
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-100 overflow-hidden flex items-center justify-center shrink-0 group">
                 {previewLogoSrc ? (
                   <>
                     <img
@@ -508,7 +508,7 @@ export default function StoreProfileSetupTab() {
                 ) : (
                   <div
                     onClick={() => logoInputRef.current?.click()}
-                    className="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition p-2"
+                    className="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-slate-200/50 transition p-2"
                   >
                     <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white font-extrabold text-xl flex items-center justify-center shadow-xs">
                       {storeMonogram}
@@ -523,7 +523,7 @@ export default function StoreProfileSetupTab() {
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{previewLogoSrc ? 'Change Store Logo' : 'Upload Store Logo'}</span>
@@ -543,10 +543,10 @@ export default function StoreProfileSetupTab() {
           </div>
 
           {/* Card C, D, E, F: Store Profile Details Form */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-5">
             {/* Store Name Input */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-bold text-slate-600 mb-1.5">
                 {language === 'ne' ? 'पसलको नाम' : 'Storefront Name'} *
               </label>
               <input
@@ -555,7 +555,7 @@ export default function StoreProfileSetupTab() {
                 value={storeName ?? ''}
                 onChange={(e) => setStoreName(e.target.value)}
                 placeholder="e.g. Rahul Fresh Grocery"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold"
               />
               <span className="text-[11px] text-slate-400 mt-1 block">
                 This is the public storefront name visible across the marketplace.
@@ -565,14 +565,14 @@ export default function StoreProfileSetupTab() {
             {/* Short Store Description */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                <label className="block text-xs font-bold text-slate-600">
                   {language === 'ne' ? 'पसलको छोटो विवरण' : 'Short Store Description'}
                 </label>
                 <span
-                  className={`text-xs font-mono font-bold ${
+                  className={`text-xs tabular-nums font-bold ${
                     shortDescription.length > 200
                       ? 'text-amber-500'
-                      : 'text-slate-400 dark:text-slate-500'
+                      : 'text-slate-400'
                   }`}
                 >
                   {shortDescription.length} / 200
@@ -584,7 +584,7 @@ export default function StoreProfileSetupTab() {
                 value={shortDescription ?? ''}
                 onChange={(e) => setShortDescription(e.target.value)}
                 placeholder="Tell customers about your store, specialty goods, fresh supplies, and quality service..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
               <span className="text-[11px] text-slate-400 mt-1 block">
                 This short bio appears under your store title and on search result cards.
@@ -593,7 +593,7 @@ export default function StoreProfileSetupTab() {
 
             {/* Location (Area / Ward / Address) */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-bold text-slate-600 mb-1.5">
                 {language === 'ne' ? 'पसलको ठेगाना र वडा' : 'Store Location (Area / Ward)'} *
               </label>
               <div className="relative">
@@ -604,7 +604,7 @@ export default function StoreProfileSetupTab() {
                   value={areaWard ?? ''}
                   onChange={(e) => setAreaWard(e.target.value)}
                   placeholder="e.g. Koteshwor-32, Mahadevsthan, Kathmandu"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
             </div>
@@ -612,7 +612,7 @@ export default function StoreProfileSetupTab() {
             {/* Operating Hours (Open & Close Time) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{language === 'ne' ? 'खुल्ने समय' : 'Opening Time'}</span>
                 </label>
@@ -620,11 +620,11 @@ export default function StoreProfileSetupTab() {
                   type="time"
                   value={openingTime ?? '09:00'}
                   onChange={(e) => setOpeningTime(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-rose-500" />
                   <span>{language === 'ne' ? 'बन्द हुने समय' : 'Closing Time'}</span>
                 </label>
@@ -632,29 +632,29 @@ export default function StoreProfileSetupTab() {
                   type="time"
                   value={closingTime ?? '21:00'}
                   onChange={(e) => setClosingTime(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums"
                 />
               </div>
             </div>
           </div>
 
           {/* Card G: Store Gallery (Up to 9 Images) */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <label className="block text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <label className="block text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-emerald-600" />
                   <span>{language === 'ne' ? 'पसल फोटो ग्यालरी' : 'Store Photo Gallery'}</span>
                 </label>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-slate-500">
                   Upload photos of your storefront, aisles, counter, or organic produce shelves.
                 </span>
               </div>
               <span
-                className={`text-xs font-mono font-extrabold px-2 py-0.5 rounded-full ${
+                className={`text-xs tabular-nums font-extrabold px-2 py-0.5 rounded-full ${
                   totalGalleryCount >= MAX_GALLERY_IMAGES
-                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-emerald-100 text-emerald-800'
                 }`}
               >
                 {totalGalleryCount} / {MAX_GALLERY_IMAGES}
@@ -667,7 +667,7 @@ export default function StoreProfileSetupTab() {
               {activeExistingGallery.map((img) => (
                 <div
                   key={`saved-${img.id}`}
-                  className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 group"
+                  className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group"
                 >
                   <img src={img.url} alt="Gallery" className="w-full h-full object-cover" />
                   <button
@@ -678,7 +678,7 @@ export default function StoreProfileSetupTab() {
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
-                  <span className="absolute bottom-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/60 text-white backdrop-blur-xs">
+                  <span className="absolute bottom-1.5 left-1.5 text-[9px] tabular-nums px-1.5 py-0.5 rounded bg-white text-slate-900 backdrop-blur-xs">
                     Saved
                   </span>
                 </div>
@@ -688,7 +688,7 @@ export default function StoreProfileSetupTab() {
               {newGalleryFiles.map((item) => (
                 <div
                   key={`new-${item.id}`}
-                  className="relative aspect-square rounded-xl overflow-hidden border-2 border-emerald-500 bg-slate-100 dark:bg-slate-900 group"
+                  className="relative aspect-square rounded-xl overflow-hidden border-2 border-emerald-500 bg-slate-100 group"
                 >
                   <img src={item.previewUrl} alt="New upload" className="w-full h-full object-cover" />
                   <button
@@ -699,7 +699,7 @@ export default function StoreProfileSetupTab() {
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
-                  <span className="absolute bottom-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">
+                  <span className="absolute bottom-1.5 left-1.5 text-[9px] tabular-nums px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">
                     New
                   </span>
                 </div>
@@ -710,7 +710,7 @@ export default function StoreProfileSetupTab() {
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="aspect-square rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 bg-slate-50 dark:bg-slate-900/50 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 flex flex-col items-center justify-center p-3 text-slate-500 hover:text-emerald-600 transition cursor-pointer"
+                  className="aspect-square rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/30 flex flex-col items-center justify-center p-3 text-slate-500 hover:text-emerald-600 transition cursor-pointer"
                 >
                   <Plus className="w-6 h-6 mb-1" />
                   <span className="text-xs font-bold text-center">Add Photo</span>
@@ -748,7 +748,7 @@ export default function StoreProfileSetupTab() {
               )}
             </button>
             {hasUnsavedChanges && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 text-center mt-2 font-medium">
+              <p className="text-xs text-amber-600 text-center mt-2 font-medium">
                 You have unsaved changes. Review the live preview on the right before publishing.
               </p>
             )}
@@ -761,13 +761,13 @@ export default function StoreProfileSetupTab() {
         <div className="xl:col-span-5 sticky top-20 space-y-4">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <Eye className="w-4 h-4 text-emerald-600" />
+              <h2 className="text-sm font-bold text-slate-900">
                 Live Storefront Preview
               </h2>
             </div>
             {hasUnsavedChanges && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                 <span>Unsaved Edits</span>
               </span>
@@ -775,9 +775,9 @@ export default function StoreProfileSetupTab() {
           </div>
 
           {/* Storefront Card Simulation */}
-          <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D121F] shadow-lg">
+          <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-lg">
             {/* Banner Simulation */}
-            <div className="w-full h-40 sm:h-44 relative bg-slate-900 overflow-hidden">
+            <div className="w-full h-40 sm:h-44 relative bg-white overflow-hidden">
               {previewBannerSrc ? (
                 <img
                   src={previewBannerSrc}
@@ -787,14 +787,14 @@ export default function StoreProfileSetupTab() {
               ) : (
                 <div className="w-full h-full bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 flex items-center justify-center">
                   <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-15" />
-                  <Store className="w-12 h-12 text-emerald-200/40" />
+                  <Store className="w-12 h-12 text-emerald-800" />
                 </div>
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
               {/* Gallery counter pill */}
-              <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg text-white text-[11px] font-medium flex items-center gap-1.5 border border-white/10">
-                <ImageIcon className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="absolute bottom-3 right-3 bg-white backdrop-blur-md px-2.5 py-1 rounded-lg text-slate-900 text-[11px] font-medium flex items-center gap-1.5 border border-white/10">
+                <ImageIcon className="w-3.5 h-3.5 text-[#059669]" />
                 <span>Gallery ({previewGalleryList.length})</span>
               </div>
             </div>
@@ -803,7 +803,7 @@ export default function StoreProfileSetupTab() {
             <div className="p-4 sm:p-5 relative">
               <div className="flex items-start justify-between">
                 {/* Logo Box */}
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-3 border-white dark:border-[#0D121F] shadow-md -mt-10 sm:-mt-12 bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden p-1.5 shrink-0 z-10">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-3 border-white shadow-md -mt-10 sm:-mt-12 bg-white flex items-center justify-center overflow-hidden p-1.5 shrink-0 z-10">
                   {previewLogoSrc ? (
                     <img
                       src={previewLogoSrc}
@@ -818,7 +818,7 @@ export default function StoreProfileSetupTab() {
                 </div>
 
                 {/* Status Pill */}
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <span className="w-2 h-2 rounded-full bg-[#059669] animate-pulse" />
                   <span>OPEN</span>
                   <span className="text-slate-400 font-normal">
@@ -830,7 +830,7 @@ export default function StoreProfileSetupTab() {
               {/* Store Name & Verified Badge */}
               <div className="mt-3">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-lg font-extrabold text-slate-900 dark:text-white truncate">
+                  <h3 className="text-lg font-extrabold text-slate-900 truncate">
                     {storeName.trim() || 'Store Name'}
                   </h3>
                   <span
@@ -844,9 +844,9 @@ export default function StoreProfileSetupTab() {
                 </div>
 
                 {/* Meta details */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-slate-500">
                   <span className="flex items-center gap-1 font-bold text-amber-500">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-700" />
                     <span>4.8</span>
                   </span>
                   <span>•</span>
@@ -859,22 +859,22 @@ export default function StoreProfileSetupTab() {
                 </div>
 
                 {/* Short Description */}
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-2.5 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-slate-600 mt-2.5 line-clamp-2 leading-relaxed">
                   {shortDescription.trim() ||
                     'Add a short store description to introduce your business to buyers across OyoPasal.'}
                 </p>
 
                 {/* Live Gallery Strip */}
                 {previewGalleryList.length > 0 && (
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+                  <div className="mt-4 pt-3 border-t border-slate-100">
+                    <span className="text-[11px] font-bold text-slate-400 block mb-2">
                       Store Gallery ({previewGalleryList.length})
                     </span>
                     <div className="flex items-center gap-2 overflow-x-auto pb-1">
                       {previewGalleryList.map((src, idx) => (
                         <div
                           key={`strip-${idx}`}
-                          className="w-12 h-12 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0"
+                          className="w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0"
                         >
                           <img src={src} alt="Gallery thumb" className="w-full h-full object-cover" />
                         </div>
@@ -886,7 +886,7 @@ export default function StoreProfileSetupTab() {
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 text-xs flex items-start gap-2">
+          <div className="p-3 rounded-xl bg-slate-100 text-slate-600 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <span>
               Your profile updates sync directly to your customer-facing storefront (<code>/stores/:slug</code>) immediately after saving.

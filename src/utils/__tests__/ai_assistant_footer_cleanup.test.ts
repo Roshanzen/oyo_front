@@ -30,6 +30,7 @@ test('AI Assistant Footer Cleanup 1: Bottom metadata caption bar is completely r
     false,
     'Must not reference chat.valleyGrounded'
   );
+
 });
 
 test('AI Assistant Footer Cleanup 2: Input box and chat action controls remain intact at bottom', () => {

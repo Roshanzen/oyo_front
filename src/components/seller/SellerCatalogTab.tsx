@@ -80,16 +80,16 @@ export default function SellerCatalogTab({
   }
 
   return (
-    <div className="bg-white dark:bg-[#0F172A] rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs space-y-6">
+    <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-5 font-sans antialiased">
       {safeLowStock.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 dark:from-red-950/90 dark:via-red-900/60 dark:to-rose-950/90 border border-red-200 dark:border-red-700/80 text-white dark:text-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-white/20 dark:bg-red-600 flex items-center justify-center text-white shrink-0">
-              <AlertTriangle className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-white text-base sm:text-lg">{t('seller.lowAlertTitle')}</h3>
-              <p className="text-sm text-red-100 dark:text-red-200 mt-1">
+              <h3 className="font-bold text-slate-900 text-base">{t('seller.lowAlertTitle')}</h3>
+              <p className="text-xs font-medium text-rose-700 mt-0.5 tabular-nums">
                 {safeLowStock.length}{' '}
                 {language === 'ne'
                   ? 'सामान कम स्टक वा स्टक सकिएको अवस्थामा छ।'
@@ -97,22 +97,22 @@ export default function SellerCatalogTab({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <button
               onClick={onRestockAllLow}
               disabled={restockingAll}
-              className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-red-950 font-extrabold text-sm flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
             >
               {restockingAll ? (
-                <RefreshCw className="w-4 h-4 animate-spin text-red-700" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <PlusCircle className="w-4 h-4 text-red-700" />
+                <PlusCircle className="w-3.5 h-3.5" />
               )}
               <span>{t('seller.restockAllLow')}</span>
             </button>
             <button
               onClick={() => setInventoryFilter(inventoryFilter === 'low' ? 'all' : 'low')}
-              className="px-3.5 py-2.5 rounded-xl bg-red-800/80 hover:bg-red-800 text-white font-semibold text-sm border border-red-700/80 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 cursor-pointer transition-colors"
             >
               {inventoryFilter === 'low' ? t('seller.showAllProducts') : t('seller.filterLowOnly')}
             </button>
@@ -120,30 +120,34 @@ export default function SellerCatalogTab({
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Package className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <span>{t('seller.inventoryTitle')}</span>
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{t('seller.inventorySub')}</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center shrink-0">
+            <Package className="w-4.5 h-4.5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
+              {t('seller.inventoryTitle')}
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">{t('seller.inventorySub')}</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchCatalogQuery}
               onChange={(e) => setSearchCatalogQuery(e.target.value)}
               placeholder={t('seller.searchCatalogPlaceholder')}
-              className="pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 w-52 sm:w-64"
+              className="h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] w-52 sm:w-64 transition-colors"
             />
           </div>
           <button
             onClick={onRefresh}
-            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+            className="h-10 w-10 inline-flex items-center justify-center rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer transition-colors"
           >
-            <RefreshCw className={`w-4 h-4 ${loadingProducts ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loadingProducts ? 'animate-spin text-[#059669]' : ''}`} />
           </button>
         </div>
       </div>
@@ -151,30 +155,30 @@ export default function SellerCatalogTab({
       <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setInventoryFilter('all')}
-          className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold cursor-pointer ${
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors tabular-nums ${
             inventoryFilter === 'all'
-              ? 'bg-[#059669] text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800'
+              ? 'bg-[#059669] text-white shadow-2xs'
+              : 'text-slate-600 bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200'
           }`}
         >
           {t('seller.filterAll', { count: safeProducts.length })}
         </button>
         <button
           onClick={() => setInventoryFilter('low')}
-          className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold cursor-pointer ${
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors tabular-nums ${
             inventoryFilter === 'low'
-              ? 'bg-rose-600 text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800'
+              ? 'bg-rose-600 text-white shadow-2xs'
+              : 'text-slate-600 bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200'
           }`}
         >
           {t('seller.filterLow', { count: safeLowStock.length })}
         </button>
         <button
           onClick={() => setInventoryFilter('healthy')}
-          className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold cursor-pointer ${
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors tabular-nums ${
             inventoryFilter === 'healthy'
-              ? 'bg-[#059669] text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800'
+              ? 'bg-[#059669] text-white shadow-2xs'
+              : 'text-slate-600 bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200'
           }`}
         >
           {t('seller.filterHealthy', { count: safeHealthy.length })}
@@ -182,23 +186,23 @@ export default function SellerCatalogTab({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="py-12 text-center text-slate-500 dark:text-slate-400">
+        <div className="py-12 text-center text-sm font-medium text-slate-500 rounded-2xl bg-[#F8FAFC] border border-dashed border-slate-300">
           {language === 'ne' ? 'कुनै सामान भेटिएन' : 'No matching catalog products found.'}
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-xs">
-                <th className="pb-3 font-semibold">{t('seller.colProduct')}</th>
-                <th className="pb-3 font-semibold">{t('seller.colCategory')}</th>
-                <th className="pb-3 font-semibold">{t('seller.colPrice')}</th>
-                <th className="pb-3 font-semibold">{t('seller.colLevel')}</th>
-                <th className="pb-3 font-semibold">{t('seller.colRestock')}</th>
-                <th className="pb-3 font-semibold text-right">{t('seller.colActions')}</th>
+              <tr className="border-b border-slate-200 bg-[#F8FAFC] text-slate-600 font-semibold">
+                <th className="py-3 px-3">{t('seller.colProduct')}</th>
+                <th className="py-3 px-3">{t('seller.colCategory')}</th>
+                <th className="py-3 px-3">{t('seller.colPrice')}</th>
+                <th className="py-3 px-3">{t('seller.colLevel')}</th>
+                <th className="py-3 px-3">{t('seller.colRestock')}</th>
+                <th className="py-3 px-3 text-right">{t('seller.colActions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">
+            <tbody className="divide-y divide-slate-100">
               {filtered.map((prod) => {
                 const isLowStock = prod.stock <= (prod.low_stock_threshold ?? 5) || !prod.in_stock;
                 const isOut = prod.stock === 0 || !prod.in_stock;
@@ -208,14 +212,14 @@ export default function SellerCatalogTab({
                     key={prod.id}
                     className={
                       isLowStock
-                        ? 'bg-rose-50 dark:bg-red-950/30 ring-1 ring-inset ring-rose-300 dark:ring-red-500/40'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                        ? 'bg-rose-50/70 hover:bg-rose-50 transition-colors'
+                        : 'hover:bg-slate-50/80 transition-colors'
                     }
                   >
-                    <td className="py-3.5 pr-4 pl-3">
+                    <td className="py-3.5 px-3">
                       <div className="flex items-center gap-3">
                         {thumbBroken ? (
-                          <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0 flex items-center justify-center text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700">
+                          <div className="w-11 h-11 rounded-xl bg-slate-100 shrink-0 flex items-center justify-center text-slate-400 border border-slate-200">
                             <Sparkles className="w-5 h-5" />
                           </div>
                         ) : (
@@ -223,37 +227,36 @@ export default function SellerCatalogTab({
                             src={prod.image_url}
                             alt={prod.name}
                             onError={() => setBrokenThumbs((prev) => ({ ...prev, [prod.id]: true }))}
-                            className="w-11 h-11 rounded-lg object-cover bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0"
+                            className="w-11 h-11 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"
                           />
                         )}
                         <div>
-                          <span className={`font-bold text-base block ${isLowStock ? 'text-rose-900 dark:text-red-100' : 'text-slate-900 dark:text-white'}`}>
+                          <span className={`font-bold text-sm block ${isLowStock ? 'text-rose-900' : 'text-slate-900'}`}>
                             {prod.name}
                           </span>
                           <div className="flex flex-wrap items-center gap-2 mt-1">
-                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                            <span className="text-xs text-slate-500 tabular-nums">
                               {prod.unit} · {prod.gallery?.length || 1} photo{(prod.gallery?.length || 1) > 1 ? 's' : ''}
                             </span>
-                            {/* Color & Size Indicators */}
                             {prod.has_variants && (
                               <button
                                 type="button"
                                 onClick={() => onManageVariants?.(prod)}
-                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold cursor-pointer hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold cursor-pointer hover:bg-emerald-100 transition-colors"
                               >
                                 {prod.available_colors && prod.available_colors.length > 0 && (
                                   <span className="flex items-center -space-x-1">
                                     {prod.available_colors.slice(0, 4).map((c, i) => (
                                       <span
                                         key={i}
-                                        className="w-2.5 h-2.5 rounded-full border border-slate-300 dark:border-slate-900"
+                                        className="w-2.5 h-2.5 rounded-full border border-slate-300"
                                         style={{ backgroundColor: typeof c === 'string' ? '#000000' : c.color_code || '#000000' }}
                                         title={typeof c === 'string' ? c : c.name}
                                       />
                                     ))}
                                   </span>
                                 )}
-                                <span>
+                                <span className="tabular-nums">
                                   {prod.variants?.length || 0} variants
                                   {prod.available_sizes && prod.available_sizes.length > 0 && ` (${prod.available_sizes.join(', ')})`}
                                 </span>
@@ -263,36 +266,36 @@ export default function SellerCatalogTab({
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 pr-4 text-slate-700 dark:text-slate-300">
+                    <td className="py-3.5 px-3 text-slate-600 font-medium">
                       {translateCategoryName(prod.category.slug || prod.category.name, prod.category.name, language)}
                     </td>
-                    <td className="py-3.5 pr-4 font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+                    <td className="py-3.5 px-3 tabular-nums font-bold text-slate-900">
                       {formatPrice(prod.discounted_price)}
                     </td>
-                    <td className="py-3.5 pr-4">
+                    <td className="py-3.5 px-3">
                       {isOut ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 dark:bg-red-950 text-rose-800 dark:text-red-300 border border-rose-300 dark:border-red-700">
-                          <AlertCircle className="w-3.5 h-3.5" /> {t('common.outOfStock')} (0)
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200 tabular-nums">
+                          <AlertCircle className="w-3 h-3" /> {t('common.outOfStock')} (0)
                         </span>
                       ) : isLowStock ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-red-950/90 text-amber-900 dark:text-red-300 border border-amber-300 dark:border-red-600">
-                          <AlertTriangle className="w-3.5 h-3.5" /> {t('seller.lowStockOnlyLeft', { count: prod.stock })}
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">
+                          <AlertTriangle className="w-3 h-3" /> {t('seller.lowStockOnlyLeft', { count: prod.stock })}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> {t('common.inStock')} ({prod.stock})
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#059669] border border-emerald-200 tabular-nums">
+                          <CheckCircle2 className="w-3 h-3" /> {t('common.inStock')} ({prod.stock})
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 pr-4 whitespace-nowrap">
+                    <td className="py-3.5 px-3 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => onRestock(prod.id, 25)}
                           disabled={restockingId === prod.id}
-                          className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1 cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-xl font-semibold text-xs flex items-center gap-1 cursor-pointer transition-colors ${
                             isLowStock
-                              ? 'bg-red-600 hover:bg-red-500 text-white'
-                              : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-slate-200 dark:border-slate-700'
+                              ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                              : 'bg-[#F8FAFC] hover:bg-slate-100 text-[#059669] border border-slate-200'
                           }`}
                         >
                           <PlusCircle className="w-3.5 h-3.5" />
@@ -301,19 +304,19 @@ export default function SellerCatalogTab({
                         <button
                           onClick={() => onRestock(prod.id, 50)}
                           disabled={restockingId === prod.id}
-                          className="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-xs font-semibold tabular-nums text-slate-700 border border-slate-200 cursor-pointer transition-colors"
                         >
                           +50
                         </button>
                       </div>
                     </td>
-                    <td className="py-3.5 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-3 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => onManageVariants?.(prod)}
                           title="Manage Color & Size Variants"
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <Layers className="w-3.5 h-3.5" />
                           <span>{prod.has_variants ? 'Variants' : '+ Variants'}</span>
@@ -322,20 +325,20 @@ export default function SellerCatalogTab({
                           type="button"
                           onClick={() => onOpenGallery(prod)}
                           title="Manage Product Gallery"
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-300 border border-slate-200 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           <ImageIcon className="w-3.5 h-3.5" />
                           <span>Photos</span>
                         </button>
                         <button
                           onClick={() => onToggleStock(prod.id)}
-                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                          className="p-1.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 cursor-pointer transition-colors"
                         >
-                          <ToggleRight className={`w-4 h-4 ${prod.in_stock ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`} />
+                          <ToggleRight className={`w-4 h-4 ${prod.in_stock ? 'text-[#059669]' : 'text-slate-400'}`} />
                         </button>
                         <button
                           onClick={() => onRequestDelete(prod)}
-                          className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-red-950/40 dark:hover:bg-red-900/60 text-rose-600 dark:text-red-400 border border-rose-200 dark:border-rose-900/40 cursor-pointer"
+                          className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

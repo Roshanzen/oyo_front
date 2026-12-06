@@ -32,15 +32,15 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     if (this.state.hasError) {
       return (
         <div className="min-h-[45vh] w-full flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white dark:bg-[#111726] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-center shadow-lg space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+          <div className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-6 text-center shadow-lg space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-extrabold text-slate-900">
                 {this.props.fallbackTitle || 'Something went wrong'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{this.state.message}</p>
+              <p className="text-xs text-slate-500 mt-1">{this.state.message}</p>
             </div>
             <button
               type="button"

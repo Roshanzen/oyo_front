@@ -92,7 +92,7 @@ export default function ShopByCategorySection({
       <div className="w-full px-4 sm:px-6 lg:px-10">
         {/* Section Header: Left Title + Right Link */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display">
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 font-display">
             Popular Categories
           </h2>
           <Link
@@ -110,8 +110,8 @@ export default function ShopByCategorySection({
           <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3.5">
             {Array.from({ length: 10 }).map((_, idx) => (
               <div key={`cat-skeleton-${idx}`} className="flex flex-col items-center">
-                <div className="w-full aspect-square rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                <div className="w-16 h-3.5 bg-slate-200 dark:bg-slate-800 rounded-md mt-2 animate-pulse" />
+                <div className="w-full aspect-square rounded-2xl bg-slate-200 animate-pulse" />
+                <div className="w-16 h-3.5 bg-slate-200 rounded-md mt-2 animate-pulse" />
               </div>
             ))}
           </div>
@@ -119,15 +119,15 @@ export default function ShopByCategorySection({
 
         {/* Error State with Graceful Fallback & Retry */}
         {!loading && error && (
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#111726] border border-rose-200 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-2">
-            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-semibold text-sm">
+          <div className="p-6 rounded-2xl bg-white border border-rose-200 text-center flex flex-col items-center justify-center gap-2">
+            <div className="flex items-center gap-2 text-rose-600 font-semibold text-sm">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
             <button
               type="button"
               onClick={() => fetchCategories(false)}
-              className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-emerald-200 dark:border-emerald-800 transition-colors cursor-pointer"
+              className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200 transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Try Again</span>
@@ -137,9 +137,9 @@ export default function ShopByCategorySection({
 
         {/* Empty State */}
         {!loading && !error && categories.length === 0 && (
-          <div className="p-8 rounded-2xl bg-white dark:bg-[#111726] border border-slate-200 dark:border-slate-800 text-center">
+          <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center">
             <Folder className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No categories found</p>
+            <p className="text-sm font-bold text-slate-700">No categories found</p>
             <p className="text-xs text-slate-400 mt-0.5">Active categories will appear here once configured.</p>
           </div>
         )}
@@ -173,7 +173,7 @@ export default function ShopByCategorySection({
                   className="group flex flex-col items-center text-center cursor-pointer select-none"
                 >
                   {/* Square Image Tile */}
-                  <div className="w-full aspect-square rounded-2xl bg-[#F3F4F6] dark:bg-slate-800/80 p-3 flex items-center justify-center overflow-hidden border border-transparent group-hover:border-emerald-200 dark:group-hover:border-emerald-800 group-hover:bg-emerald-50/40 dark:group-hover:bg-slate-800 transition-all">
+                  <div className="w-full aspect-square rounded-2xl bg-[#F3F4F6] p-3 flex items-center justify-center overflow-hidden border border-transparent group-hover:border-emerald-200 group-hover:bg-emerald-50/40 transition-all">
                     {hasValidImage ? (
                       <img
                         src={uploadedSrc!}
@@ -188,14 +188,14 @@ export default function ShopByCategorySection({
                         className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-400 dark:text-slate-500">
-                        <Package className="w-8 h-8 sm:w-10 sm:h-10 text-slate-400 dark:text-slate-500 stroke-[1.5]" />
+                      <div className="w-full h-full flex items-center justify-center text-slate-400">
+                        <Package className="w-8 h-8 sm:w-10 sm:h-10 text-slate-400 stroke-[1.5]" />
                       </div>
                     )}
                   </div>
 
                   {/* Centered Category Title */}
-                  <span className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-800 dark:text-slate-200 group-hover:text-[#059669] leading-snug line-clamp-2 max-w-[115px]">
+                  <span className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-800 group-hover:text-[#059669] leading-snug line-clamp-2 max-w-[115px]">
                     {displayName}
                   </span>
                 </div>

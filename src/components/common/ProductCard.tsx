@@ -73,7 +73,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       onClick={handleCardClick}
       whileHover={{ y: -4, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
       whileTap={{ scale: 0.985 }}
-      className="group bg-white dark:bg-[#111726] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-300 dark:hover:border-emerald-500/60 p-3 sm:p-3.5 flex flex-col justify-between transition-colors duration-200 hover:shadow-lg dark:hover:shadow-emerald-950/20 cursor-pointer relative select-none h-full"
+      className="group bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-300 p-3 sm:p-3.5 flex flex-col justify-between transition-colors duration-200 hover:shadow-lg cursor-pointer relative select-none h-full"
     >
       {/* Top badges & Wishlist */}
       <div className="flex items-center justify-between absolute top-4 left-4 right-4 z-10 pointer-events-none">
@@ -84,7 +84,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             </span>
           )}
           {product.is_organic && (
-            <span className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-bold text-xs px-2 py-0.5 rounded-md">
+            <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs px-2 py-0.5 rounded-md">
               {t('common.organic')}
             </span>
           )}
@@ -95,7 +95,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           whileTap={{ scale: 0.75 }}
           onClick={handleToggleWishlist}
           aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-xs shadow-xs border border-slate-100 dark:border-slate-700 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+          className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs shadow-xs border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
         >
           <motion.div
             animate={wishlisted ? { scale: [1, 1.4, 1] } : { scale: 1 }}
@@ -111,7 +111,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Product Image */}
-      <div className="relative w-full aspect-square bg-slate-50 dark:bg-slate-900/60 rounded-xl overflow-hidden mb-3 flex items-center justify-center">
+      <div className="relative w-full aspect-square bg-slate-50 rounded-xl overflow-hidden mb-3 flex items-center justify-center">
         {!imageError ? (
           <img
             src={product.image_url}
@@ -122,15 +122,15 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-emerald-50 dark:from-slate-800 to-slate-100 dark:to-slate-900 flex flex-col items-center justify-center p-3 text-center">
+          <div className="w-full h-full bg-gradient-to-br from-emerald-50 to-slate-100 flex flex-col items-center justify-center p-3 text-center">
             <Sparkles className="w-6 h-6 text-emerald-500 mb-1" />
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{product.name}</span>
+            <span className="text-xs font-semibold text-slate-600">{product.name}</span>
           </div>
         )}
 
         {/* Quick speed label */}
-        <div className="absolute bottom-2 left-2 bg-slate-900/85 backdrop-blur-xs text-white text-xs font-semibold px-2.5 py-0.5 rounded-md flex items-center gap-1">
-          <Clock className="w-3 h-3 text-emerald-400" />
+        <div className="absolute bottom-2 left-2 bg-white backdrop-blur-xs text-slate-900 text-xs font-semibold px-2.5 py-0.5 rounded-md flex items-center gap-1">
+          <Clock className="w-3 h-3 text-[#059669]" />
           <span>{distanceInfo?.etaText || translateDurationText('10-15 mins', language)}</span>
         </div>
       </div>
@@ -138,11 +138,11 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* Product Information */}
       <div className="flex-1 flex flex-col">
         {/* Unit & Vendor */}
-        <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-          <span className="font-semibold text-slate-600 dark:text-slate-300 shrink-0">{product.unit || 'Standard'}</span>
+        <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
+          <span className="font-semibold text-slate-600 shrink-0">{product.unit || 'Standard'}</span>
           <span
             onClick={handleStoreClick}
-            className={`text-xs flex-1 min-w-0 truncate text-right ${storeSlug ? 'hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline cursor-pointer' : ''}`}
+            className={`text-xs flex-1 min-w-0 truncate text-right ${storeSlug ? 'hover:text-emerald-600 hover:underline cursor-pointer' : ''}`}
             title={product.vendor?.name || 'Local Mart'}
           >
             {product.vendor?.name || 'Local Mart'}
@@ -150,48 +150,48 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Title */}
-        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors mb-2">
+        <h3 className="text-base font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-emerald-700 transition-colors mb-2">
           {product.name}
         </h3>
 
         {/* Rating and Reviews */}
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
-          <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-sm font-bold text-xs">
+        <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
+          <div className="flex items-center gap-1 bg-amber-50 text-amber-800 px-2 py-0.5 rounded-sm font-bold text-xs">
             <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
             <span>{product.rating || 4.8}</span>
           </div>
-          <span className="text-slate-400 dark:text-slate-500">({product.reviews_count || 12})</span>
+          <span className="text-slate-400">({product.reviews_count || 12})</span>
         </div>
 
         {/* Price & Add to Cart Container */}
-        <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 mt-auto flex items-center justify-between gap-2">
+        <div className="pt-2.5 border-t border-slate-100 mt-auto flex items-center justify-between gap-2">
           <div className="flex flex-col min-w-0">
             <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums">
+              <span className="text-lg font-extrabold text-slate-900 tabular-nums">
                 {formatPrice(product.discounted_price)}
               </span>
               {(product.original_price || 0) > (product.discounted_price || 0) && (
-                <span className="text-sm text-slate-400 dark:text-slate-500 line-through tabular-nums">
+                <span className="text-sm text-slate-400 line-through tabular-nums">
                   {formatPrice(product.original_price)}
                 </span>
               )}
             </div>
 
             {/* Distance from chosen location */}
-            <div className="flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="flex items-center gap-1 text-xs font-bold text-emerald-700 mt-0.5">
+              <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span className="truncate">
                 {distanceInfo?.distanceText || translateDurationText('0.8 km', language)} {t('common.away')}
               </span>
             </div>
 
             {product.stock <= 5 && product.stock > 0 && (
-              <span className="text-xs font-bold text-amber-600 dark:text-amber-400 mt-0.5">
+              <span className="text-xs font-bold text-amber-600 mt-0.5">
                 {t('common.onlyLeft', { count: product.stock })}
               </span>
             )}
             {!product.in_stock && (
-              <span className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5">
+              <span className="text-xs font-bold text-rose-600 mt-0.5">
                 {t('common.outOfStock')}
               </span>
             )}
@@ -202,7 +202,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             {!product.in_stock ? (
               <button
                 disabled
-                className="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs font-bold cursor-not-allowed whitespace-nowrap"
+                className="px-3.5 py-2 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed whitespace-nowrap"
               >
                 {t('common.soldOut')}
               </button>
@@ -246,7 +246,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={handleIncrement}
-                className="px-4 py-2 rounded-xl border border-emerald-600 dark:border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold text-sm bg-emerald-50/60 dark:bg-emerald-950/40 hover:bg-emerald-600 dark:hover:bg-emerald-600 hover:text-white transition-all shadow-xs flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 rounded-xl border border-emerald-600 text-emerald-700 font-bold text-sm bg-emerald-50/60 hover:bg-emerald-600 hover:text-white transition-all shadow-xs flex items-center gap-1 cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t('common.add')}</span>

@@ -39,10 +39,64 @@ export type AdminTab =
   | 'tickets'
   | 'audit';
 
+export const ADMIN_TAB_IDS: readonly AdminTab[] = [
+  'overview',
+  'applications',
+  'hero-banners',
+  'sellers',
+  'orders',
+  'products',
+  'cms',
+  'ads',
+  'payments',
+  'refunds',
+  'fleet',
+  'settlements',
+  'settings',
+  'tickets',
+  'audit',
+];
+
+export function resolveAdminTab(value: string | null | undefined): AdminTab {
+  if (value && (ADMIN_TAB_IDS as readonly string[]).includes(value)) {
+    return value as AdminTab;
+  }
+  return 'overview';
+}
+
+function readAdminTabFromLocation(): AdminTab {
+  if (typeof window === 'undefined') return 'overview';
+  const params = new URLSearchParams(window.location.search);
+  return resolveAdminTab(params.get('tab'));
+}
+
 export function useAdminPortal() {
   const { user, loginCustomer, logoutCustomer, refreshVendors, showToast, formatPrice, language } = useApp();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [activeTab, setActiveTabState] = useState<AdminTab>(readAdminTabFromLocation);
+
+  const setActiveTab = useCallback((nextTab: AdminTab) => {
+    const resolved = resolveAdminTab(nextTab);
+    setActiveTabState(resolved);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (resolved === 'overview') {
+        url.searchParams.delete('tab');
+      } else {
+        url.searchParams.set('tab', resolved);
+      }
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      setActiveTabState(readAdminTabFromLocation());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [identifier, setIdentifier] = useState('admin@oyopasal.np');
   const [password, setPassword] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -54,7 +108,46 @@ export function useAdminPortal() {
 
   const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
   const [sellers, setSellers] = useState<AdminSellerItem[]>([]);
+  const [sellerSearch, setSellerSearchState] = useState('');
+  const [sellerStatusFilter, setSellerStatusFilterState] = useState('ALL');
+  const [sellerActiveFilter, setSellerActiveFilterState] = useState('ALL');
+  const [sellersPage, setSellersPage] = useState(1);
+  const [sellersCount, setSellersCount] = useState(0);
+  const [sellersTotalPages, setSellersTotalPages] = useState(1);
+
   const [orders, setOrders] = useState<Order[]>([]);
+  const [orderSearch, setOrderSearchState] = useState('');
+  const [orderStatusFilter, setOrderStatusFilterState] = useState('ALL');
+  const [orderPaymentStatusFilter, setOrderPaymentStatusFilterState] = useState('ALL');
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [ordersCount, setOrdersCount] = useState(0);
+  const [ordersTotalPages, setOrdersTotalPages] = useState(1);
+
+  const setSellerSearch = useCallback((v: string) => {
+    setSellerSearchState(v);
+    setSellersPage(1);
+  }, []);
+  const setSellerStatusFilter = useCallback((v: string) => {
+    setSellerStatusFilterState(v);
+    setSellersPage(1);
+  }, []);
+  const setSellerActiveFilter = useCallback((v: string) => {
+    setSellerActiveFilterState(v);
+    setSellersPage(1);
+  }, []);
+
+  const setOrderSearch = useCallback((v: string) => {
+    setOrderSearchState(v);
+    setOrdersPage(1);
+  }, []);
+  const setOrderStatusFilter = useCallback((v: string) => {
+    setOrderStatusFilterState(v);
+    setOrdersPage(1);
+  }, []);
+  const setOrderPaymentStatusFilter = useCallback((v: string) => {
+    setOrderPaymentStatusFilterState(v);
+    setOrdersPage(1);
+  }, []);
   const [products, setProducts] = useState<AdminProductItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
@@ -71,7 +164,7 @@ export function useAdminPortal() {
   }>({ vendor_balances: [], settlements: [] });
   const [tickets, setTickets] = useState<AdminTicketItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogItem[]>([]);
-  const [selectedRiderByOrder, setSelectedRiderByOrder] = useState<Record<string, number>>({});
+  const [selectedRiderByOrder, setSelectedRiderByOrder] = useState<Record<string, number | string>>({});
 
   // CMS: Categories
   const [catName, setCatName] = useState('');
@@ -142,11 +235,28 @@ export function useAdminPortal() {
         const res = await adminService.getAdminOverview(dateFrom || undefined, dateTo || undefined);
         setOverview(res);
       } else if (activeTab === 'sellers') {
-        const res = await adminService.getAdminSellers();
+        const res = await adminService.getAdminSellers({
+          search: sellerSearch || undefined,
+          status: sellerStatusFilter,
+          is_active: sellerActiveFilter,
+          page: sellersPage,
+        });
         setSellers(res.results || []);
+        setSellersCount(Number(res.count ?? (res.results?.length || 0)));
+        setSellersTotalPages(Math.max(1, Number(res.meta?.total_pages ?? Math.ceil((res.count || 1) / 20))));
       } else if (activeTab === 'orders') {
-        const [ordRes, riderRes] = await Promise.all([adminService.getAdminOrders(), adminService.getAdminRiders()]);
+        const [ordRes, riderRes] = await Promise.all([
+          adminService.getAdminOrders({
+            search: orderSearch || undefined,
+            status: orderStatusFilter,
+            payment_status: orderPaymentStatusFilter,
+            page: ordersPage,
+          }),
+          adminService.getAdminRiders().catch(() => ({ count: 0, results: [] as AdminRiderItem[] })),
+        ]);
         setOrders(ordRes.results || []);
+        setOrdersCount(Number(ordRes.count ?? (ordRes.results?.length || 0)));
+        setOrdersTotalPages(Math.max(1, Number(ordRes.meta?.total_pages ?? Math.ceil((ordRes.count || 1) / 20))));
         setRiders(riderRes.results || []);
       } else if (activeTab === 'products') {
         const res = await adminService.getAdminProducts();
@@ -207,7 +317,21 @@ export function useAdminPortal() {
     } finally {
       setLoading(false);
     }
-  }, [isAdmin, activeTab, dateFrom, dateTo, showToast]);
+  }, [
+    isAdmin,
+    activeTab,
+    dateFrom,
+    dateTo,
+    sellerSearch,
+    sellerStatusFilter,
+    sellerActiveFilter,
+    sellersPage,
+    orderSearch,
+    orderStatusFilter,
+    orderPaymentStatusFilter,
+    ordersPage,
+    showToast,
+  ]);
 
   useEffect(() => {
     loadTabData();
@@ -285,25 +409,44 @@ export function useAdminPortal() {
     URL.revokeObjectURL(url);
   };
 
-  const handleApproveSeller = async (vendorDbId: number, vendorName: string, approvalStatus: 'approved' | 'suspended') => {
-    await adminService.updateSellerApproval(vendorDbId, { approval_status: approvalStatus });
-    showToast(`${approvalStatus === 'approved' ? 'Approved' : 'Suspended'} ${vendorName}`, approvalStatus === 'approved' ? 'success' : 'info');
-    await Promise.all([loadTabData(), refreshVendors()]);
+  const handleApproveSeller = async (vendorDbId: number | string, vendorName: string, approvalStatus: 'approved' | 'suspended') => {
+    try {
+      await adminService.updateSellerApproval(vendorDbId, { approval_status: approvalStatus });
+      showToast(`${approvalStatus === 'approved' ? 'Approved' : 'Suspended'} ${vendorName}`, approvalStatus === 'approved' ? 'success' : 'info');
+      await Promise.all([loadTabData(), refreshVendors()]);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to update seller status', 'error');
+    }
   };
 
-  const handleToggleCommissionRate = async (vendorDbId: number, currentRate: number) => {
+  const handleToggleCommissionRate = async (vendorDbId: number | string, currentRate: number) => {
     const nextRate = currentRate === 12 ? 10 : 12;
-    await adminService.updateSellerApproval(vendorDbId, { commission_rate: nextRate });
-    showToast(`Updated commission rate to ${nextRate}%`, 'success');
-    loadTabData();
+    try {
+      await adminService.updateSellerApproval(vendorDbId, { commission_rate: nextRate });
+      showToast(`Updated commission rate to ${nextRate}%`, 'success');
+      loadTabData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to update commission rate', 'error');
+    }
   };
 
   const handleAssignRider = async (orderId: string, orderNumber: string) => {
     const agId = selectedRiderByOrder[orderId] || riders[0]?.id;
-    if (!agId) return;
-    await adminService.assignRiderToOrder(orderId, agId);
-    showToast(`Dispatched rider to ${orderNumber}`, 'success');
-    loadTabData();
+    if (!agId) {
+      showToast('No delivery riders available for assignment', 'error');
+      return;
+    }
+    const targetOrder = orders.find((o) => o.id === orderId);
+    const subOrderId =
+      targetOrder?.vendors?.[0]?.sub_order_id ||
+      (targetOrder?.items_by_vendor?.[0]?.fulfillment_id ? String(targetOrder.items_by_vendor[0].fulfillment_id) : undefined);
+    try {
+      await adminService.assignRiderToOrder(orderId, agId, subOrderId);
+      showToast(`Dispatched rider to ${orderNumber}`, 'success');
+      loadTabData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to assign rider', 'error');
+    }
   };
 
   const handleToggleProductActive = async (productId: number, isActive: boolean) => {
@@ -353,7 +496,27 @@ export function useAdminPortal() {
     setDateTo,
     overview,
     sellers,
+    sellerSearch,
+    setSellerSearch,
+    sellerStatusFilter,
+    setSellerStatusFilter,
+    sellerActiveFilter,
+    setSellerActiveFilter,
+    sellersPage,
+    setSellersPage,
+    sellersCount,
+    sellersTotalPages,
     orders,
+    orderSearch,
+    setOrderSearch,
+    orderStatusFilter,
+    setOrderStatusFilter,
+    orderPaymentStatusFilter,
+    setOrderPaymentStatusFilter,
+    ordersPage,
+    setOrdersPage,
+    ordersCount,
+    ordersTotalPages,
     products,
     categories,
     promotions,

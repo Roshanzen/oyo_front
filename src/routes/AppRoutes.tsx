@@ -13,7 +13,11 @@ const AccountPage = lazy(() => import('../pages/profile/AccountPage'));
 const SellerPortalPage = lazy(() => import('../pages/seller/SellerPortalPage'));
 const StoreDetailPage = lazy(() => import('../pages/stores/StoreDetailPage'));
 const AdminPortalPage = lazy(() => import('../pages/admin/AdminPortalPage'));
+const AdminFleetConsolePage = lazy(() => import('../pages/admin/AdminFleetConsolePage'));
 const RiderPortalPage = lazy(() => import('../pages/admin/RiderPortalPage'));
+const RiderApplyPage = lazy(() => import('../pages/rider/RiderOnboardingPages').then((m) => ({ default: m.RiderApplyPage })));
+const RiderTrackApplicationPage = lazy(() => import('../pages/rider/RiderOnboardingPages').then((m) => ({ default: m.RiderTrackApplicationPage })));
+const RiderActivationPage = lazy(() => import('../pages/rider/RiderOnboardingPages').then((m) => ({ default: m.RiderActivationPage })));
 const BecomeSellerPage = lazy(() => import('../pages/seller/BecomeSellerPage'));
 const TrackApplicationPage = lazy(() => import('../pages/seller/TrackApplicationPage'));
 const VendorActivationPage = lazy(() => import('../pages/seller/VendorActivationPage'));
@@ -71,7 +75,12 @@ export function AppRoutes() {
         <Route path="/signin" element={<LoginPage />} />
         <Route path="/register" element={<LoginPage />} />
         <Route path="/admin" element={<AdminPortalPage />} />
+        <Route path="/admin/fleet" element={<AdminFleetConsolePage />} />
+        <Route path="/admin/delivery" element={<AdminFleetConsolePage />} />
         <Route path="/rider" element={<RiderPortalPage />} />
+        <Route path="/rider/apply" element={<RiderApplyPage />} />
+        <Route path="/rider/track" element={<RiderTrackApplicationPage />} />
+        <Route path="/rider/activate" element={<RiderActivationPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </Suspense>

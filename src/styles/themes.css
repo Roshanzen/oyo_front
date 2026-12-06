@@ -22,8 +22,3 @@ body {
   width: 100%;
   min-height: 100vh;
 }
-
-html.dark body {
-  background-color: #090D16;
-  color: #F1F5F9;
-}

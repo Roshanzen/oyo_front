@@ -122,7 +122,7 @@ export default function LoginModal() {
     <AnimatePresence>
       {loginModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]"
           onClick={() => setLoginModalOpen(false)}
         >
           <motion.div
@@ -177,7 +177,7 @@ export default function LoginModal() {
               </div>
 
               {/* Tagline below */}
-              <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] text-slate-800 uppercase mt-1 leading-tight">
+              <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] text-slate-800 mt-1 leading-tight">
                 CROWDBUYING / MARKETPLACE
               </span>
               <span className="sr-only">LOCAL DELIVERY & MARKETPLACE</span>

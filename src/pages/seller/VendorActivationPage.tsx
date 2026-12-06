@@ -106,20 +106,20 @@ export default function VendorActivationPage() {
 
   if (activatedSuccess) {
     return (
-      <div className="min-h-[85vh] w-full bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white dark:bg-[#0F172A] rounded-3xl p-8 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-6">
+      <div className="min-h-[85vh] w-full bg-slate-50 text-slate-900 py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-2xl text-center space-y-6">
           <div className="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-900/30">
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
               Account Activated
             </span>
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white mt-3">
+            <h1 className="text-2xl font-extrabold text-slate-900 mt-3">
               Welcome to Your Store!
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
+            <p className="text-sm text-slate-600 mt-2">
               Your merchant password has been securely configured. Your store is now active and ready for business.
             </p>
           </div>
@@ -140,18 +140,18 @@ export default function VendorActivationPage() {
   }
 
   return (
-    <div className="min-h-[85vh] w-full bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 py-12 px-4 sm:px-6 lg:px-8 transition-colors flex items-center justify-center">
+    <div className="min-h-[85vh] w-full bg-slate-50 text-slate-900 py-12 px-4 sm:px-6 lg:px-8 transition-colors flex items-center justify-center">
       <div className="max-w-lg w-full mx-auto space-y-8">
         {/* Navigation */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
           <Link
             to="/seller"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Vendor Login</span>
           </Link>
-          <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+          <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-semibold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Single-Use Activation</span>
           </div>
@@ -162,21 +162,21 @@ export default function VendorActivationPage() {
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-900/30">
             <KeyRound className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
             Activate Vendor Account
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+          <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
             Set your secure merchant password to complete your onboarding and activate your store.
           </p>
         </div>
 
         {/* Form Container */}
-        <div className="bg-white dark:bg-[#0F172A] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl space-y-6">
           {/* Token verification input if not present or failed */}
           {!tokenInfo && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Invitation Token
                 </label>
                 <div className="flex gap-2">
@@ -185,13 +185,13 @@ export default function VendorActivationPage() {
                     value={token ?? ''}
                     onChange={(e) => setToken(e.target.value)}
                     placeholder="Paste activation token from email"
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm tabular-nums focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={() => handleVerify(token)}
                     disabled={verifying || !token.trim()}
-                    className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-100 text-white text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
                   >
                     {verifying ? 'Verifying...' : 'Verify'}
                   </button>
@@ -199,8 +199,8 @@ export default function VendorActivationPage() {
               </div>
 
               {tokenError && (
-                <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <p className="font-medium leading-relaxed">{tokenError}</p>
                 </div>
               )}
@@ -210,33 +210,33 @@ export default function VendorActivationPage() {
           {/* Verified Token Details & Password Form */}
           {tokenInfo && (
             <div className="space-y-6">
-              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 space-y-2 text-xs">
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Store Name</span>
-                  <span className="font-extrabold text-slate-900 dark:text-white text-sm">
+                  <span className="text-slate-500">Store Name</span>
+                  <span className="font-extrabold text-slate-900 text-sm">
                     {tokenInfo.business_name}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Merchant Email</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{tokenInfo.email}</span>
+                  <span className="text-slate-500">Merchant Email</span>
+                  <span className="font-semibold text-slate-800">{tokenInfo.email}</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 pt-1 border-t border-emerald-100 dark:border-emerald-900/50">
+                <div className="flex items-center justify-between text-slate-500 pt-1 border-t border-emerald-100">
                   <span>Application Reference</span>
-                  <span className="font-mono">{tokenInfo.application_number}</span>
+                  <span className="tabular-nums">{tokenInfo.application_number}</span>
                 </div>
               </div>
 
               {submitError && (
-                <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <p className="font-medium">{submitError}</p>
                 </div>
               )}
 
               <form onSubmit={handleActivate} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Create Merchant Password
                   </label>
                   <div className="relative">
@@ -247,14 +247,14 @@ export default function VendorActivationPage() {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
                       autoComplete="new-password"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                     />
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Confirm Password
                   </label>
                   <div className="relative">
@@ -265,7 +265,7 @@ export default function VendorActivationPage() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
                       autoComplete="new-password"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                     />
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
                   </div>

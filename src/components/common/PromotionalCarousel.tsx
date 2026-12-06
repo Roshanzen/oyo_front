@@ -184,9 +184,9 @@ export default function PromotionalCarousel({
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Responsive widescreen container matching the full width of the storefront grid */}
-      <div className="relative w-full rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 dark:border-slate-800 bg-slate-950 h-[220px] sm:h-[300px] md:h-[380px] lg:h-[440px]">
+      <div className="relative w-full rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 bg-[#F8FAFC] h-[220px] sm:h-[300px] md:h-[380px] lg:h-[440px]">
         {loading && slides.length === 0 && (
-          <div className="absolute inset-0 z-30 bg-slate-200/80 dark:bg-slate-800/80 animate-pulse rounded-2xl" />
+          <div className="absolute inset-0 z-30 bg-slate-200/80 animate-pulse rounded-2xl" />
         )}
 
         {/* Pure Image Clickable Slide — Zero Hardcoded Text Overlays */}
@@ -238,7 +238,7 @@ export default function PromotionalCarousel({
                 paginate(-1);
               }}
               aria-label="Previous slide"
-              className="w-8 h-8 rounded-full bg-slate-900/65 hover:bg-slate-900/85 text-white backdrop-blur-sm shadow-md border border-white/10 flex items-center justify-center cursor-pointer transition-colors active:scale-90"
+              className="w-8 h-8 rounded-full bg-white hover:bg-white text-slate-900 backdrop-blur-sm shadow-md border border-white/10 flex items-center justify-center cursor-pointer transition-colors active:scale-90"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -248,7 +248,7 @@ export default function PromotionalCarousel({
               type="button"
               onClick={toggleAutoPlay}
               aria-label={isManualPaused ? 'Play auto-rotation' : 'Pause auto-rotation'}
-              className="w-8 h-8 rounded-full bg-slate-900/65 hover:bg-slate-900/85 text-white backdrop-blur-sm shadow-md border border-white/10 flex items-center justify-center cursor-pointer transition-colors active:scale-90"
+              className="w-8 h-8 rounded-full bg-white hover:bg-white text-slate-900 backdrop-blur-sm shadow-md border border-white/10 flex items-center justify-center cursor-pointer transition-colors active:scale-90"
             >
               {isManualPaused ? (
                 <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
@@ -265,7 +265,7 @@ export default function PromotionalCarousel({
                 paginate(1);
               }}
               aria-label="Next slide"
-              className="w-8 h-8 rounded-full bg-slate-900/65 hover:bg-slate-900/85 text-white backdrop-blur-sm shadow-md border border-white/10 flex items-center justify-center cursor-pointer transition-colors active:scale-90"
+              className="w-8 h-8 rounded-full bg-white hover:bg-white text-slate-900 backdrop-blur-sm shadow-md border border-white/10 flex items-center justify-center cursor-pointer transition-colors active:scale-90"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -275,7 +275,7 @@ export default function PromotionalCarousel({
         {/* Subtle Bottom Pagination Dots */}
         {slides.length > 1 && (
           <div
-            className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/10 shadow-sm pointer-events-auto"
+            className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F8FAFC] backdrop-blur-md border border-white/10 shadow-sm pointer-events-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {slides.map((slide, idx) => {

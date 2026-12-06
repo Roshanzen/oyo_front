@@ -84,7 +84,7 @@ export default function SellerOrderTrackingModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-950/75 backdrop-blur-xs cursor-pointer"
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-pointer"
         />
 
         {/* Modal Window */}
@@ -93,27 +93,27 @@ export default function SellerOrderTrackingModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
           transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-          className="relative w-full max-w-5xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl z-10 my-4 max-h-[92vh] flex flex-col overflow-hidden text-slate-900 dark:text-slate-100"
+          className="relative w-full max-w-5xl bg-white border border-slate-200/80 rounded-3xl shadow-2xl z-10 my-4 max-h-[92vh] flex flex-col overflow-hidden text-slate-900 font-sans antialiased"
         >
           {/* Header */}
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/90 dark:bg-slate-900/90 shrink-0">
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-[#F8FAFC] shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center shrink-0">
                 <Navigation className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                  <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
                     {language === 'ne' ? 'लाइभ अर्डर डिस्प्याच र जीपीएस' : 'Live Order Tracking & GPS'}
                   </h3>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200 font-semibold tabular-nums">
                     {fulfillment.order_number}
                   </span>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200">
                     {translateOrderStatus(currentStatus, language)}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {vendorName} · {language === 'ne' ? 'वास्तविक समय राइडर टेलिमेट्री' : 'Real-time rider telemetry'}
                 </p>
               </div>
@@ -123,17 +123,17 @@ export default function SellerOrderTrackingModal({
               <button
                 type="button"
                 onClick={() => track.fetchOrderAndTracking(false)}
-                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-bold border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-[#059669] text-xs font-semibold border border-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors"
                 title="Refresh GPS Telemetry"
               >
-                <RefreshCw className={`w-4 h-4 ${track.refreshing ? 'animate-spin text-emerald-600 dark:text-emerald-400' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${track.refreshing ? 'animate-spin text-[#059669]' : ''}`} />
                 <span className="hidden sm:inline">{language === 'ne' ? 'रिफ्रेस' : 'Refresh GPS'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleOpenFullPage}
-                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                 title="Open Dedicated Tracking Page"
               >
                 <ExternalLink className="w-4 h-4" />
@@ -143,7 +143,7 @@ export default function SellerOrderTrackingModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-200 dark:border-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-900 border border-slate-200 flex items-center justify-center cursor-pointer transition-colors"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -152,12 +152,12 @@ export default function SellerOrderTrackingModal({
           </div>
 
           {/* Modal Body */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-white">
             {/* ETA / Dispatch Progress Banner */}
             {!isDelivered && !isCancelled ? (
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-900/80 to-teal-900/80 border border-emerald-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300 uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#059669]">
                     <Clock className="w-3.5 h-3.5" />
                     <span>
                       {track.assignment
@@ -165,10 +165,10 @@ export default function SellerOrderTrackingModal({
                         : language === 'ne' ? 'पसलबाट प्याकिङ र डिस्प्याच बाँकी' : 'Awaiting Store Packing & Rider Pickup'}
                     </span>
                   </div>
-                  <h4 className="text-xl sm:text-2xl font-black text-white font-display">
+                  <h4 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                     {track.etaDisplay} · {track.remainingDistanceKm.toFixed(2)} {language === 'ne' ? 'कि.मि.' : 'km'}
                   </h4>
-                  <p className="text-xs text-emerald-200">
+                  <p className="text-xs text-[#047857]">
                     {track.assignment?.agent ? (
                       <>
                         <strong>{track.assignment.agent.full_name}</strong> ({track.assignment.agent.vehicle_number}) →{' '}
@@ -185,7 +185,7 @@ export default function SellerOrderTrackingModal({
                     <button
                       disabled={updatingOrderId === fulfillment.fulfillment_id}
                       onClick={() => handleTransition('PACKED_BY_VENDOR')}
-                      className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                      className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
                     >
                       <Package className="w-4 h-4" />
                       <span>{language === 'ne' ? 'सामान प्याक भयो' : 'Mark Packed'}</span>
@@ -195,7 +195,7 @@ export default function SellerOrderTrackingModal({
                     <button
                       disabled={updatingOrderId === fulfillment.fulfillment_id}
                       onClick={() => handleTransition('READY_FOR_RIDER_PICKUP')}
-                      className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                      className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
                     >
                       <Truck className="w-4 h-4" />
                       <span>{language === 'ne' ? 'राइडरलाई दिन तयार' : 'Ready for Rider Pickup'}</span>
@@ -205,7 +205,7 @@ export default function SellerOrderTrackingModal({
                     <button
                       disabled={updatingOrderId === fulfillment.fulfillment_id}
                       onClick={() => handleTransition('OUT_FOR_DELIVERY')}
-                      className="px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
                     >
                       <Truck className="w-4 h-4" />
                       <span>{language === 'ne' ? 'डेलिभरीमा हिँड्यो' : 'Out for Delivery'}</span>
@@ -215,31 +215,31 @@ export default function SellerOrderTrackingModal({
                     <button
                       disabled={updatingOrderId === fulfillment.fulfillment_id}
                       onClick={() => handleTransition('DELIVERED')}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                      className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>{language === 'ne' ? 'डेलिभर भयो' : 'Mark Delivered'}</span>
                     </button>
                   )}
-                  <div className="w-12 h-12 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-300">
-                    <Truck className="w-6 h-6" />
+                  <div className="w-11 h-11 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-[#059669]">
+                    <Truck className="w-5 h-5" />
                   </div>
                 </div>
               </div>
             ) : isDelivered ? (
-              <div className="p-4 sm:p-5 rounded-2xl bg-emerald-950/70 border border-emerald-800 text-emerald-200 flex items-center gap-3">
-                <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+              <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center gap-3">
+                <CheckCircle2 className="w-6 h-6 text-[#059669] shrink-0" />
                 <div>
-                  <h4 className="font-bold text-sm text-white">{language === 'ne' ? 'अर्डर ग्राहकलाई डेलिभर भयो' : 'Order Delivered Successfully'}</h4>
-                  <p className="text-xs text-emerald-300/80">{fulfillment.delivery_address || fulfillment.customer_area}</p>
+                  <h4 className="font-bold text-sm text-slate-900">{language === 'ne' ? 'अर्डर ग्राहकलाई डेलिभर भयो' : 'Order Delivered Successfully'}</h4>
+                  <p className="text-xs text-[#047857]">{fulfillment.delivery_address || fulfillment.customer_area}</p>
                 </div>
               </div>
             ) : (
-              <div className="p-4 sm:p-5 rounded-2xl bg-rose-950/70 border border-rose-800 text-rose-200 flex items-center gap-3">
-                <AlertCircle className="w-6 h-6 text-rose-400 shrink-0" />
+              <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center gap-3">
+                <AlertCircle className="w-6 h-6 text-rose-600 shrink-0" />
                 <div>
-                  <h4 className="font-bold text-sm text-white">{language === 'ne' ? 'अर्डर रद्द गरियो' : 'Order Cancelled'}</h4>
-                  <p className="text-xs text-rose-300/80">{fulfillment.notes || 'Order was cancelled'}</p>
+                  <h4 className="font-bold text-sm text-slate-900">{language === 'ne' ? 'अर्डर रद्द गरियो' : 'Order Cancelled'}</h4>
+                  <p className="text-xs text-rose-600">{fulfillment.notes || 'Order was cancelled'}</p>
                 </div>
               </div>
             )}
@@ -248,7 +248,7 @@ export default function SellerOrderTrackingModal({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Left Column: Live OpenStreetMap */}
               <div className="lg:col-span-7 space-y-4">
-                <div className="rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+                <div className="rounded-2xl overflow-hidden border border-slate-200/80 bg-white">
                   <OrderTrackingMapCard
                     mapsQuotaError={track.mapsQuotaError}
                     isDelivered={isDelivered}
@@ -282,31 +282,31 @@ export default function SellerOrderTrackingModal({
               {/* Right Column: Customer Info, Items & Timeline */}
               <div className="lg:col-span-5 space-y-4">
                 {/* Customer & Destination Card */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-                  <h5 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-3">
+                  <h5 className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#059669]" />
                     <span>{language === 'ne' ? 'ग्राहक तथा डेलिभरी ठेगाना' : 'Delivery Destination'}</span>
                   </h5>
                   <div>
-                    <div className="flex items-center justify-between">
-                      <p className="font-bold text-sm text-slate-900 dark:text-white">{fulfillment.customer_name}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-sm text-slate-900">{fulfillment.customer_name}</p>
                       {fulfillment.customer_phone && (
                         <a
                           href={`tel:${fulfillment.customer_phone}`}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold flex items-center gap-1 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors"
+                          className="px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200 text-xs font-semibold flex items-center gap-1 hover:bg-emerald-100 transition-colors tabular-nums"
                         >
                           <Phone className="w-3 h-3" />
                           <span>{fulfillment.customer_phone}</span>
                         </a>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                    <p className="text-xs text-slate-600 mt-1">
                       {fulfillment.delivery_address ? `${fulfillment.delivery_address}, ` : ''}
                       {fulfillment.customer_area}
                       {fulfillment.delivery_city ? `, ${fulfillment.delivery_city}` : ''}
                     </p>
                     {fulfillment.notes && (
-                      <p className="text-xs text-amber-800 dark:text-amber-300 mt-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60">
+                      <p className="text-xs text-amber-800 mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
                         <strong>Note:</strong> {fulfillment.notes}
                       </p>
                     )}
@@ -314,30 +314,30 @@ export default function SellerOrderTrackingModal({
                 </div>
 
                 {/* Items & Payout Card */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <span className="text-xs font-semibold text-slate-600">
                       {language === 'ne' ? 'सामान सूची' : 'Items to Dispatch'} ({fulfillment.items_count ?? (fulfillment.items || []).length ?? 0})
                     </span>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-bold text-[#059669] tabular-nums">
                       Net Payout: {formatPrice(fulfillment.net_payout)}
                     </span>
                   </div>
                   <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                     {(fulfillment.items || []).map((it, idx) => (
                       <div key={it.id || idx} className="flex items-center justify-between text-xs">
-                        <span className="text-slate-800 dark:text-slate-200">
-                          <strong>{it.quantity}x</strong> {it.product_name}{' '}
-                          <span className="text-slate-500 dark:text-slate-400">({it.unit})</span>
+                        <span className="text-slate-800">
+                          <strong className="tabular-nums">{it.quantity}x</strong> {it.product_name}{' '}
+                          <span className="text-slate-500">({it.unit})</span>
                         </span>
-                        <span className="text-slate-700 dark:text-slate-300 font-mono">{formatPrice(it.total ?? it.total_price ?? (it.unit_price * it.quantity))}</span>
+                        <span className="text-slate-700 font-semibold tabular-nums">{formatPrice(it.total ?? it.total_price ?? (it.unit_price * it.quantity))}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 {/* Tracking Milestones Timeline */}
-                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+                <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-4">
                   <OrderTrackingTimeline
                     steps={track.order?.tracking_updates || []}
                     assignment={track.assignment}

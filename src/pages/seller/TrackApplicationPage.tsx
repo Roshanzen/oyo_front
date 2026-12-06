@@ -59,56 +59,56 @@ export default function TrackApplicationPage() {
       case 'PENDING':
         return {
           label: 'Pending Review',
-          className: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-300 dark:border-amber-800',
+          className: 'bg-amber-50 text-amber-700 border-amber-200',
           icon: Clock,
           description: 'Your application has been received and is queued for administrative review.',
         };
       case 'UNDER_REVIEW':
         return {
           label: 'Under Active Review',
-          className: 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+          className: 'bg-blue-50 text-blue-700 border-blue-200',
           icon: Search,
           description: 'OyoPasal operations administrators are currently verifying your store and business documentation.',
         };
       case 'APPROVED':
         return {
           label: 'Application Approved',
-          className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
+          className: 'bg-emerald-50 text-[#059669] border-emerald-200',
           icon: CheckCircle2,
           description: 'Congratulations! Your application has been approved. Account activation is being processed.',
         };
       case 'INVITATION_SENT':
         return {
           label: 'Invitation Sent',
-          className: 'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-300 dark:border-purple-800',
+          className: 'bg-purple-50 text-purple-700 border-purple-200',
           icon: Mail,
           description: 'A secure, single-use activation invitation has been sent to your email. Check your inbox to create your password.',
         };
       case 'ACTIVE':
         return {
           label: 'Store Active & Verified',
-          className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
+          className: 'bg-emerald-50 text-[#059669] border-emerald-200',
           icon: ShieldCheck,
           description: 'Your merchant account is active! You can log in directly to the Vendor Portal.',
         };
       case 'REJECTED':
         return {
           label: 'Application Rejected',
-          className: 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300 border-rose-300 dark:border-rose-800',
+          className: 'bg-rose-50 text-rose-600 border-rose-200',
           icon: AlertCircle,
           description: 'Your application could not be approved based on our verification criteria.',
         };
       case 'SUSPENDED':
         return {
           label: 'Account Suspended',
-          className: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border-slate-400 dark:border-slate-700',
+          className: 'bg-slate-100 text-slate-700 border-slate-200',
           icon: AlertTriangle,
           description: 'This vendor account has been temporarily suspended by platform administration.',
         };
       default:
         return {
           label: status,
-          className: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700',
+          className: 'bg-slate-100 text-slate-700 border-slate-200',
           icon: Clock,
           description: 'Current status of your seller application.',
         };
@@ -256,12 +256,12 @@ export default function TrackApplicationPage() {
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
                   {result.reviewed_at
                     ? new Date(result.reviewed_at).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
                     : 'Awaiting Administrator'}
                 </span>
               </div>

@@ -167,7 +167,7 @@ export default function LoginPage() {
           </div>
 
           {/* Tagline */}
-          <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] text-slate-800 uppercase mt-1 leading-tight">
+          <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] text-slate-800 mt-1 leading-tight">
             CROWDBUYING / MARKETPLACE
           </span>
           <span className="sr-only">LOCAL DELIVERY & MARKETPLACE</span>

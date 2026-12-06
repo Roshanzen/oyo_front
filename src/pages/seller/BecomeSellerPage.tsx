@@ -172,44 +172,44 @@ export default function BecomeSellerPage() {
   // Confirmation Success Screen
   if (submittedResult) {
     return (
-      <div className="min-h-[80vh] w-full bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-        <div className="max-w-xl w-full bg-white dark:bg-[#0F172A] rounded-3xl p-8 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-6">
+      <div className="min-h-[80vh] w-full bg-slate-50 text-slate-900 py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <div className="max-w-xl w-full bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-2xl text-center space-y-6">
           <div className="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-900/30">
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
               Application Submitted
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
               Application Under Review
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
+            <p className="text-sm text-slate-600 mt-2">
               Thank you for applying to sell on OyoPasal! Our administration team will review your business credentials.
             </p>
           </div>
 
           {/* Reference Box */}
-          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-left space-y-2.5">
+          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Application Reference</span>
-              <span className="font-mono text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-bold text-slate-500">Application Reference</span>
+              <span className="tabular-nums text-base font-extrabold text-emerald-600">
                 {submittedResult.application_number}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">Store Name</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{submittedResult.business_name}</span>
+              <span className="text-slate-500">Store Name</span>
+              <span className="font-semibold text-slate-800">{submittedResult.business_name}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">Registered Email</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{submittedResult.email}</span>
+              <span className="text-slate-500">Registered Email</span>
+              <span className="font-semibold text-slate-800">{submittedResult.email}</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200 text-left flex items-start gap-3">
-            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-left flex items-start gap-3">
+            <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <p>
               Once your application is approved by OyoPasal administrators, a secure, single-use activation invitation will be sent to your email to create your merchant password.
             </p>
@@ -225,7 +225,7 @@ export default function BecomeSellerPage() {
             </Link>
             <Link
               to="/"
-              className="w-full sm:w-auto py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm transition-colors text-center"
+              className="w-full sm:w-auto py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors text-center"
             >
               Return Home
             </Link>
@@ -236,13 +236,13 @@ export default function BecomeSellerPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 py-10 px-4 sm:px-6 lg:px-8 transition-colors">
+    <div className="min-h-screen w-full bg-slate-50 text-slate-900 py-10 px-4 sm:px-6 lg:px-8 transition-colors">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Navigation & Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Storefront</span>
@@ -250,15 +250,15 @@ export default function BecomeSellerPage() {
           <div className="flex items-center gap-3 sm:gap-4 text-xs font-bold">
             <Link
               to="/seller"
-              className="text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+              className="text-emerald-600 hover:underline inline-flex items-center gap-1"
             >
               <span>Already a seller? Login</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-300">·</span>
             <Link
               to="/seller/track"
-              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1"
+              className="text-slate-600 hover:text-slate-900 inline-flex items-center gap-1"
             >
               <span>Track status</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -271,18 +271,18 @@ export default function BecomeSellerPage() {
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-900/30">
             <Store className="w-8 h-8" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
             Apply to Become an OyoPasal Partner Store
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
             Join Nepal's premier hyper-local commerce network. Reach thousands of local neighborhood customers with automated dispatch and instant settlements.
           </p>
         </div>
 
         {formError && (
-          <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 text-xs space-y-2">
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-2">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <p className="font-semibold leading-relaxed">{formError}</p>
             </div>
             {formError.toLowerCase().includes('already') && (
@@ -302,20 +302,20 @@ export default function BecomeSellerPage() {
         {/* Application Form */}
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* SECTION A: Applicant Information */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <User className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">A. Applicant Information</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Primary business owner and account administrator</p>
+                <h2 className="text-lg font-bold text-slate-900">A. Applicant Information</h2>
+                <p className="text-xs text-slate-500">Primary business owner and account administrator</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -324,12 +324,12 @@ export default function BecomeSellerPage() {
                   value={fullName ?? ''}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Ramesh Shrestha"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Email Address <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -338,12 +338,12 @@ export default function BecomeSellerPage() {
                   value={email ?? ''}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. ramesh@gmail.com"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Mobile Number <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -352,12 +352,12 @@ export default function BecomeSellerPage() {
                   value={phone ?? ''}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+977 9801234567"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Alternative Contact Number (Optional)
                 </label>
                 <input
@@ -365,27 +365,27 @@ export default function BecomeSellerPage() {
                   value={altPhone ?? ''}
                   onChange={(e) => setAltPhone(e.target.value)}
                   placeholder="+977 01-4412345"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
           </div>
 
           {/* SECTION B: Business Information */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <Building className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">B. Business & Store Information</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Store identity, category and legal identifiers</p>
+                <h2 className="text-lg font-bold text-slate-900">B. Business & Store Information</h2>
+                <p className="text-xs text-slate-500">Store identity, category and legal identifiers</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Store / Business Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -394,18 +394,18 @@ export default function BecomeSellerPage() {
                   value={businessName ?? ''}
                   onChange={(e) => setBusinessName(e.target.value)}
                   placeholder="e.g. Baneshwor Fresh Grocers"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Business Category <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={businessCategory ?? 'Fresh Produce'}
                   onChange={(e) => setBusinessCategory(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500 cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 cursor-pointer"
                 >
                   {STORE_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -416,7 +416,7 @@ export default function BecomeSellerPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   PAN / VAT Number (Optional initially)
                 </label>
                 <input
@@ -424,12 +424,12 @@ export default function BecomeSellerPage() {
                   value={panVatNumber ?? ''}
                   onChange={(e) => setPanVatNumber(e.target.value)}
                   placeholder="e.g. 601234567"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Business Description
                 </label>
                 <textarea
@@ -437,12 +437,12 @@ export default function BecomeSellerPage() {
                   value={businessDescription ?? ''}
                   onChange={(e) => setBusinessDescription(e.target.value)}
                   placeholder="Tell us about the products you sell, your specialties, and your store history..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Business Contact Phone
                 </label>
                 <input
@@ -450,12 +450,12 @@ export default function BecomeSellerPage() {
                   value={businessContactPhone ?? ''}
                   onChange={(e) => setBusinessContactPhone(e.target.value)}
                   placeholder="e.g. 01-4412345 or +977 9800000000"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Company Registration Number
                 </label>
                 <input
@@ -463,33 +463,33 @@ export default function BecomeSellerPage() {
                   value={registrationNumber ?? ''}
                   onChange={(e) => setRegistrationNumber(e.target.value)}
                   placeholder="e.g. REG-KTM-2080-1234"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
           </div>
 
           {/* SECTION C: Store Location */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">C. Store Physical Location</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Nepal administrative address for delivery dispatch</p>
+                <h2 className="text-lg font-bold text-slate-900">C. Store Physical Location</h2>
+                <p className="text-xs text-slate-500">Nepal administrative address for delivery dispatch</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Province <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={province}
                   onChange={(e) => setProvince(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500 cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 cursor-pointer"
                 >
                   {NEPAL_PROVINCES.map((prov) => (
                     <option key={prov} value={prov}>
@@ -500,7 +500,7 @@ export default function BecomeSellerPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   District <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -509,12 +509,12 @@ export default function BecomeSellerPage() {
                   value={district ?? ''}
                   onChange={(e) => setDistrict(e.target.value)}
                   placeholder="e.g. Kathmandu, Lalitpur, Bhaktapur"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Municipality / Local Body <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -523,12 +523,12 @@ export default function BecomeSellerPage() {
                   value={municipality ?? ''}
                   onChange={(e) => setMunicipality(e.target.value)}
                   placeholder="e.g. Kathmandu Metropolitan"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Ward Number
                 </label>
                 <input
@@ -536,12 +536,12 @@ export default function BecomeSellerPage() {
                   value={wardNumber ?? ''}
                   onChange={(e) => setWardNumber(e.target.value)}
                   placeholder="e.g. 10"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Complete Street Address <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -550,27 +550,27 @@ export default function BecomeSellerPage() {
                   value={completeAddress ?? ''}
                   onChange={(e) => setCompleteAddress(e.target.value)}
                   placeholder="e.g. New Baneshwor, Near Eyeplex Mall, Shop #12"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
           </div>
 
           {/* SECTION D: Business Documents */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-            <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">D. Business Documents & Logo</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">KYC verification files and storefront imagery</p>
+                <h2 className="text-lg font-bold text-slate-900">D. Business Documents & Logo</h2>
+                <p className="text-xs text-slate-500">KYC verification files and storefront imagery</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Store Logo Image URL
                 </label>
                 <input
@@ -578,12 +578,12 @@ export default function BecomeSellerPage() {
                   value={logoUrl ?? ''}
                   onChange={(e) => setLogoUrl(e.target.value)}
                   placeholder="https://.../store-logo.jpg"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   PAN / VAT Certificate Document URL
                 </label>
                 <input
@@ -591,12 +591,12 @@ export default function BecomeSellerPage() {
                   value={panVatDocUrl ?? ''}
                   onChange={(e) => setPanVatDocUrl(e.target.value)}
                   placeholder="https://.../pan-vat.pdf"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Company Registration Certificate URL
                 </label>
                 <input
@@ -604,14 +604,14 @@ export default function BecomeSellerPage() {
                   value={registrationDocUrl ?? ''}
                   onChange={(e) => setRegistrationDocUrl(e.target.value)}
                   placeholder="https://.../company-registration.pdf"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
           </div>
 
           {/* SECTION E: Declaration */}
-          <div className="bg-white dark:bg-[#0F172A] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-start gap-3">
               <input
                 id="declaration"
@@ -619,23 +619,23 @@ export default function BecomeSellerPage() {
                 required
                 checked={Boolean(declarationConfirmed)}
                 onChange={(e) => setDeclarationConfirmed(e.target.checked)}
-                className="w-5 h-5 mt-0.5 rounded-md text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-700 cursor-pointer"
+                className="w-5 h-5 mt-0.5 rounded-md text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer"
               />
-              <label htmlFor="declaration" className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed cursor-pointer select-none">
-                <span className="font-bold text-slate-900 dark:text-white">Legal Declaration:</span> I hereby declare that all submitted information and documents are accurate, authentic, and complete. I agree to OyoPasal Merchant Partner Terms & Conditions. I understand that submitting this application does not guarantee automatic approval, and that my application will be reviewed and verified by OyoPasal administrators before store activation.
+              <label htmlFor="declaration" className="text-xs text-slate-600 leading-relaxed cursor-pointer select-none">
+                <span className="font-bold text-slate-900">Legal Declaration:</span> I hereby declare that all submitted information and documents are accurate, authentic, and complete. I agree to OyoPasal Merchant Partner Terms & Conditions. I understand that submitting this application does not guarantee automatic approval, and that my application will be reviewed and verified by OyoPasal administrators before store activation.
               </label>
             </div>
           </div>
 
           {/* Submit Action & Login as a Seller Link */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <div className="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left space-y-1">
+            <div className="text-xs text-slate-500 text-center sm:text-left space-y-1">
               <p>Applications are typically reviewed within 24–48 business hours.</p>
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              <p className="text-sm font-medium text-slate-700">
                 Already have a seller account?{' '}
                 <Link
                   to="/seller"
-                  className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-bold underline transition-colors"
+                  className="text-emerald-600 hover:text-emerald-700 font-bold underline transition-colors"
                 >
                   Login as a Seller →
                 </Link>

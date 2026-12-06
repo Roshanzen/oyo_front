@@ -1,4 +1,18 @@
-export type UserRole = 'customer' | 'seller' | 'admin' | 'delivery_agent' | string;
+export type UserRole = 'customer' | 'seller' | 'admin' | 'delivery_agent' | 'DELIVERY_RIDER' | 'RIDER' | string;
+
+export interface RiderSummary {
+  id: string;
+  rider_code: string;
+  full_name: string;
+  phone: string;
+  vehicle_type: string;
+  vehicle_number: string;
+  verification_status: string;
+  account_status: string;
+  availability_status: string;
+  is_online: boolean;
+  is_approved: boolean;
+}
 
 export interface UserProfile {
   id: string;
@@ -27,6 +41,9 @@ export interface UserProfile {
   } | null;
   has_vendor_access?: boolean;
   is_vendor?: boolean;
+  rider?: RiderSummary | null;
+  has_rider_access?: boolean;
+  is_rider?: boolean;
 }
 
 export interface CustomerLoginPayload {

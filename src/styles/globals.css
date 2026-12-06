@@ -31,6 +31,8 @@
   --text-3xl--line-height: 1.2;
   --text-4xl: 2.75rem;
   --text-4xl--line-height: 1.15;
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-serif: "Cinzel", "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
@@ -182,6 +184,59 @@
 
 .dark .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: #475569;
+}
+
+/* OyoPasal Admin Sidebar - Invisible Scrollbar */
+.sidebar-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+
+  /* Firefox */
+  scrollbar-width: none;
+
+  /* Legacy Edge / IE */
+  -ms-overflow-style: none;
+}
+
+/* Chrome, Safari, Edge */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+/* Transparent scrollbar track */
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Remove native scrollbar arrow buttons */
+.sidebar-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Optional subtle scrollbar on hover */
+.sidebar-scroll:hover {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar {
+  width: 4px;
+  height: 0;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
 }
 
 

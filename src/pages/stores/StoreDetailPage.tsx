@@ -446,12 +446,12 @@ export default function StoreDetailPage() {
   }, [store]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-slate-100 pb-16">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
       {/* ====================================================================
           1. STORE COVER BANNER & PROFILE HEADER (EDGE-TO-EDGE BREADCRUMB-FREE)
          ==================================================================== */}
       {/* Wide Landscape Cover Banner */}
-      <div className="w-full h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] relative overflow-hidden bg-slate-900">
+      <div className="w-full h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] relative overflow-hidden bg-white">
         {coverImage ? (
           <img
             src={coverImage}
@@ -464,7 +464,7 @@ export default function StoreDetailPage() {
         ) : (
           <div className="w-full h-full bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 flex items-center justify-center">
             <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px] opacity-15" />
-            <Store className="w-20 h-20 text-emerald-200/40" />
+            <Store className="w-20 h-20 text-emerald-800" />
           </div>
         )}
 
@@ -478,9 +478,9 @@ export default function StoreDetailPage() {
             setActivePhotoIndex(0);
             setLightboxOpen(true);
           }}
-          className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 bg-slate-950/70 hover:bg-slate-950/90 text-white text-xs sm:text-sm font-medium px-4 py-2 sm:py-2.5 rounded-xl backdrop-blur-md transition-all cursor-pointer flex items-center gap-2 border border-white/10 shadow-lg hover:scale-105 active:scale-95"
+          className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 bg-[#F8FAFC] hover:bg-[#F8FAFC] text-slate-900 text-xs sm:text-sm font-medium px-4 py-2 sm:py-2.5 rounded-xl backdrop-blur-md transition-all cursor-pointer flex items-center gap-2 border border-white/10 shadow-lg hover:scale-105 active:scale-95"
         >
-          <ImageIcon className="w-4 h-4 text-emerald-400" />
+          <ImageIcon className="w-4 h-4 text-[#059669]" />
           <span>
             {language === 'ne' ? `पसल ग्यालरी (${galleryPhotos.length})` : `View Store Gallery (${galleryPhotos.length})`}
           </span>
@@ -489,12 +489,12 @@ export default function StoreDetailPage() {
       </div>
 
       {/* Overlapping Store Avatar & Info Bar */}
-      <div className="bg-white dark:bg-[#0d121f] border-b border-slate-200/80 dark:border-slate-800 shadow-xs relative">
+      <div className="bg-white border-b border-slate-200/80 shadow-xs relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
           {/* Top Row: Floating Logo on left, Live Status Pill on right */}
           <div className="flex items-start justify-between">
             {/* Floating Store Logo */}
-            <div className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-2xl sm:rounded-3xl border-4 border-white dark:border-[#0d121f] shadow-xl -mt-12 sm:-mt-14 md:-mt-16 relative z-20 bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden p-2 shrink-0">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-2xl sm:rounded-3xl border-4 border-white shadow-xl -mt-12 sm:-mt-14 md:-mt-16 relative z-20 bg-white flex items-center justify-center overflow-hidden p-2 shrink-0">
               {logoImage ? (
                 <img
                   src={logoImage}
@@ -516,8 +516,8 @@ export default function StoreDetailPage() {
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
                   isStoreOpen
-                    ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                    : 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200'
                 }`}
               >
                 <span
@@ -539,7 +539,7 @@ export default function StoreDetailPage() {
             <div className="space-y-2 max-w-3xl">
               {/* Name + Verified Check + Distance Pill */}
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                   {storeName}
                 </h1>
 
@@ -554,39 +554,39 @@ export default function StoreDetailPage() {
                 </span>
 
                 {/* Distance Badge */}
-                <span className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-800 shrink-0">
+                <span className="bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200/80 shrink-0">
                   {distanceInfo.distanceText || '1.6 km'}
                 </span>
               </div>
 
               {/* Metadata Row */}
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
-                <span className="flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-slate-500">
+                <span className="flex items-center gap-1 font-medium text-slate-700">
                   <Store className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{store?.fulfillment_modes || 'Store Pickup & Delivery'}</span>
                 </span>
 
                 <span className="flex items-center gap-1 font-bold text-amber-500">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-700" />
                   <span>{ratingValue.toFixed(1)}</span>
                   <span className="text-slate-400 font-normal">
                     ({products.length > 0 ? products.length * 3 + 7 : 25})
                   </span>
                 </span>
 
-                <span className="flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
+                <span className="flex items-center gap-1 text-slate-600 font-medium">
                   <Clock className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{store?.delivery_time_mins || distanceInfo.etaText || '10–15 mins'}</span>
                 </span>
 
-                <span className="flex items-center gap-1 text-slate-600 dark:text-slate-300 truncate max-w-xs sm:max-w-md">
+                <span className="flex items-center gap-1 text-slate-600 truncate max-w-xs sm:max-w-md">
                   <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>{storeAddress}</span>
                 </span>
               </div>
 
               {/* Store Bio / Description */}
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
                 {storeDescription}
               </p>
             </div>
@@ -616,7 +616,7 @@ export default function StoreDetailPage() {
               <button
                 type="button"
                 onClick={handleOpenMap}
-                className="border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 px-3.5 sm:px-4 py-2.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 text-sm font-medium shadow-2xs active:scale-95"
+                className="border border-slate-200 hover:border-slate-300 text-slate-700 bg-white px-3.5 sm:px-4 py-2.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 text-sm font-medium shadow-2xs active:scale-95"
               >
                 <MapPin className="w-4 h-4 text-slate-500" />
                 <span>{language === 'ne' ? 'नक्सा' : 'Open Map'}</span>
@@ -629,8 +629,8 @@ export default function StoreDetailPage() {
                 aria-label="Favorite Store"
                 className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-90 ${
                   isFavorite
-                    ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-700 text-rose-500'
-                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-rose-500 hover:border-rose-300'
+                    ? 'bg-rose-50 border-rose-300 text-rose-500'
+                    : 'bg-white border-slate-200 text-slate-500 hover:text-rose-500 hover:border-rose-300'
                 }`}
               >
                 <Heart className={`w-4 h-4 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -641,7 +641,7 @@ export default function StoreDetailPage() {
                 type="button"
                 onClick={handleShareStore}
                 aria-label="Share Store Link"
-                className="w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-emerald-600 hover:border-emerald-300 transition-all cursor-pointer shadow-2xs active:scale-90"
+                className="w-10 h-10 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:text-emerald-600 hover:border-emerald-300 transition-all cursor-pointer shadow-2xs active:scale-90"
               >
                 <Share2 className="w-4 h-4" />
               </button>
@@ -657,10 +657,10 @@ export default function StoreDetailPage() {
         {/* Section Title */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">
               {language === 'ne' ? 'सबै सामानहरू हेर्नुहोस्' : 'Browse All Products'}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               {filteredProducts.length} {language === 'ne' ? 'सामान उपलब्ध' : 'products found in this store'}
             </p>
           </div>
@@ -676,7 +676,7 @@ export default function StoreDetailPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={language === 'ne' ? 'यस पसलमा सामान खोज्नुहोस्...' : 'Search products in this store...'}
-              className="w-full pl-10 pr-9 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-2xs"
+              className="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-2xs"
             />
             {searchQuery && (
               <button
@@ -697,7 +697,7 @@ export default function StoreDetailPage() {
                 value={priceRange}
                 onChange={(e) => setPriceRange(e.target.value)}
                 aria-label="Filter by price range"
-                className="text-xs sm:text-sm font-medium px-3 py-2 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-2xs appearance-none"
+                className="text-xs sm:text-sm font-medium px-3 py-2 pr-8 rounded-xl bg-white border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-2xs appearance-none"
               >
                 <option value="all">Filter by: All Price Range</option>
                 <option value="under-200">Under Rs. 200</option>
@@ -716,7 +716,7 @@ export default function StoreDetailPage() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sort products"
-                className="text-xs sm:text-sm font-medium px-3 py-2 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-2xs appearance-none"
+                className="text-xs sm:text-sm font-medium px-3 py-2 pr-8 rounded-xl bg-white border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-2xs appearance-none"
               >
                 <option value="relevance">Sort by: Relevance</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -732,7 +732,7 @@ export default function StoreDetailPage() {
         </div>
 
         {/* Dynamic Vendor Category Pill Row */}
-        <div className="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar border-b border-slate-200/60 dark:border-slate-800/60">
+        <div className="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar border-b border-slate-200/60">
           {/* "All Products" Pill */}
           <button
             type="button"
@@ -740,7 +740,7 @@ export default function StoreDetailPage() {
             className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
               selectedCategory === 'all'
                 ? 'bg-[#059669] text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-700 dark:text-slate-300'
+                : 'bg-slate-100 hover:bg-emerald-50 text-slate-700'
             }`}
           >
             {language === 'ne' ? 'सबै सामान' : 'All Products'} ({products.length})
@@ -755,7 +755,7 @@ export default function StoreDetailPage() {
               className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
                 selectedCategory === cat.slug
                   ? 'bg-[#059669] text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-700 dark:text-slate-300'
+                  : 'bg-slate-100 hover:bg-emerald-50 text-slate-700'
               }`}
             >
               {cat.name} ({cat.count})
@@ -771,12 +771,12 @@ export default function StoreDetailPage() {
             {[...Array(12)].map((_, i) => (
               <div
                 key={i}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 animate-pulse space-y-3"
+                className="bg-white rounded-2xl border border-slate-200 p-3 animate-pulse space-y-3"
               >
-                <div className="w-full aspect-square rounded-xl bg-slate-100 dark:bg-slate-800" />
-                <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded w-3/4" />
-                <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded w-1/2" />
-                <div className="h-6 bg-slate-100 dark:bg-slate-800 rounded mt-2" />
+                <div className="w-full aspect-square rounded-xl bg-slate-100" />
+                <div className="h-4 bg-slate-100 rounded w-3/4" />
+                <div className="h-3 bg-slate-100 rounded w-1/2" />
+                <div className="h-6 bg-slate-100 rounded mt-2" />
               </div>
             ))}
           </div>
@@ -787,11 +787,11 @@ export default function StoreDetailPage() {
             ))}
           </div>
         ) : (
-          <div className="py-16 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 space-y-3">
-            <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-[#059669] flex items-center justify-center mx-auto">
+          <div className="py-16 text-center bg-white rounded-2xl border border-slate-200 p-8 space-y-3">
+            <div className="w-12 h-12 rounded-full bg-emerald-50 text-[#059669] flex items-center justify-center mx-auto">
               <Search className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-slate-900">
               {language === 'ne' ? 'कुनै सामान फेला परेन' : 'No products found'}
             </h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -822,33 +822,33 @@ export default function StoreDetailPage() {
          ==================================================================== */}
       <AnimatePresence>
         {lightboxOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-4xl bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex flex-col max-h-[90vh]"
+              className="relative w-full max-w-4xl bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-2xl flex flex-col max-h-[90vh]"
             >
               {/* Header */}
-              <div className="p-4 border-b border-slate-800 flex items-center justify-between text-white">
+              <div className="p-4 border-b border-slate-200/80 flex items-center justify-between text-white">
                 <div className="flex items-center gap-2">
-                  <Store className="w-5 h-5 text-emerald-400" />
+                  <Store className="w-5 h-5 text-[#059669]" />
                   <span className="font-bold text-sm sm:text-base">{storeName} — Gallery</span>
-                  <span className="text-xs text-slate-400 font-mono">
+                  <span className="text-xs text-slate-400 tabular-nums">
                     ({activePhotoIndex + 1} / {galleryPhotos.length})
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setLightboxOpen(false)}
-                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-100 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Main Showcase Image */}
-              <div className="relative flex-1 min-h-[300px] sm:min-h-[440px] bg-slate-950 flex items-center justify-center p-4">
+              <div className="relative flex-1 min-h-[300px] sm:min-h-[440px] bg-[#F8FAFC] flex items-center justify-center p-4">
                 <img
                   src={galleryPhotos[activePhotoIndex]}
                   alt={`Store Gallery Photo ${activePhotoIndex + 1}`}
@@ -865,7 +865,7 @@ export default function StoreDetailPage() {
                           prev === 0 ? galleryPhotos.length - 1 : prev - 1
                         )
                       }
-                      className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center backdrop-blur-sm cursor-pointer transition-all border border-slate-700 shadow-lg"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white hover:bg-slate-100 text-slate-900 flex items-center justify-center backdrop-blur-sm cursor-pointer transition-all border border-slate-200 shadow-lg"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
@@ -876,7 +876,7 @@ export default function StoreDetailPage() {
                           prev === galleryPhotos.length - 1 ? 0 : prev + 1
                         )
                       }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center backdrop-blur-sm cursor-pointer transition-all border border-slate-700 shadow-lg"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white hover:bg-slate-100 text-slate-900 flex items-center justify-center backdrop-blur-sm cursor-pointer transition-all border border-slate-200 shadow-lg"
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>
@@ -886,7 +886,7 @@ export default function StoreDetailPage() {
 
               {/* Thumbnail Strip */}
               {galleryPhotos.length > 1 && (
-                <div className="p-3 bg-slate-950/80 border-t border-slate-800 flex items-center gap-2 overflow-x-auto justify-center">
+                <div className="p-3 bg-[#F8FAFC] border-t border-slate-200/80 flex items-center gap-2 overflow-x-auto justify-center">
                   {galleryPhotos.map((photo, idx) => (
                     <button
                       key={idx}
@@ -895,7 +895,7 @@ export default function StoreDetailPage() {
                       className={`w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
                         activePhotoIndex === idx
                           ? 'border-[#059669] scale-105 shadow-md'
-                          : 'border-slate-800 opacity-60 hover:opacity-100'
+                          : 'border-slate-200/80 opacity-60 hover:opacity-100'
                       }`}
                     >
                       <img src={photo} alt="" className="w-full h-full object-cover" />

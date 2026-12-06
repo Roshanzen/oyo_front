@@ -177,6 +177,7 @@ export function useCheckout() {
         payment_method: paymentMethod,
         delivery_option: deliveryOption,
         notes: orderNotes,
+        ...(cart.coupon?.code ? { coupon_code: cart.coupon.code } : {}),
       });
 
       if (!newOrder || !newOrder.id) {

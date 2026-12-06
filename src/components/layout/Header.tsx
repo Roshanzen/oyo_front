@@ -112,7 +112,7 @@ export default function Header() {
   const cartTotal = cart ? cart.total : 0;
 
   return (
-    <header className="w-full bg-transparent border-b border-slate-200/60 dark:border-slate-800/60 transition-colors duration-200">
+    <header className="w-full bg-transparent border-b border-slate-200/60 transition-colors duration-200">
       <div className="w-full px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
         <div className="flex flex-wrap md:flex-nowrap items-center gap-x-3.5 sm:gap-x-4 gap-y-3 py-3.5 md:py-0 md:h-[84px]">
           {/* 1. Brand Logo */}
@@ -145,20 +145,20 @@ export default function Header() {
             onClick={() => setLocationModalOpen(true)}
             aria-label={t('header.selectLocation')}
             title={t('header.selectLocation')}
-            className="order-3 md:order-2 flex items-center gap-2.5 px-3 py-1.5 rounded-[12px] bg-[#F0F7F4] hover:bg-[#e3f0ea] dark:bg-[#131c28] dark:hover:bg-[#192434] border border-[#d6ebe1] dark:border-slate-800 text-left transition-colors shrink-0 cursor-pointer h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+            className="order-3 md:order-2 flex items-center gap-2.5 px-3 py-1.5 rounded-[12px] bg-[#F0F7F4] hover:bg-[#e3f0ea] border border-[#d6ebe1] text-left transition-colors shrink-0 cursor-pointer h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
           >
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] bg-[#00875A] text-white flex items-center justify-center shrink-0 shadow-2xs">
               <MapPin className="w-4 h-4 stroke-[2.5]" />
             </div>
             <div className="flex flex-col min-w-0 flex-1 pr-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-slate-400 leading-tight whitespace-nowrap">
+              <span className="text-[10px] font-bold text-[#6B7280] leading-tight whitespace-nowrap">
                 DELIVERING TO
               </span>
-              <span className="text-[13px] font-bold text-[#111827] dark:text-white truncate leading-tight mt-0.5 max-w-[120px] sm:max-w-[150px] xl:max-w-[190px]">
+              <span className="text-[13px] font-bold text-[#111827] truncate leading-tight mt-0.5 max-w-[120px] sm:max-w-[150px] xl:max-w-[190px]">
                 {currentAddress ? `${currentAddress.title} – ${currentAddress.area}` : 'Select Location'}
               </span>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] dark:text-slate-400 shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
           </button>
 
           {/* 3. Central Search Bar */}
@@ -169,25 +169,25 @@ export default function Header() {
             to="/become-seller"
             onClick={() => setBecomeSellerModalOpen(true)}
             aria-label="Become a Seller"
-            className="order-5 md:order-4 hidden lg:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#ECFDF5] hover:bg-[#d1fae5] dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 border border-emerald-200/90 dark:border-emerald-800/60 shadow-xs hover:shadow-sm hover:shadow-emerald-900/10 transition-all shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A] h-11"
+            className="order-5 md:order-4 hidden lg:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#ECFDF5] hover:bg-[#d1fae5] border border-emerald-200/90 shadow-xs hover:shadow-sm hover:shadow-emerald-900/10 transition-all shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A] h-11"
           >
             {/* Circular soft-green icon container (#D1FAE5) with emerald storefront icon (#00875A) */}
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#D1FAE5] dark:bg-emerald-900/70 text-[#00875A] dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#D1FAE5] text-[#00875A] flex items-center justify-center shrink-0">
               <Store className="w-4 h-4 stroke-[2.2]" />
             </div>
 
             {/* Center Text Stack */}
             <div className="flex flex-col text-left leading-none pr-0.5">
-              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-400/90 leading-none">
+              <span className="text-[9px] sm:text-[10px] font-bold text-emerald-700/80 leading-none">
                 BECOME A
               </span>
-              <span className="text-[13px] font-bold text-[#111827] dark:text-white leading-tight mt-0.5">
+              <span className="text-[13px] font-bold text-[#111827] leading-tight mt-0.5">
                 Seller
               </span>
             </div>
 
             {/* Subtle right-pointing chevron */}
-            <ChevronRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            <ChevronRight className="w-3.5 h-3.5 text-emerald-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           {/* 5. Right-Side Action Icons (Wishlist, User Profile, Shopping Cart) */}
@@ -198,12 +198,12 @@ export default function Header() {
                 to="/account?tab=wishlist"
                 aria-label={`Wishlist with ${wishlistIds.length} items`}
                 title={wishlistIds.length > 0 ? `Wishlist (${wishlistIds.length} items)` : 'Wishlist'}
-                className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] hover:bg-slate-200/80 dark:bg-[#141b2b] dark:hover:bg-[#1c2539] text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+                className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] hover:bg-slate-200/80 text-[#111827] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
               >
                 <Heart
                   className={`w-5 h-5 stroke-[1.8] transition-colors ${wishlistIds.length > 0
                       ? 'fill-[#EA2825] text-[#EA2825]'
-                      : 'text-[#111827] dark:text-slate-200'
+                      : 'text-[#111827]'
                     }`}
                 />
                 <AnimatePresence>
@@ -214,7 +214,7 @@ export default function Header() {
                       animate={{ scale: [1, 1.25, 1], opacity: 1 }}
                       exit={{ scale: 0.6, opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                      className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#EA2825] text-white font-black text-[11px] leading-none flex items-center justify-center border-2 border-white dark:border-[#0b101b] tabular-nums shadow-xs"
+                      className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#EA2825] text-white font-black text-[11px] leading-none flex items-center justify-center border-2 border-white tabular-nums shadow-xs"
                     >
                       {wishlistIds.length}
                     </motion.span>
@@ -232,9 +232,9 @@ export default function Header() {
                 onClick={() => setLoginModalOpen(true)}
                 aria-label={t('header.login')}
                 title={t('header.login')}
-                className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] hover:bg-slate-200/80 dark:bg-[#141b2b] dark:hover:bg-[#1c2539] text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+                className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] hover:bg-slate-200/80 text-[#111827] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
               >
-                <User className="w-5 h-5 text-[#111827] dark:text-slate-200 stroke-[1.8]" />
+                <User className="w-5 h-5 text-[#111827] stroke-[1.8]" />
               </motion.button>
             ) : (
               <UserMenuDropdown
@@ -277,7 +277,7 @@ export default function Header() {
                     animate={{ scale: [1, 1.25, 1], opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                    className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#FACC15] text-[#111827] font-black text-[11px] leading-none flex items-center justify-center border-2 border-white dark:border-[#0b101b] tabular-nums shadow-xs"
+                    className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#FACC15] text-[#111827] font-black text-[11px] leading-none flex items-center justify-center border-2 border-white tabular-nums shadow-xs"
                   >
                     {totalItems}
                   </motion.span>

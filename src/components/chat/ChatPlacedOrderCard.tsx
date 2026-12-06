@@ -27,17 +27,17 @@ export default function ChatPlacedOrderCard({
   onTrackOrder,
 }: ChatPlacedOrderCardProps) {
   return (
-    <div className="p-3 rounded-xl bg-emerald-600/10 dark:bg-emerald-500/10 border border-emerald-500/40 space-y-2">
+    <div className="p-3 rounded-xl bg-emerald-600/10 border border-emerald-500/40 space-y-2">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs">
+        <div className="flex items-center gap-1.5 text-emerald-700 font-extrabold text-xs">
           <CheckCircle2 className="w-4 h-4" />
           <span>Order Confirmed: {order.order_number}</span>
         </div>
-        <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+        <span className="text-[11px] font-bold text-slate-600">
           {formatPrice(order.total_amount)}
         </span>
       </div>
-      <p className="text-xs text-slate-600 dark:text-slate-300">
+      <p className="text-xs text-slate-600">
         Delivering to <strong>{order.delivery_address?.area || assignedLocationLabel}</strong> (
         {order.estimated_delivery_mins || 12} mins) · {order.payment_method}
       </p>

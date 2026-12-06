@@ -17,13 +17,13 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="bg-white dark:bg-[#111726] rounded-3xl border border-slate-200 dark:border-slate-800 p-8 sm:p-12 text-center space-y-3">
-      <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto">
+    <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 text-center space-y-3">
+      <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
         {icon || <PackageX className="w-6 h-6" />}
       </div>
-      <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">{title}</h3>
+      <h3 className="text-lg font-extrabold text-slate-900">{title}</h3>
       {description && (
-        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">{description}</p>
+        <p className="text-sm text-slate-500 max-w-md mx-auto">{description}</p>
       )}
       {actionLabel && onAction && (
         <div className="pt-2">

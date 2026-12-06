@@ -109,18 +109,20 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
   };
 
   return (
-    <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col md:flex-row h-[720px] max-h-[84vh] shadow-sm">
+    <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden flex flex-col md:flex-row h-[720px] max-h-[84vh] shadow-2xs font-sans antialiased">
       {/* Left Pane: Customer Inquiries List */}
       <div
-        className={`w-full md:w-[340px] lg:w-[380px] border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 bg-slate-50/70 dark:bg-slate-950/60 ${selectedConvId ? 'hidden md:flex' : 'flex'
+        className={`w-full md:w-[340px] lg:w-[380px] border-r border-slate-200/80 flex flex-col shrink-0 bg-[#F8FAFC] ${selectedConvId ? 'hidden md:flex' : 'flex'
           }`}
       >
         {/* Header & Search */}
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3 shrink-0">
+        <div className="p-4 border-b border-slate-200/80 space-y-3 shrink-0 bg-white">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="font-extrabold text-base text-slate-900 dark:text-white">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center shrink-0">
+                <MessageSquare className="w-4 h-4" />
+              </div>
+              <h2 className="font-bold text-base text-slate-900">
                 Customer Inquiries
               </h2>
             </div>
@@ -128,39 +130,39 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
               type="button"
               onClick={() => loadConversations(false)}
               disabled={loading || refreshing}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition cursor-pointer"
               title="Refresh messages"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#059669]' : ''}`} />
             </button>
           </div>
 
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search customers or messages..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
+              className="w-full h-9 pl-9 pr-3 rounded-xl text-xs bg-[#F8FAFC] border border-slate-200 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] text-slate-900 placeholder-slate-400 transition-colors"
             />
           </div>
         </div>
 
         {/* Conversation List */}
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
+        <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
           {loading ? (
-            <div className="flex flex-col items-center justify-center h-48 text-slate-400">
-              <Loader2 className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400 mb-2" />
-              <p className="text-xs">Loading inquiries...</p>
+            <div className="flex flex-col items-center justify-center h-48 text-slate-500">
+              <Loader2 className="w-5 h-5 animate-spin text-[#059669] mb-2" />
+              <p className="text-xs font-medium">Loading inquiries...</p>
             </div>
           ) : conversations.length === 0 ? (
             <div className="p-8 text-center text-slate-500">
-              <User className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-700 mb-2" />
-              <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+              <User className="w-10 h-10 mx-auto text-slate-300 mb-2" />
+              <p className="text-sm font-bold text-slate-700">
                 No customer messages yet
               </p>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Direct messages sent by shoppers from your store page will appear here.
               </p>
             </div>
@@ -177,8 +179,8 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
                   type="button"
                   onClick={() => handleSelectConversation(conv)}
                   className={`w-full p-3.5 text-left transition-colors flex items-start gap-3 cursor-pointer ${isSelected
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-l-4 border-emerald-500'
-                    : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
+                    ? 'bg-emerald-50 border-l-4 border-[#059669]'
+                    : 'hover:bg-white'
                     }`}
                 >
                   <div className="relative shrink-0 mt-0.5">
@@ -186,15 +188,15 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
                       <img
                         src={customerAvatar}
                         alt={customerName}
-                        className="w-11 h-11 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
+                        className="w-11 h-11 rounded-full object-cover border border-slate-200 bg-white"
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm border border-slate-200 dark:border-slate-700">
+                      <div className="w-11 h-11 rounded-full bg-white text-[#059669] flex items-center justify-center font-bold text-sm border border-slate-200">
                         <User className="w-5 h-5" />
                       </div>
                     )}
                     {hasUnread && (
-                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 text-slate-950 rounded-full text-[10px] font-extrabold flex items-center justify-center shadow-xs">
+                      <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#059669] text-white rounded-full text-[10px] font-bold tabular-nums flex items-center justify-center shadow-xs">
                         {conv.unread_count}
                       </span>
                     )}
@@ -204,28 +206,28 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
                     <div className="flex items-center justify-between gap-1 mb-1">
                       <h4
                         className={`text-sm truncate ${hasUnread
-                          ? 'font-extrabold text-slate-900 dark:text-white'
-                          : 'font-semibold text-slate-700 dark:text-slate-300'
+                          ? 'font-bold text-slate-900'
+                          : 'font-semibold text-slate-700'
                           }`}
                       >
                         {customerName}
                       </h4>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0">
+                      <span className="text-[10px] text-slate-400 shrink-0 tabular-nums">
                         {formatLastTime(conv.last_message_at)}
                       </span>
                     </div>
 
                     <p
                       className={`text-xs truncate ${hasUnread
-                        ? 'font-bold text-slate-900 dark:text-slate-200'
-                        : 'text-slate-500 dark:text-slate-400'
+                        ? 'font-semibold text-slate-900'
+                        : 'text-slate-500'
                         }`}
                     >
                       {conv.last_message_preview || 'No messages'}
                     </p>
 
                     {conv.product_context && (
-                      <div className="mt-1 flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 truncate">
+                      <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-[#059669] truncate">
                         <ShoppingBag className="w-3 h-3 shrink-0" />
                         <span className="truncate">{conv.product_context.name}</span>
                       </div>
@@ -240,17 +242,17 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
 
       {/* Right Pane: Vendor Chat Window */}
       <div
-        className={`flex-1 flex flex-col h-full bg-white dark:bg-[#0F172A] ${!selectedConvId ? 'hidden md:flex' : 'flex'
+        className={`flex-1 flex flex-col h-full bg-white ${!selectedConvId ? 'hidden md:flex' : 'flex'
           }`}
       >
         {selectedConvId ? (
           <div className="flex-1 flex flex-col h-full">
             {/* Mobile Back Button Bar */}
-            <div className="md:hidden px-3 py-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center gap-2">
+            <div className="md:hidden px-3 py-2 bg-[#F8FAFC] border-b border-slate-200 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSelectedConvId(null)}
-                className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 p-1 rounded-lg hover:bg-slate-200 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>All Customer Inquiries</span>
@@ -280,13 +282,13 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
           </div>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
-            <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 mb-4">
+            <div className="w-16 h-16 rounded-3xl bg-[#F8FAFC] border border-slate-200/80 flex items-center justify-center text-slate-400 mb-4">
               <MessageSquare className="w-8 h-8" />
             </div>
-            <h3 className="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">
+            <h3 className="text-base font-bold text-slate-800 mb-1">
               Select a customer inquiry
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
+            <p className="text-xs text-slate-500 max-w-sm leading-relaxed">
               Click any customer on the left to view questions about your products, fulfillment, or store inquiries.
             </p>
           </div>

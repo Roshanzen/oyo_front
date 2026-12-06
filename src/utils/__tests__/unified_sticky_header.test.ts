@@ -14,7 +14,7 @@ test('Unified Sticky Header 1: Shared parent container wraps Header and Category
   );
 
   const expectedWrapperClasses =
-    'sticky top-0 z-50 w-full bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs';
+    'sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs';
 
   assert.ok(
     customerLayoutContent.includes(expectedWrapperClasses),
@@ -68,14 +68,14 @@ test('Unified Sticky Header 3: Category pills implement rounded design, active, 
 
   // Active styling
   assert.ok(
-    categoryBarContent.includes('bg-[#0F172A] text-white dark:bg-[#059669]'),
-    'CategoryBar must implement active styling: bg-[#0F172A] text-white dark:bg-[#059669]'
+    categoryBarContent.includes('bg-[#059669] text-white shadow-xs'),
+    'CategoryBar must implement active styling: bg-[#059669] text-white shadow-xs'
   );
 
   // Inactive styling
   assert.ok(
     categoryBarContent.includes(
-      'bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-emerald-300'
+      'bg-slate-100/90 text-slate-700 hover:border-emerald-300'
     ),
     'CategoryBar must implement inactive styling with hover:border-emerald-300'
   );

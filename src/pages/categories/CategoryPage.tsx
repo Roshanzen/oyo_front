@@ -141,10 +141,10 @@ export default function CategoryPage() {
     return (
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20">
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-display">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
             {t('cat.allTitle')}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             {t('cat.allSub')}
           </p>
         </div>
@@ -158,7 +158,7 @@ export default function CategoryPage() {
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-44 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
+              <div key={i} className="h-44 rounded-2xl bg-slate-200 animate-pulse" />
             ))}
           </div>
         ) : (
@@ -170,10 +170,10 @@ export default function CategoryPage() {
                 <div
                   key={cat.id}
                   onClick={() => navigate(`/category/${cat.slug}`)}
-                  className="bg-white dark:bg-[#111726] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between"
+                  className="bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-emerald-400 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold mb-3 overflow-hidden group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold mb-3 overflow-hidden group-hover:scale-105 transition-transform">
                       {hasImg ? (
                         <img
                           src={imgSrc!}
@@ -186,17 +186,17 @@ export default function CategoryPage() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Package className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                        <Package className="w-6 h-6 text-emerald-600" />
                       )}
                     </div>
-                    <h3 className="font-extrabold text-base text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                    <h3 className="font-extrabold text-base text-slate-900 group-hover:text-emerald-700 transition-colors">
                       {translateCategoryName(cat.slug, cat.name, language)}
                     </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    <p className="text-sm text-slate-500 mt-1 line-clamp-2">
                       {translateCategoryDescription(cat.slug, cat.description, language)}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                  <div className="mt-4 pt-3 border-t border-slate-100 text-sm font-bold text-emerald-700">
                     {t('cat.itemsAvailable', { count: cat.item_count })}
                   </div>
                 </div>

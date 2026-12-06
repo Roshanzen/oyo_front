@@ -128,8 +128,8 @@ export default function CategoryBar() {
           onClick={() => navigate('/')}
           className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
             currentPath === '/'
-              ? 'bg-[#0F172A] text-white dark:bg-[#059669] shadow-xs'
-              : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-emerald-300 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#059669] text-white shadow-xs'
+              : 'bg-slate-100/90 text-slate-700 hover:border-emerald-300 hover:text-slate-900'
           }`}
           aria-current={currentPath === '/' ? 'page' : undefined}
         >
@@ -145,7 +145,7 @@ export default function CategoryBar() {
           Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-9 w-24 sm:w-28 bg-slate-200/70 dark:bg-slate-800/60 rounded-full animate-pulse shrink-0"
+              className="h-9 w-24 sm:w-28 bg-slate-200/70 rounded-full animate-pulse shrink-0"
             />
           ))
         ) : (
@@ -163,8 +163,8 @@ export default function CategoryBar() {
                 onClick={() => navigate(`/category/${cat.slug}`)}
                 className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
                   isActive
-                    ? 'bg-[#0F172A] text-white dark:bg-[#059669] shadow-xs'
-                    : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-emerald-300 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[#059669] text-white shadow-xs'
+                    : 'bg-slate-100/90 text-slate-700 hover:border-emerald-300 hover:text-slate-900'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
               >

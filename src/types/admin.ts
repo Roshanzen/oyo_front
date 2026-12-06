@@ -9,10 +9,16 @@ export interface AdminOverviewKpis {
   total_orders: number;
   pending_orders: number;
   completed_orders: number;
+  cancelled_orders?: number;
   total_users: number;
   total_customers: number;
+  total_vendors?: number;
   active_vendors: number;
+  approved_vendors?: number;
+  pending_applications?: number;
+  rejected_applications?: number;
   pending_seller_approvals: number;
+  total_products?: number;
   pending_products: number;
   platform_commission: number;
   total_refunds: number;
@@ -27,6 +33,28 @@ export interface AdminOverviewKpis {
   };
 }
 
+export interface AdminOverviewRecentOrder {
+  id: string;
+  order_number: string;
+  customer_name: string;
+  customer_email: string;
+  status: string;
+  payment_method: string;
+  payment_status: string;
+  grand_total: number;
+  created_at: string | null;
+}
+
+export interface AdminOverviewRecentApplication {
+  id: string;
+  application_number: string;
+  business_name: string;
+  full_name: string;
+  email: string;
+  status: string;
+  created_at: string | null;
+}
+
 export interface AdminOverviewResponse {
   filter: {
     from: string | null;
@@ -34,6 +62,8 @@ export interface AdminOverviewResponse {
   };
   kpis: AdminOverviewKpis;
   revenue_series: AdminRevenueSeriesPoint[];
+  recent_orders?: AdminOverviewRecentOrder[];
+  recent_applications?: AdminOverviewRecentApplication[];
 }
 
 export interface AdminUserItem {
@@ -49,9 +79,9 @@ export interface AdminUserItem {
 }
 
 export interface AdminSellerProfile {
-  id: number;
-  vendorId: number;
-  userId: number;
+  id: number | string;
+  vendorId: number | string;
+  userId: number | string;
   businessName: string;
   contactPerson: string;
   phone: string;
@@ -60,23 +90,31 @@ export interface AdminSellerProfile {
   dailyOrdersEstimate: string | null;
   approvalStatus: string;
   rejectionReason: string | null;
+  applicationNumber?: string | null;
+  applicationStatus?: string | null;
 }
 
 export interface AdminSellerItem {
   id: string;
-  db_id: number;
+  db_id: number | string;
   name: string;
+  business_name?: string;
   slug: string;
+  owner_name?: string;
   rating: number;
   delivery_time_mins: string;
   verified: boolean;
   approval_status: 'pending' | 'approved' | 'rejected' | 'suspended' | string;
+  application_status?: string;
+  application_number?: string | null;
   commission_rate: number;
+  is_active?: boolean;
   is_online: boolean;
   area: string;
   city: string;
   phone?: string;
   email?: string;
+  created_at?: string;
   profile: AdminSellerProfile | null;
 }
 
@@ -141,8 +179,8 @@ export interface AdminZoneItem {
 }
 
 export interface AdminRiderItem {
-  id: number;
-  userId: number;
+  id: number | string;
+  userId?: number | string;
   fullName: string;
   phone: string;
   vehicleType: string;
@@ -157,7 +195,7 @@ export interface AdminRiderItem {
 }
 
 export interface AdminCouponItem {
-  id: number;
+  id: number | string;
   code: string;
   description: string;
   discountType: string;
@@ -167,6 +205,8 @@ export interface AdminCouponItem {
   usedCount: number;
   usageLimit: number | null;
   isActive: boolean;
+  starts_at?: string | null;
+  expires_at?: string | null;
 }
 
 export interface AdminVendorBalance {
