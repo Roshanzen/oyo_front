@@ -8,3 +8,5 @@ export * from './roleUtils';
 export * from './addressFormatter';
 export * from './orderMilestones';
 export * from './categoryImage';
+export * from './phoneFormatter';
+export * from './mediaUrl';

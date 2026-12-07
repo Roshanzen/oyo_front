@@ -30,6 +30,12 @@ function AppShell() {
     location.pathname === '/vendor/privacy-policy' ||
     location.pathname === '/seller/privacy-policy';
 
+  const hideStorefrontHeader =
+    !isPolicyRoute && (
+      location.pathname.startsWith('/admin') ||
+      location.pathname.startsWith('/seller')
+    );
+
   const isPortalRoute =
     !isPolicyRoute && (
       location.pathname.startsWith('/admin') ||
@@ -43,17 +49,19 @@ function AppShell() {
 
   return (
     <div className="w-full min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-sans antialiased transition-colors duration-200">
-      {/* Unified Sticky Header: Main Navigation + Attached Category Strip */}
-      <div className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-colors duration-200">
-        <Header />
-        {!isPortalRoute && (
-          <ErrorBoundary fallbackTitle="Category navigation unavailable">
-            <CategoryBar />
-          </ErrorBoundary>
-        )}
-      </div>
+      {/* Unified Sticky Header: Main Navigation + Attached Category Strip (hidden on /admin and /seller) */}
+      {!hideStorefrontHeader && (
+        <div className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-colors duration-200">
+          <Header />
+          {!isPortalRoute && (
+            <ErrorBoundary fallbackTitle="Category navigation unavailable">
+              <CategoryBar />
+            </ErrorBoundary>
+          )}
+        </div>
+      )}
 
-      <main className="flex-1 w-full pt-4">
+      <main className={hideStorefrontHeader ? 'flex-1 w-full' : 'flex-1 w-full pt-4'}>
         <ErrorBoundary fallbackTitle="Page failed to render">
           <AppRoutes />
         </ErrorBoundary>

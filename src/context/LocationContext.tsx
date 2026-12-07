@@ -211,7 +211,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         id: `addr-map-${Date.now()}`,
         title: 'Pinned Location',
         recipient_name: recipientFallback?.full_name || 'Guest Customer',
-        phone: recipientFallback?.phone || '+977 9800000000',
+        phone: recipientFallback?.phone || '',
         street: computedStreet,
         area: computedArea,
         city: detectedCity,

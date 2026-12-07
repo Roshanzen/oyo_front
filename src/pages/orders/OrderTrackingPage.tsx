@@ -95,12 +95,12 @@ export default function OrderTrackingPage() {
                 {track.t('track.orderPrefix', { number: order.order_number })}
               </h1>
               <span
-                className={`text-xs font-extrabold px-2.5 py-0.5 rounded-md ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                   isDelivered
-                    ? 'bg-emerald-100 text-emerald-800'
+                    ? 'bg-emerald-50 border-emerald-200 text-[#059669]'
                     : isCancelled
-                    ? 'bg-rose-100 text-rose-800'
-                    : 'bg-amber-100 text-amber-900'
+                    ? 'bg-rose-50 border-rose-200 text-rose-600'
+                    : 'bg-amber-50 border-amber-200 text-amber-700'
                 }`}
               >
                 {translateOrderStatus(order.status, track.language)}
@@ -137,10 +137,10 @@ export default function OrderTrackingPage() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-6">
           {!isDelivered && !isCancelled ? (
-            <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="flex items-center gap-1.5 text-sm text-emerald-100 font-bold mb-1">
-                  <Clock className="w-4 h-4" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-[11px] text-white font-semibold mb-2">
+                  <Clock className="w-3.5 h-3.5" />
                   <span>
                     {track.assignment
                       ? track.t('track.liveEta')
@@ -149,7 +149,7 @@ export default function OrderTrackingPage() {
                       : 'Awaiting Store Packing & Rider Dispatch'}
                   </span>
                 </div>
-                <h2 className="text-2xl sm:text-4xl font-extrabold font-display tabular-nums">
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
                   {track.etaDisplay} · {track.remainingDistanceKm.toFixed(2)}{' '}
                   {track.language === 'ne' ? 'कि.मि.' : 'km'}
                 </h2>
@@ -167,15 +167,15 @@ export default function OrderTrackingPage() {
               </div>
             </div>
           ) : isDelivered ? (
-            <div className="p-6 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-              <div className="flex items-center gap-1.5 text-sm text-emerald-700 font-bold mb-1">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-emerald-200 shadow-2xs text-slate-900">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold mb-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
                 <span>{track.t('track.completed')}</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-emerald-900">
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
                 {track.t('track.deliveredToTitle', { title: track.targetSavedAddress?.title || 'Saved Address' })}
               </h2>
-              <p className="text-sm text-emerald-700 mt-1">
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
                 {track.t('track.deliveredSub', {
                   street: track.targetSavedAddress?.street || '',
                   area: track.targetSavedAddress?.area || '',
@@ -183,11 +183,14 @@ export default function OrderTrackingPage() {
               </p>
             </div>
           ) : (
-            <div className="p-6 rounded-3xl bg-rose-50 border border-rose-200 text-rose-950">
-              <h2 className="text-2xl font-extrabold text-rose-900">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-rose-200 shadow-2xs text-slate-900">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-semibold mb-2">
+                Cancelled
+              </span>
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
                 {track.t('track.cancelledTitle')}
               </h2>
-              <p className="text-sm text-rose-700 mt-1">{track.t('track.cancelledSub')}</p>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">{track.t('track.cancelledSub')}</p>
             </div>
           )}
 
@@ -247,8 +250,8 @@ export default function OrderTrackingPage() {
 
       {track.showCancelModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div onClick={() => track.setShowCancelModal(false)} className="absolute inset-0 bg-white backdrop-blur-xs" />
-          <div className="relative bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full z-10 shadow-2xl space-y-4">
+          <div onClick={() => track.setShowCancelModal(false)} className="absolute inset-0 bg-slate-900/35 backdrop-blur-xs" />
+          <div className="relative bg-white border border-slate-200/80 rounded-2xl p-6 max-w-md w-full z-10 shadow-xl space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
               <XCircle className="w-6 h-6" />
             </div>

@@ -29,13 +29,13 @@ export default function AccountPage() {
   }, [acc.user, acc.activeTab]);
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 py-8 pb-24">
-      <div className="pb-6 mb-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 pb-24">
+      <div className="pb-6 mb-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
             {acc.t('account.title')}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">{acc.t('account.subtitle')}</p>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{acc.t('account.subtitle')}</p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -65,7 +65,7 @@ export default function AccountPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="md:col-span-1 space-y-2">
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-3 shadow-2xs space-y-1">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs space-y-1">
             {[
               { id: 'profile', icon: User, label: acc.t('account.tabProfile') },
               { id: 'orders', icon: Package, label: acc.t('account.tabOrders') },
@@ -85,10 +85,10 @@ export default function AccountPage() {
                 <button
                   key={tab.id}
                   onClick={() => acc.setTab(tab.id)}
-                  className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-colors text-left cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors text-left cursor-pointer border ${
                     acc.activeTab === tab.id
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-slate-700 hover:bg-slate-100'
+                      ? 'bg-emerald-50 border-emerald-200 text-[#059669]'
+                      : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -97,10 +97,10 @@ export default function AccountPage() {
                   </div>
                   {Boolean(tab.badge && tab.badge > 0) && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-xs font-extrabold ${
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
                         acc.activeTab === tab.id
-                          ? 'bg-white text-emerald-800'
-                          : 'bg-emerald-600 text-white'
+                          ? 'bg-[#059669] text-white'
+                          : 'bg-emerald-50 border border-emerald-200 text-[#059669]'
                       }`}
                     >
                       {tab.badge}

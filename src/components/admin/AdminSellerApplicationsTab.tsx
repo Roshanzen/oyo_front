@@ -242,7 +242,7 @@ export default function AdminSellerApplicationsTab() {
       case 'APPROVED':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'INVITATION_SENT':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'ACTIVE':
         return 'bg-teal-50 text-teal-700 border-teal-200';
       case 'REJECTED':
@@ -277,8 +277,8 @@ export default function AdminSellerApplicationsTab() {
           <span className="text-2xl font-extrabold tracking-tight text-[#059669] tabular-nums">{summary.approved}</span>
         </div>
         <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
-          <span className="text-xs font-semibold text-purple-700 block mb-1">Invited</span>
-          <span className="text-2xl font-extrabold tracking-tight text-purple-600 tabular-nums">{summary.invitation_sent}</span>
+          <span className="text-xs font-semibold text-emerald-700 block mb-1">Invited</span>
+          <span className="text-2xl font-extrabold tracking-tight text-emerald-600 tabular-nums">{summary.invitation_sent}</span>
         </div>
         <div className="bg-white border border-slate-200/80 shadow-2xs rounded-2xl p-4 text-center">
           <span className="text-xs font-semibold text-teal-700 block mb-1">Active Vendors</span>
@@ -299,8 +299,8 @@ export default function AdminSellerApplicationsTab() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search reference, store, applicant, email, phone..."
-              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors"
+              placeholder="Search reference, store, applicant, username, email, phone..."
+              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors"
             />
           </div>
           <button
@@ -322,7 +322,7 @@ export default function AdminSellerApplicationsTab() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] cursor-pointer"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">Pending Review</option>
@@ -340,7 +340,7 @@ export default function AdminSellerApplicationsTab() {
             className="h-10 w-10 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer transition-colors"
             title="Refresh list"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#4F46E5]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#059669]' : ''}`} />
           </button>
         </div>
       </div>
@@ -388,7 +388,12 @@ export default function AdminSellerApplicationsTab() {
                     </td>
                     <td className="py-3.5 px-4 text-slate-600">
                       <div className="tabular-nums">{app.phone}</div>
-                      <div className="text-[11px] text-slate-500">{app.email}</div>
+                      {app.username && (
+                        <div className="text-[11px] font-mono font-semibold text-[#059669]">@{app.username}</div>
+                      )}
+                      {app.email && (
+                        <div className="text-[11px] text-slate-500">{app.email}</div>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-slate-600">
                       {app.business_category}
@@ -418,7 +423,7 @@ export default function AdminSellerApplicationsTab() {
                         onClick={() => handleOpenDetail(app)}
                         className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#4F46E5]" />
+                        <Eye className="w-3.5 h-3.5 text-[#059669]" />
                         <span>Review</span>
                       </button>
                     </td>
@@ -503,7 +508,11 @@ export default function AdminSellerApplicationsTab() {
                       className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Approve &amp; Send Invitation</span>
+                      <span>
+                        {selectedApp.has_credentials || selectedApp.username
+                          ? 'Approve & Activate Store'
+                          : 'Approve & Send Invitation'}
+                      </span>
                     </button>
                   )}
 
@@ -519,12 +528,12 @@ export default function AdminSellerApplicationsTab() {
                     </button>
                   )}
 
-                  {['INVITATION_SENT', 'APPROVED'].includes(selectedApp.status) && (
+                  {['INVITATION_SENT', 'APPROVED'].includes(selectedApp.status) && !(selectedApp.has_credentials || selectedApp.username) && (
                     <button
                       type="button"
                       disabled={actionLoading}
                       onClick={handleResendInvitation}
-                      className="px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Resend Activation Email</span>
@@ -562,9 +571,23 @@ export default function AdminSellerApplicationsTab() {
                       <span className="text-slate-500">Full Name</span>
                       <span className="font-semibold text-slate-900">{selectedApp.full_name}</span>
                     </div>
+                    {selectedApp.username && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-500">Store Username</span>
+                        <span className="font-mono font-bold text-[#059669]">@{selectedApp.username}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-500">Email</span>
-                      <span className="font-semibold text-slate-900">{selectedApp.email}</span>
+                      <span className="font-semibold text-slate-900">{selectedApp.email || 'Not provided'}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Login Mode</span>
+                      <span className="font-semibold text-slate-800">
+                        {selectedApp.has_credentials || selectedApp.username
+                          ? 'Instant Username + Password'
+                          : 'Email Activation Invite'}
+                      </span>
                     </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-500">Mobile Number</span>
@@ -710,7 +733,7 @@ export default function AdminSellerApplicationsTab() {
                     value={internalNote}
                     onChange={(e) => setInternalNote(e.target.value)}
                     placeholder="Add an internal note or observation for this application..."
-                    className="flex-1 h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                    className="flex-1 h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                   />
                   <button
                     type="button"

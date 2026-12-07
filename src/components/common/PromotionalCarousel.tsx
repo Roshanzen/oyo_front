@@ -184,7 +184,7 @@ export default function PromotionalCarousel({
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Responsive widescreen container matching the full width of the storefront grid */}
-      <div className="relative w-full rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 bg-[#F8FAFC] h-[220px] sm:h-[300px] md:h-[380px] lg:h-[440px]">
+      <div className="relative w-full rounded-2xl overflow-hidden shadow-2xs border border-slate-200/80 bg-white h-[220px] sm:h-[300px] md:h-[380px] lg:h-[440px]">
         {loading && slides.length === 0 && (
           <div className="absolute inset-0 z-30 bg-slate-200/80 animate-pulse rounded-2xl" />
         )}
@@ -275,7 +275,7 @@ export default function PromotionalCarousel({
         {/* Subtle Bottom Pagination Dots */}
         {slides.length > 1 && (
           <div
-            className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F8FAFC] backdrop-blur-md border border-white/10 shadow-sm pointer-events-auto"
+            className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xs pointer-events-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {slides.map((slide, idx) => {
@@ -294,7 +294,7 @@ export default function PromotionalCarousel({
                   <motion.div
                     animate={{
                       width: isActive ? 22 : 6,
-                      backgroundColor: isActive ? '#009640' : 'rgba(255, 255, 255, 0.45)',
+                      backgroundColor: isActive ? '#059669' : '#CBD5E1',
                     }}
                     transition={{ type: 'spring', stiffness: 350, damping: 25 }}
                     className="h-1.5 rounded-full"

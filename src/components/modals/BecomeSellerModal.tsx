@@ -32,6 +32,7 @@ export default function BecomeSellerModal() {
   const [city, setCity] = useState('Kathmandu');
   const [area, setArea] = useState('');
   const [contactPerson, setContactPerson] = useState('');
+  const [username, setUsername] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
 
@@ -65,16 +66,29 @@ export default function BecomeSellerModal() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanUsername = username.trim().toLowerCase();
     if (!storeName.trim() || !contactPerson.trim() || !phone.trim() || !area.trim()) {
-      showToast('Please fill in all required fields.', 'error');
+      showToast('Please fill in all required store and contact fields.', 'error');
+      return;
+    }
+    if (!cleanUsername || !/^[a-zA-Z0-9_.-]{3,30}$/.test(cleanUsername)) {
+      showToast('Please choose a valid store username (3-30 characters: letters, numbers, ., _, -).', 'error');
+      return;
+    }
+    if (!password || password.length < 6) {
+      showToast('Please enter a password of at least 6 characters for Seller Portal login.', 'error');
       return;
     }
 
     setSubmitting(true);
     try {
+      const cleanEmail = email.trim().toLowerCase();
       const res = await sellerOnboardingService.submitApplication({
         full_name: contactPerson.trim(),
-        email: email.trim() || `${phone.trim()}@temp.oyopasal.np`,
+        username: cleanUsername,
+        password,
+        confirm_password: password,
+        email: cleanEmail || undefined,
         phone: phone.trim(),
         business_name: storeName.trim(),
         business_category: category,
@@ -300,7 +314,46 @@ export default function BecomeSellerModal() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-bold text-slate-700 block mb-1">
-                    {t('become.email')}
+                    Store Login Username <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type="text"
+                      required
+                      autoComplete="off"
+                      value={username ?? ''}
+                      onChange={(e) => setUsername(e.target.value.replace(/\s+/g, '').toLowerCase())}
+                      placeholder="e.g. himalayan_mart"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-sm font-bold text-slate-700 block mb-1">
+                    Password (for Seller Portal) <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      value={password ?? ''}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Min. 6 characters"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-sm font-bold text-slate-700 block mb-1">
+                    {t('become.email')} (Optional)
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -308,7 +361,7 @@ export default function BecomeSellerModal() {
                       type="email"
                       value={email ?? ''}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="contact@store.com"
+                      placeholder="Optional email"
                       className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
                     />
                   </div>
@@ -328,25 +381,6 @@ export default function BecomeSellerModal() {
                     <option value="50-100">50 - 100 orders / day</option>
                     <option value="100+">100+ orders / day</option>
                   </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-bold text-slate-700 block mb-1">
-                    Password (for Seller Portal)
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                    <input
-                      type="password"
-                      required
-                      value={password ?? ''}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Min. 6 characters"
-                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
-                    />
-                  </div>
                 </div>
 
                 <div>
@@ -426,7 +460,7 @@ export default function BecomeSellerModal() {
                 <span>Status: Awaiting Admin Approval in /admin</span>
               </div>
               <p className="text-sm text-slate-500 max-w-md mx-auto mt-2">
-                Your store <strong>"{submittedData.vendor?.name || storeName}"</strong> has been registered with status <span className="font-bold text-amber-600">PENDING</span>.
+                Your store <strong>"{submittedData.vendor?.name || storeName}"</strong> (<span className="font-mono font-bold text-emerald-700">@{username.trim().toLowerCase()}</span>) has been registered with status <span className="font-bold text-amber-600">PENDING</span>.
               </p>
             </div>
 
@@ -436,9 +470,9 @@ export default function BecomeSellerModal() {
                 <span>{t('become.nextSteps')}</span>
               </div>
               <ul className="space-y-1.5 text-slate-600 list-disc pl-4 text-xs">
-                <li>Our Merchant Area Manager will call you at <strong>{phone}</strong> to confirm your shop coordinates.</li>
-                <li>We'll provide you with OyoPasal biodegradable packaging bags & thermal merchant tablet.</li>
-                <li>Your products will be listed live on the app within 24 hours!</li>
+                <li>An administrator will review and approve your store application in <span className="font-semibold">/admin</span>.</li>
+                <li>Once approved, sign straight into <span className="font-semibold">/seller</span> using username <span className="font-mono font-bold">@{username.trim().toLowerCase()}</span> and your password — no email needed.</li>
+                <li>Our team may contact <strong>{phone}</strong> if store verification is needed.</li>
               </ul>
             </div>
 
@@ -447,7 +481,7 @@ export default function BecomeSellerModal() {
                 type="button"
                 onClick={() => {
                   handleClose();
-                  navigate(`/seller/track?app=${encodeURIComponent(submittedData.vendor?.id || '')}&email=${encodeURIComponent(email)}`);
+                  navigate(`/seller/track?app=${encodeURIComponent(submittedData.vendor?.id || '')}&id=${encodeURIComponent(username.trim().toLowerCase() || email.trim())}`);
                 }}
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
               >

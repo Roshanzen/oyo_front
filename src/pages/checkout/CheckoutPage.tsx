@@ -15,7 +15,8 @@ import {
   Plus,
   Lock,
   CheckCircle2,
-  RefreshCw
+  RefreshCw,
+  Phone,
 } from 'lucide-react';
 
 export default function CheckoutPage() {
@@ -25,6 +26,8 @@ export default function CheckoutPage() {
     cart,
     user,
     currentAddress,
+    deliveryPhone,
+    setDeliveryPhone,
     deliveryOption,
     setDeliveryOption,
     maxDistanceKm,
@@ -53,8 +56,8 @@ export default function CheckoutPage() {
   if (paymentChallenge) {
 
     return (
-      <div className="min-h-screen w-full bg-slate-50 py-12 px-4">
-        <div className="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-2xl space-y-5">
+      <div className="min-h-screen w-full bg-[#F8FAFC] py-12 px-4">
+        <div className="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-md space-y-5">
           <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
             <Lock className="w-7 h-7" />
           </div>
@@ -136,25 +139,25 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 py-8 pb-24">
-      <div className="w-full px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between pb-6 mb-6 border-b border-slate-200">
+    <div className="min-h-screen w-full bg-[#F8FAFC] py-8 pb-24">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between pb-6 mb-6 border-b border-slate-200/80">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(-1)}
-              className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
                 {t('checkout.title')}
               </h1>
-              <p className="text-sm text-slate-500">{t('checkout.subtitle')}</p>
+              <p className="text-xs sm:text-sm text-slate-500">{t('checkout.subtitle')}</p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 text-sm text-emerald-700 bg-emerald-50 px-3.5 py-2 rounded-xl font-bold border border-emerald-200">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <div className="inline-flex items-center gap-1.5 text-xs text-[#059669] bg-emerald-50 px-3 py-1.5 rounded-full font-semibold border border-emerald-200">
+            <ShieldCheck className="w-4 h-4 text-[#059669]" />
             <span>{t('checkout.secureBadge')}</span>
           </div>
         </div>
@@ -184,11 +187,11 @@ export default function CheckoutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             {/* Step 1 */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">1</span>
-                  <h2 className="text-base font-extrabold text-slate-900 tracking-wide">{t('checkout.step1Title')}</h2>
+                  <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">1</span>
+                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">{t('checkout.step1Title')}</h2>
                 </div>
                 <button
                   onClick={() => setLocationModalOpen(true)}
@@ -207,7 +210,7 @@ export default function CheckoutPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-base text-slate-900">{currentAddress.title}</span>
                       <span className="text-xs text-slate-500">
-                        ({currentAddress.recipient_name} · {currentAddress.phone})
+                        ({currentAddress.recipient_name}{deliveryPhone ? ` · ${deliveryPhone}` : currentAddress.phone ? ` · ${currentAddress.phone}` : ''})
                       </span>
                     </div>
                     <p className="text-sm text-slate-600 mt-1">
@@ -224,13 +227,35 @@ export default function CheckoutPage() {
                   <span>{t('checkout.selectAddress')}</span>
                 </button>
               )}
+
+              {/* Mandatory Delivery Mobile Phone Input (required for Email / Google Sign-In orders) */}
+              <div className="pt-2">
+                <label htmlFor="checkout-delivery-phone" className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Delivery Mobile Number <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                  <input
+                    id="checkout-delivery-phone"
+                    type="tel"
+                    required
+                    value={deliveryPhone ?? ''}
+                    onChange={(e) => setDeliveryPhone(e.target.value)}
+                    placeholder="e.g. 9801234567"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669]"
+                  />
+                </div>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Required so our delivery rider &amp; store can coordinate doorstep delivery (10-digit Nepal mobile: 98XXXXXXXX / 97XXXXXXXX).
+                </p>
+              </div>
             </div>
 
             {/* Step 2 */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                <span className="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">2</span>
-                <h2 className="text-base font-extrabold text-slate-900 tracking-wide">{t('checkout.step2Title')}</h2>
+                <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">2</span>
+                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">{t('checkout.step2Title')}</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
@@ -284,10 +309,10 @@ export default function CheckoutPage() {
             </div>
 
             {/* Step 3 */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                <span className="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">3</span>
-                <h2 className="text-base font-extrabold text-slate-900 tracking-wide">
+                <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">3</span>
+                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
                   {t('checkout.step3Title', { count: cart.item_count })}
                 </h2>
               </div>
@@ -330,10 +355,10 @@ export default function CheckoutPage() {
             </div>
 
             {/* Step 4 */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
               <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                <span className="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">4</span>
-                <h2 className="text-base font-extrabold text-slate-900 tracking-wide">{t('checkout.step4Title')}</h2>
+                <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">4</span>
+                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">{t('checkout.step4Title')}</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -388,7 +413,7 @@ export default function CheckoutPage() {
                   className={`p-4 rounded-2xl border text-left flex items-center gap-3 cursor-pointer ${paymentMethod === 'CARD' ? 'bg-emerald-50/80 border-emerald-600' : 'bg-white border-slate-200'
                     }`}
                 >
-                  <div className="w-9 h-9 rounded-xl bg-slate-100 text-white flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-[#4F46E5] flex items-center justify-center shrink-0">
                     <CreditCard className="w-5 h-5" />
                   </div>
                   <div>
@@ -412,7 +437,7 @@ export default function CheckoutPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-3">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <Tag className="w-4 h-4 text-emerald-600" />
                 <span>{t('checkout.couponTitle')}</span>
@@ -438,7 +463,7 @@ export default function CheckoutPage() {
                       placeholder={language === 'ne' ? 'कुपन कोड राख्नुहोस्' : 'Enter coupon code'}
                       className="flex-1 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900"
                     />
-                    <button type="submit" className="px-4 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-sm cursor-pointer">
+                    <button type="submit" className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] hover:bg-[#059669] hover:text-white font-bold text-xs transition-colors cursor-pointer">
                       {t('common.apply')}
                     </button>
                   </form>
@@ -462,8 +487,8 @@ export default function CheckoutPage() {
               {couponError && <p className="text-xs text-rose-600 font-semibold">{couponError}</p>}
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-3 text-sm">
-              <h3 className="font-extrabold text-base text-slate-900 tracking-wide pb-2 border-b border-slate-100">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-3 text-sm">
+              <h3 className="font-extrabold text-base text-slate-900 tracking-tight pb-2 border-b border-slate-100">
                 {t('checkout.paymentSummary')}
               </h3>
               <div className="flex justify-between text-slate-600">
@@ -479,24 +504,14 @@ export default function CheckoutPage() {
               <div className="flex justify-between text-slate-600">
                 <span>{t('checkout.deliveryFee')}</span>
                 <span className="tabular-nums font-semibold">
-                  {cart.delivery_fee === 0 ? <span className="text-emerald-700 font-bold">{t('common.free')}</span> : formatPrice(cart.delivery_fee)}
+                  <span className="text-[#16A34A] font-bold">{t('common.free')}</span>
                 </span>
               </div>
-              <div className="flex justify-between text-slate-600">
-                <span>{language === 'ne' ? 'लागू हुने कर (VAT)' : 'Tax'}</span>
-                <span className="tabular-nums font-semibold text-slate-800">
-                  {formatPrice(cart.tax_total ?? cart.tax ?? 0)}
-                </span>
-              </div>
-              {cart.handling_fee > 0 && (
-                <div className="flex justify-between text-slate-600">
-                  <span>{t('checkout.platformFee')}</span>
-                  <span className="tabular-nums font-semibold text-slate-800">{formatPrice(cart.handling_fee)}</span>
-                </div>
-              )}
               <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline text-base font-extrabold text-slate-900">
                 <span>{t('checkout.totalAmount')}</span>
-                <span className="text-2xl text-emerald-700 tabular-nums font-extrabold">{formatPrice(cart.total)}</span>
+                <span className="text-2xl text-emerald-700 tabular-nums font-extrabold">
+                  {formatPrice(Math.max(0, Number(cart.subtotal || 0) - Number(cart.coupon?.discount_amount || 0)))}
+                </span>
               </div>
 
               <button
@@ -506,7 +521,11 @@ export default function CheckoutPage() {
                 className="w-full mt-4 py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
               >
                 <span>
-                  {submittingOrder ? t('checkout.verifying') : t('checkout.confirmOrder', { amount: formatPrice(cart.total) })}
+                  {submittingOrder
+                    ? t('checkout.verifying')
+                    : t('checkout.confirmOrder', {
+                        amount: formatPrice(Math.max(0, Number(cart.subtotal || 0) - Number(cart.coupon?.discount_amount || 0))),
+                      })}
                 </span>
                 <ArrowRight className="w-5 h-5" />
               </button>

@@ -132,10 +132,12 @@ test('Milestone Synchronization: accurately normalizes all 6 statuses and reflec
   // 2. Store Confirmed
   assert.equal(normalizeOrderStatus('CONFIRMED_BY_VENDOR'), 1);
   assert.equal(normalizeOrderStatus('CONFIRMED'), 1);
+  assert.equal(normalizeOrderStatus('ACCEPTED'), 1);
 
   // 3. Packing Items
   assert.equal(normalizeOrderStatus('PACKED'), 2);
   assert.equal(normalizeOrderStatus('PACKED_BY_VENDOR'), 2);
+  assert.equal(normalizeOrderStatus('PACKING'), 2);
   assert.equal(normalizeOrderStatus('PROCESSING'), 2);
 
   // 4. Ready for Pickup
@@ -147,6 +149,7 @@ test('Milestone Synchronization: accurately normalizes all 6 statuses and reflec
   assert.equal(normalizeOrderStatus('OUT_FOR_DELIVERY'), 4);
   assert.equal(normalizeOrderStatus('SHIPPED'), 4);
   assert.equal(normalizeOrderStatus('DISPATCHED'), 4);
+  assert.equal(normalizeOrderStatus('EN_ROUTE'), 4);
 
   // 6. Delivered
   assert.equal(normalizeOrderStatus('DELIVERED'), 5);
@@ -178,18 +181,16 @@ test('Milestone Synchronization: accurately normalizes all 6 statuses and reflec
   assert.equal(steps[5].timestamp, '');
 });
 
-test('Checkout Pricing Synchronization: authoritatively aligns cart total and backend order total', () => {
+test('Checkout Pricing Synchronization: aligns zero-tax free-delivery cart total with backend order total', () => {
   const subtotal = 2850.0;
-  const taxRate = 13.0; // 13% VAT
-  const freeThreshold = 499.0;
-  const deliveryFee = subtotal >= freeThreshold ? 0.0 : 35.0;
-  const taxTotal = Math.round((subtotal * (taxRate / 100.0)) * 100) / 100; // 370.5
+  const deliveryFee = 0.0;
+  const taxTotal = 0.0;
   const discount = 0.0;
-  const expectedTotal = subtotal - discount + deliveryFee + taxTotal; // 3220.5
+  const expectedTotal = subtotal - discount + deliveryFee + taxTotal; // 2850.0
 
   assert.equal(subtotal, 2850.0);
   assert.equal(deliveryFee, 0.0);
-  assert.equal(taxTotal, 370.5);
-  assert.equal(expectedTotal, 3220.5);
+  assert.equal(taxTotal, 0.0);
+  assert.equal(expectedTotal, 2850.0);
 });
 

@@ -25,11 +25,11 @@ export function AddressesTab({ addresses, t, onAddAddress }: AddressesTabProps) 
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {addresses.map((addr) => (
-          <div key={addr.id} className="p-4 rounded-3xl bg-white border border-slate-200/90 space-y-2">
+          <div key={addr.id} className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-base text-slate-900">{addr.title}</span>
+              <span className="font-bold text-sm sm:text-base text-slate-900">{addr.title}</span>
               {addr.is_default && (
-                <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold">
                   {t('account.defaultAddress')}
                 </span>
               )}
@@ -66,7 +66,7 @@ export function WishlistTab({ wishlistProducts, loadingWishlist, t }: WishlistTa
           ))}
         </div>
       ) : (
-        <div className="py-16 text-center bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
+        <div className="py-16 text-center bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-8 space-y-3">
           <Heart className="w-10 h-10 text-slate-300 mx-auto" />
           <h3 className="text-base font-bold text-slate-800">{t('account.emptyWishlistTitle')}</h3>
           <p className="text-sm text-slate-400">{t('account.emptyWishlistSub')}</p>
@@ -87,7 +87,7 @@ export function NotificationsTab({ notifications, t, onMarkRead }: Notifications
     <div className="space-y-3">
       <h2 className="text-lg font-extrabold text-slate-900 font-display">{t('account.alertsTitle')}</h2>
       {notifications.length === 0 ? (
-        <div className="p-8 rounded-3xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+        <div className="p-8 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-center text-sm text-slate-500">
           {t('header.allCaughtUp')}
         </div>
       ) : (
@@ -96,9 +96,9 @@ export function NotificationsTab({ notifications, t, onMarkRead }: Notifications
             key={n.id}
             type="button"
             onClick={() => onMarkRead(n)}
-            className={`w-full text-left p-4 rounded-3xl border shadow-2xs space-y-1 cursor-pointer transition-colors ${
+            className={`w-full text-left p-4 rounded-2xl border shadow-2xs space-y-1 cursor-pointer transition-colors ${
               n.read
-                ? 'bg-white border-slate-200/90'
+                ? 'bg-white border-slate-200/80'
                 : 'bg-emerald-50/70 border-emerald-200'
             }`}
           >
@@ -147,7 +147,7 @@ export function SupportTab({
 }: SupportTabProps) {
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6 space-y-4">
         <h2 className="text-lg font-extrabold text-slate-900">
           {language === 'ne' ? 'नयाँ सहायता टिकट खोल्नुहोस्' : 'Open Support Ticket'}
         </h2>
@@ -192,13 +192,13 @@ export function SupportTab({
 
       <div className="space-y-3">
         {tickets.map((ticket) => (
-          <div key={ticket.id} className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+          <div key={ticket.id} className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <span className="text-xs tabular-nums text-emerald-600">{ticket.ticket_number}</span>
+                <span className="text-xs tabular-nums text-[#059669] font-semibold">{ticket.ticket_number}</span>
                 <h3 className="font-bold text-base text-slate-900">{ticket.subject}</h3>
               </div>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold">
                 {ticket.status}
               </span>
             </div>
@@ -254,10 +254,10 @@ export function RefundRequestModal({
 }: RefundRequestModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div onClick={onClose} className="absolute inset-0 bg-[#F8FAFC] backdrop-blur-xs" />
+      <div onClick={onClose} className="absolute inset-0 bg-slate-900/35 backdrop-blur-xs" />
       <form
         onSubmit={onSubmit}
-        className="relative bg-white border border-slate-200 rounded-3xl p-6 max-w-md w-full z-10 shadow-2xl space-y-4"
+        className="relative bg-white border border-slate-200/80 rounded-2xl p-6 max-w-md w-full z-10 shadow-xl space-y-4"
       >
         <div className="flex items-center gap-2.5 text-amber-600">
           <AlertCircle className="w-6 h-6" />

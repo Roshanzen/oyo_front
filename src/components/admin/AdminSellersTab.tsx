@@ -48,14 +48,14 @@ export default function AdminSellersTab({
               onChange={(e) => onChangeSearch?.(e.target.value)}
               placeholder="Search store name, owner, or email..."
               aria-label="Search sellers"
-              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors"
+              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => onChangeStatusFilter?.(e.target.value)}
             aria-label="Filter by approval status"
-            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           >
             <option value="ALL">All Approval Statuses</option>
             <option value="APPROVED">Approved</option>
@@ -67,7 +67,7 @@ export default function AdminSellersTab({
             value={activeFilter}
             onChange={(e) => onChangeActiveFilter?.(e.target.value)}
             aria-label="Filter by active state"
-            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           >
             <option value="ALL">Active &amp; Inactive</option>
             <option value="true">Active Only</option>
@@ -99,10 +99,10 @@ export default function AdminSellersTab({
             return (
               <div
                 key={v.db_id || v.id}
-                className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-[#4F46E5] font-bold text-sm flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] font-bold text-sm flex items-center justify-center shrink-0">
                     {initial}
                   </div>
                   <div className="min-w-0">
@@ -130,7 +130,7 @@ export default function AdminSellersTab({
                           {v.is_active ? 'Active' : 'Inactive'}
                         </span>
                       )}
-                      <span className="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-[10px] font-semibold text-[#4F46E5] tabular-nums">
+                      <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-semibold text-[#059669] tabular-nums">
                         Commission: {v.commission_rate ?? 10}%
                       </span>
                     </div>

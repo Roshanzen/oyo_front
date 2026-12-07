@@ -7,6 +7,13 @@ import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 import { translateCategoryName } from '../../i18n';
 import { ProductVariant } from '../../types';
 import {
+  resolveOptionalMediaUrl,
+  handleMediaImageError,
+  formatNepalPhoneDisplay,
+  getTelHref,
+  getWhatsAppHref,
+} from '../../utils';
+import {
   Star,
   Clock,
   ShieldCheck,
@@ -237,15 +244,17 @@ export default function ProductDetailPage() {
   const galleryList = useMemo(() => {
     if (!product) return [];
     const list: string[] = [];
-    if (product.image_url) list.push(product.image_url);
+    const primary = resolveOptionalMediaUrl(product.image_url);
+    if (primary) list.push(primary);
     if (Array.isArray(product.gallery)) {
       product.gallery.forEach((img) => {
-        if (img && !list.includes(img)) list.push(img);
+        const resolved = resolveOptionalMediaUrl(img);
+        if (resolved && !list.includes(resolved)) list.push(resolved);
       });
     }
     // Include variant images so clicking thumbnails works seamlessly
     product.variants?.forEach((v) => {
-      const vImg = v.image_url || v.attributes?.image_url;
+      const vImg = resolveOptionalMediaUrl(v.image_url || v.attributes?.image_url);
       if (vImg && !list.includes(vImg)) {
         list.push(vImg);
       }
@@ -282,7 +291,7 @@ export default function ProductDetailPage() {
     setMainImgError(false);
   }, [selectedImageIndex, product?.id]);
 
-  const activeImage = galleryList[selectedImageIndex] || product?.image_url || '';
+  const activeImage = galleryList[selectedImageIndex] || resolveOptionalMediaUrl(product?.image_url) || '';
 
   // Only explicitly out of stock if stock is strictly 0 or in_stock/inStock is explicitly false
   const isOutOfStock = useMemo(() => {
@@ -474,12 +483,14 @@ export default function ProductDetailPage() {
     }
   };
 
-  // Vendor contact info for WhatsApp & Phone
-  const vendorPhone = product?.vendor?.phone || '9800000000';
-  const cleanPhone = vendorPhone.replace(/[^0-9]/g, '');
-  const whatsappUrl = `https://wa.me/977${cleanPhone.slice(-10)}?text=${encodeURIComponent(
+  // Vendor contact info for WhatsApp & Phone (strictly from real store/vendor data, no fake fallback)
+  const rawVendorPhone = product?.vendor?.phone || (product as any)?.store?.phone || '';
+  const vendorDisplayPhone = formatNepalPhoneDisplay(rawVendorPhone);
+  const callStoreHref = getTelHref(rawVendorPhone);
+  const whatsappUrl = getWhatsAppHref(
+    rawVendorPhone,
     `Namaste! I am interested in purchasing "${product?.name || 'this item'}" from OyoPasal.`
-  )}`;
+  );
 
   // Dynamic estimated delivery date
   const deliveryEstimateDate = useMemo(() => {
@@ -548,7 +559,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="w-full bg-[#FAFAFA] min-h-screen">
+    <div className="w-full bg-[#F8FAFC] min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24">
         {/* Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 flex-wrap">
@@ -619,7 +630,7 @@ export default function ProductDetailPage() {
               )}
 
               {/* Main Image Showcase Card (Right) */}
-              <div className="relative flex-1 aspect-square rounded-2xl bg-white border border-[#E2E8F0] shadow-sm overflow-hidden flex items-center justify-center p-6 sm:p-10 group">
+              <div className="relative flex-1 aspect-square rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden flex items-center justify-center p-6 sm:p-10 group">
                 {!mainImgError && activeImage ? (
                   <img
                     src={activeImage}
@@ -695,7 +706,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Product Details Tabs (Below Gallery) */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
               {/* Tab Header Bar */}
               <div className="flex border-b border-slate-200 px-6 pt-2">
                 <button
@@ -914,30 +925,30 @@ export default function ProductDetailPage() {
               {/* Verified Store Pill Badge */}
               <Link
                 to={`/stores/${product.vendor?.slug || product.vendor?.id || ''}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-emerald-200/80 text-xs font-bold text-emerald-800 hover:border-emerald-500 transition-colors cursor-pointer group/badge"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-[#059669] hover:border-emerald-400 transition-colors cursor-pointer group/badge"
               >
                 <Store className="w-3.5 h-3.5 text-[#059669]" />
-                <span className="font-extrabold group-hover/badge:underline">{product.vendor?.name || 'Verified Merchant'}</span>
-                <span className="inline-flex items-center gap-0.5 text-[#059669] bg-emerald-100 px-1.5 py-0.2 rounded font-semibold text-[11px]">
-                  <Check className="w-3 h-3 stroke-[3]" /> Brand store
+                <span className="font-bold group-hover/badge:underline">{product.vendor?.name || 'Verified Merchant'}</span>
+                <span className="inline-flex items-center gap-0.5 text-[#059669] font-semibold">
+                  <Check className="w-3 h-3 stroke-[3]" /> Verified Store
                 </span>
               </Link>
 
               {/* Product Title */}
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight leading-snug font-display">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                 {product.name}
               </h1>
 
               {/* Rating & Review Counter */}
-              <div className="flex items-center gap-2.5 text-sm">
-                <div className="flex items-center gap-1 bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-lg font-bold text-xs">
-                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              <div className="flex items-center gap-2.5 text-xs">
+                <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-0.5 rounded-full font-semibold text-[11px] tabular-nums">
+                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
                   <span>{avgRating}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('reviews')}
-                  className="text-xs text-slate-500 hover:text-emerald-600 cursor-pointer underline"
+                  className="text-xs text-slate-500 hover:text-[#059669] cursor-pointer underline tabular-nums"
                 >
                   {reviews.length} customer ratings
                 </button>
@@ -950,23 +961,23 @@ export default function ProductDetailPage() {
               {/* Pricing Row */}
               <div className="pt-2">
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tabular-nums tracking-tight font-display">
+                  <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">
                     {formatPrice(currentPrice)}
                   </span>
                   {originalPrice > currentPrice && (
-                    <span className="text-lg text-slate-400 line-through tabular-nums font-semibold">
+                    <span className="text-base text-slate-400 line-through tabular-nums font-semibold">
                       {formatPrice(originalPrice)}
                     </span>
                   )}
                   {discountPct > 0 && (
-                    <span className="bg-rose-500 text-white font-extrabold text-xs px-2.5 py-0.5 rounded-md shadow-2xs">
+                    <span className="bg-amber-50 border border-amber-200 text-amber-700 font-semibold text-[11px] px-2.5 py-0.5 rounded-full tabular-nums">
                       -{discountPct}%
                     </span>
                   )}
                 </div>
 
                 {savingsAmount > 0 && (
-                  <p className="text-xs font-bold text-[#059669] mt-1">
+                  <p className="text-xs font-semibold text-[#059669] tabular-nums mt-1">
                     You save {formatPrice(savingsAmount)}
                   </p>
                 )}
@@ -1139,7 +1150,7 @@ export default function ProductDetailPage() {
                 PURCHASE ACTION CARD
                 Rounded-2xl white card with 2px emerald top accent border
                ================================================================ */}
-            <div className="relative rounded-2xl bg-white border border-slate-200 p-5 shadow-sm overflow-hidden before:absolute before:top-0 before:left-0 before:right-0 before:h-[3px] before:bg-[#059669]">
+            <div className="relative rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs overflow-hidden before:absolute before:top-0 before:left-0 before:right-0 before:h-[3px] before:bg-[#059669]">
               {/* Quantity Row */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <span className="text-xs font-extrabold text-slate-500">
@@ -1233,36 +1244,46 @@ export default function ProductDetailPage() {
                 </motion.button>
               </div>
 
-              {/* Direct Order Divider Row */}
-              <div className="relative flex items-center justify-center my-4">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200" />
-                </div>
-                <span className="relative bg-white px-3 text-[11px] font-semibold text-slate-400">
-                  Or order directly
-                </span>
-              </div>
+              {/* Direct Order & Store Contact Actions (only when store has a real phone on file) */}
+              {(whatsappUrl || callStoreHref) && (
+                <>
+                  <div className="relative flex items-center justify-center my-4">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-slate-200" />
+                    </div>
+                    <span className="relative bg-white px-3 text-[11px] font-semibold text-slate-400">
+                      Or order directly
+                    </span>
+                  </div>
 
-              {/* WhatsApp & Call Direct Action Buttons */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-2.5 px-3 rounded-xl border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>WhatsApp</span>
-                </a>
+                  {/* WhatsApp & Call Direct Action Buttons */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {whatsappUrl && (
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={vendorDisplayPhone ? `WhatsApp ${vendorDisplayPhone}` : 'Chat on WhatsApp'}
+                        className="py-2.5 px-3 rounded-xl border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>WhatsApp</span>
+                      </a>
+                    )}
 
-                <a
-                  href={`tel:${vendorPhone}`}
-                  className="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Phone className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Call Store</span>
-                </a>
-              </div>
+                    {callStoreHref && (
+                      <a
+                        href={callStoreHref}
+                        title={vendorDisplayPhone || 'Call Store'}
+                        className="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-slate-500" />
+                        <span>{vendorDisplayPhone ? `Call ${vendorDisplayPhone}` : 'Call Store'}</span>
+                      </a>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
 
             {/* ================================================================
@@ -1414,6 +1435,7 @@ export default function ProductDetailPage() {
                 src={activeImage}
                 alt={product.name}
                 referrerPolicy="no-referrer"
+                onError={handleMediaImageError}
                 className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl"
               />
             </div>

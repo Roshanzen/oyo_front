@@ -104,8 +104,13 @@ export default function LoginPage() {
     setError('');
     setGoogleLoading(true);
     try {
-      await signInWithGoogle();
-      navigate('/account');
+      const authedUser = await signInWithGoogle();
+      if (authedUser) {
+        const targetPath = getPostLoginRedirectPath(authedUser, '/account');
+        navigate(targetPath || '/account');
+      } else {
+        navigate('/account');
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Google sign-in was cancelled or unavailable.');
     } finally {

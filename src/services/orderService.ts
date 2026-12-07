@@ -10,15 +10,28 @@ import {
 import { httpClient, RequestOptions } from './httpClient';
 
 export const orderService = {
-  validateCheckout(): Promise<{ valid: boolean; authoritative_cart: CartSummary }> {
+  validateCheckout(payload?: {
+    delivery_option?: string;
+    delivery_phone?: string;
+    phone_number?: string;
+    phone?: string;
+    address_id?: string;
+    shipping_address?: Partial<Address> & { phone?: string; recipient_phone?: string };
+    latitude?: number;
+    longitude?: number;
+  }): Promise<{ valid: boolean; message?: string; authoritative_cart: CartSummary }> {
     return httpClient.request('/checkout/validate/', {
       method: 'POST',
+      ...(payload ? { body: JSON.stringify(payload) } : {}),
     });
   },
 
   async createOrder(payload: {
     address_id?: string;
     delivery_address?: Address;
+    shipping_address?: Address;
+    delivery_phone?: string;
+    phone_number?: string;
     payment_method: string;
     delivery_option?: string;
     notes?: string;
@@ -69,7 +82,7 @@ export const orderService = {
         total_amount: Number(raw.total_amount ?? raw.grand_total ?? 0),
         subtotal: Number(raw.subtotal ?? 0),
         delivery_fee: Number(raw.delivery_fee ?? raw.delivery_total ?? 0),
-        handling_fee: Number(raw.handling_fee ?? 15),
+        handling_fee: Number(raw.handling_fee ?? 0),
         coupon_discount: Number(raw.coupon_discount ?? raw.discount_total ?? 0),
         payment_method: raw.payment_method || 'COD',
         payment_status: raw.payment_status || 'UNPAID',
@@ -128,7 +141,7 @@ export const orderService = {
       total_amount: Number(raw.total_amount ?? raw.grand_total ?? 0),
       subtotal: Number(raw.subtotal ?? 0),
       delivery_fee: Number(raw.delivery_fee ?? raw.delivery_total ?? 0),
-      handling_fee: Number(raw.handling_fee ?? 15),
+      handling_fee: Number(raw.handling_fee ?? 0),
       coupon_discount: Number(raw.coupon_discount ?? raw.discount_total ?? 0),
       payment_method: raw.payment_method || 'COD',
       payment_status: raw.payment_status || 'UNPAID',

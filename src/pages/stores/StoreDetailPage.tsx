@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { resolveOptionalMediaUrl } from '../../utils';
 import ProductCard from '../../components/common/ProductCard';
 import { ChatModal } from '../../components/chat/ChatModal';
 import { useApp } from '../../context';
@@ -128,8 +129,8 @@ export default function StoreDetailPage() {
               open_time: matchedVendorFromContext.open_time || '06:00',
               close_time: matchedVendorFromContext.close_time || '21:00',
               address: matchedVendorFromContext.area || matchedVendorFromContext.location || 'Chapakhel Road, Lalitpur, Nepal',
-              phone: matchedVendorFromContext.phone || '+977-1-5544332',
-              email: matchedVendorFromContext.email || 'store@oyopasal.com',
+              phone: matchedVendorFromContext.phone || '',
+              email: matchedVendorFromContext.email || '',
               fulfillment_modes: 'Store Pickup & Delivery',
               gallery: [
                 matchedVendorFromContext.cover_image_url || matchedVendorFromContext.image,
@@ -283,29 +284,22 @@ export default function StoreDetailPage() {
   // Photo Gallery list for lightbox
   const galleryPhotos = useMemo(() => {
     const list: string[] = [];
+    const pushResolved = (raw?: string | null) => {
+      const resolved = resolveOptionalMediaUrl(raw);
+      if (resolved && !list.includes(resolved)) list.push(resolved);
+    };
     if (store?.gallery && Array.isArray(store.gallery)) {
-      store.gallery.forEach((g) => {
-        if (g && !list.includes(g)) list.push(g);
-      });
+      store.gallery.forEach((g) => pushResolved(g));
     }
     if ((store as any)?.gallery_images && Array.isArray((store as any).gallery_images)) {
       (store as any).gallery_images.forEach((gi: any) => {
-        const u = typeof gi === 'string' ? gi : gi?.url;
-        if (u && !list.includes(u)) list.push(u);
+        pushResolved(typeof gi === 'string' ? gi : gi?.url);
       });
     }
-    if ((store as any)?.cover_banner && !list.includes((store as any).cover_banner)) {
-      list.push((store as any).cover_banner);
-    }
-    if (store?.banner_url && !list.includes(store.banner_url)) {
-      list.push(store.banner_url);
-    }
-    if (matchedVendorFromContext?.cover_image_url && !list.includes(matchedVendorFromContext.cover_image_url)) {
-      list.push(matchedVendorFromContext.cover_image_url);
-    }
-    if (matchedVendorFromContext?.image && !list.includes(matchedVendorFromContext.image)) {
-      list.push(matchedVendorFromContext.image);
-    }
+    pushResolved((store as any)?.cover_banner);
+    pushResolved(store?.banner_url);
+    pushResolved(matchedVendorFromContext?.cover_image_url);
+    pushResolved(matchedVendorFromContext?.image);
     return list;
   }, [store, matchedVendorFromContext]);
 
@@ -401,8 +395,8 @@ export default function StoreDetailPage() {
   };
 
   const storeName = (store as any)?.store_name || store?.name || matchedVendorFromContext?.name || 'Official OyoPasal Store';
-  const coverImage = (store as any)?.cover_banner || store?.banner_url || store?.banner || matchedVendorFromContext?.cover_image_url || matchedVendorFromContext?.image;
-  const logoImage = (store as any)?.logo || store?.logo_url || matchedVendorFromContext?.logo_url;
+  const coverImage = resolveOptionalMediaUrl((store as any)?.cover_banner || store?.banner_url || store?.banner || matchedVendorFromContext?.cover_image_url || matchedVendorFromContext?.image);
+  const logoImage = resolveOptionalMediaUrl((store as any)?.logo || store?.logo_url || matchedVendorFromContext?.logo_url);
   const ratingValue = store?.rating || matchedVendorFromContext?.rating || 4.8;
   const isStoreOpen = store?.is_open !== false && store?.is_active !== false;
 
@@ -446,12 +440,11 @@ export default function StoreDetailPage() {
   }, [store]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 pb-16">
       {/* ====================================================================
-          1. STORE COVER BANNER & PROFILE HEADER (EDGE-TO-EDGE BREADCRUMB-FREE)
+          1. STORE COVER BANNER & PROFILE HEADER
          ==================================================================== */}
-      {/* Wide Landscape Cover Banner */}
-      <div className="w-full h-[220px] sm:h-[280px] md:h-[340px] lg:h-[380px] relative overflow-hidden bg-white">
+      <div className="w-full h-[220px] sm:h-[280px] md:h-[340px] lg:h-[360px] relative overflow-hidden bg-white">
         {coverImage ? (
           <img
             src={coverImage}
@@ -462,14 +455,13 @@ export default function StoreDetailPage() {
             }}
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 flex items-center justify-center">
+          <div className="w-full h-full bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] flex items-center justify-center">
             <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px] opacity-15" />
-            <Store className="w-20 h-20 text-emerald-800" />
+            <Store className="w-20 h-20 text-white/80" />
           </div>
         )}
 
-        {/* Subtle Dark Gradient Overlay for optimal contrast */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent pointer-events-none" />
 
         {/* Floating bottom-right "View Store Gallery" button */}
         <button
@@ -478,13 +470,13 @@ export default function StoreDetailPage() {
             setActivePhotoIndex(0);
             setLightboxOpen(true);
           }}
-          className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 bg-[#F8FAFC] hover:bg-[#F8FAFC] text-slate-900 text-xs sm:text-sm font-medium px-4 py-2 sm:py-2.5 rounded-xl backdrop-blur-md transition-all cursor-pointer flex items-center gap-2 border border-white/10 shadow-lg hover:scale-105 active:scale-95"
+          className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 bg-white/95 hover:bg-white text-slate-900 text-xs sm:text-sm font-semibold px-4 py-2 sm:py-2.5 rounded-xl backdrop-blur-md transition-all cursor-pointer flex items-center gap-2 border border-slate-200/80 shadow-md hover:scale-105 active:scale-95"
         >
           <ImageIcon className="w-4 h-4 text-[#059669]" />
-          <span>
+          <span className="tabular-nums">
             {language === 'ne' ? `पसल ग्यालरी (${galleryPhotos.length})` : `View Store Gallery (${galleryPhotos.length})`}
           </span>
-          <ChevronRight className="w-4 h-4 text-white/80" />
+          <ChevronRight className="w-4 h-4 text-[#059669]" />
         </button>
       </div>
 
@@ -560,27 +552,27 @@ export default function StoreDetailPage() {
               </div>
 
               {/* Metadata Row */}
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-slate-500">
-                <span className="flex items-center gap-1 font-medium text-slate-700">
-                  <Store className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold">
+                  <Store className="w-3 h-3" />
                   <span>{store?.fulfillment_modes || 'Store Pickup & Delivery'}</span>
                 </span>
 
-                <span className="flex items-center gap-1 font-bold text-amber-500">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-700" />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold tabular-nums">
+                  <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
                   <span>{ratingValue.toFixed(1)}</span>
-                  <span className="text-slate-400 font-normal">
+                  <span className="text-amber-600/80 font-normal">
                     ({products.length > 0 ? products.length * 3 + 7 : 25})
                   </span>
                 </span>
 
-                <span className="flex items-center gap-1 text-slate-600 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold tabular-nums">
+                  <Clock className="w-3 h-3 text-[#059669]" />
                   <span>{store?.delivery_time_mins || distanceInfo.etaText || '10–15 mins'}</span>
                 </span>
 
-                <span className="flex items-center gap-1 text-slate-600 truncate max-w-xs sm:max-w-md">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span className="flex items-center gap-1 text-slate-600 truncate max-w-xs sm:max-w-md font-medium">
+                  <MapPin className="w-3.5 h-3.5 text-[#059669] shrink-0" />
                   <span>{storeAddress}</span>
                 </span>
               </div>
@@ -732,15 +724,15 @@ export default function StoreDetailPage() {
         </div>
 
         {/* Dynamic Vendor Category Pill Row */}
-        <div className="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar border-b border-slate-200/60">
+        <div className="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar border-b border-slate-200/80">
           {/* "All Products" Pill */}
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer shrink-0 tabular-nums ${
               selectedCategory === 'all'
-                ? 'bg-[#059669] text-white shadow-xs'
-                : 'bg-slate-100 hover:bg-emerald-50 text-slate-700'
+                ? 'bg-emerald-50 border-emerald-200 text-[#059669] shadow-2xs'
+                : 'bg-white border-slate-200/80 text-slate-600 hover:border-emerald-300 hover:text-slate-900'
             }`}
           >
             {language === 'ne' ? 'सबै सामान' : 'All Products'} ({products.length})
@@ -752,10 +744,10 @@ export default function StoreDetailPage() {
               key={cat.slug}
               type="button"
               onClick={() => setSelectedCategory(cat.slug)}
-              className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer shrink-0 tabular-nums ${
                 selectedCategory === cat.slug
-                  ? 'bg-[#059669] text-white shadow-xs'
-                  : 'bg-slate-100 hover:bg-emerald-50 text-slate-700'
+                  ? 'bg-emerald-50 border-emerald-200 text-[#059669] shadow-2xs'
+                  : 'bg-white border-slate-200/80 text-slate-600 hover:border-emerald-300 hover:text-slate-900'
               }`}
             >
               {cat.name} ({cat.count})

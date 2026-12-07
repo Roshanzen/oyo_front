@@ -66,13 +66,13 @@ export default function ProductSection({
       <div className="w-full px-4 sm:px-6 lg:px-10">
         
         {/* Section Header */}
-        <div className="flex items-end justify-between mb-4 sm:mb-5">
+        <div className="flex items-end justify-between mb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 font-display">
+            <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
               {title}
             </h2>
             {subtitle && (
-              <p className="text-sm text-slate-500 mt-1 font-medium">
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 {subtitle}
               </p>
             )}
@@ -83,10 +83,10 @@ export default function ProductSection({
               <motion.div whileHover={{ x: 2 }} whileTap={{ scale: 0.95 }}>
                 <Link
                   to={viewAllLink}
-                  className="text-sm font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5 group pb-0.5 cursor-pointer shrink-0 whitespace-nowrap"
+                  className="text-xs sm:text-sm font-semibold text-[#059669] hover:text-[#047857] hover:underline flex items-center gap-1 group pb-0.5 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <span>{t('common.seeAll')}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </motion.div>
             )}

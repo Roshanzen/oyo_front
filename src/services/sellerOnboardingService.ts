@@ -2,7 +2,10 @@ import { httpClient } from './httpClient';
 
 export interface SellerApplicationPayload {
   full_name: string;
-  email: string;
+  username?: string;
+  email?: string;
+  password?: string;
+  confirm_password?: string;
   phone: string;
   alt_phone?: string;
   business_name: string;
@@ -39,6 +42,8 @@ export interface SellerApplicationItem {
   id: string;
   application_number: string;
   full_name: string;
+  username?: string;
+  has_credentials?: boolean;
   email: string;
   phone: string;
   alt_phone?: string;
@@ -85,6 +90,8 @@ export interface TrackApplicationResponse {
   application_number: string;
   business_name: string;
   business_category: string;
+  username?: string;
+  has_credentials?: boolean;
   status: string;
   submitted_at: string;
   reviewed_at?: string;
@@ -106,19 +113,25 @@ export const sellerOnboardingService = {
    * Submit a public seller application form.
    */
   async submitApplication(data: SellerApplicationPayload) {
-    return httpClient.post<{ success: boolean; application_number: string; message: string; status: string }>(
+    return httpClient.post<{
+      success: boolean;
+      application_number: string;
+      message: string;
+      status: string;
+      data?: { username?: string; activated_mode?: string };
+    }>(
       '/seller/applications/apply/',
       data
     );
   },
 
   /**
-   * Securely track an application status by reference number and email.
+   * Securely track an application status by reference number and username or email.
    */
-  async trackApplication(application_number: string, email: string) {
+  async trackApplication(application_number: string, identifier: string) {
     return httpClient.post<{ success: boolean; data: TrackApplicationResponse }>(
       '/seller/applications/track/',
-      { application_number, email }
+      { application_number, identifier, email: identifier }
     );
   },
 
@@ -166,15 +179,19 @@ export const sellerOnboardingService = {
   },
 
   /**
-   * Admin: Approve application, prepare vendor/store, generate single-use invitation token, and send email.
+   * Admin: Approve application. For Option A (username + password), activates store immediately.
+   * For legacy applications, generates a single-use invitation token.
    */
   async approveApplication(idOrNumber: string, frontendUrl?: string) {
     return httpClient.post<{
       success: boolean;
+      activated_immediately?: boolean;
+      status?: string;
+      username?: string;
       message: string;
       invitation_token: string;
       activation_url: string;
-      expires_at: string;
+      expires_at: string | null;
     }>(`/seller/admin/applications/${idOrNumber}/approve/`, { frontend_url: frontendUrl });
   },
 

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -6,6 +6,7 @@ import {
   RefreshCw,
   ExternalLink,
   Phone,
+  MessageCircle,
   MapPin,
   Clock,
   Truck,
@@ -17,6 +18,8 @@ import { useNavigate } from 'react-router-dom';
 import { useOrderTracking } from '../../hooks/useOrderTracking';
 import { translateOrderStatus } from '../../i18n';
 import { Language, SellerFulfillmentItem } from '../../types';
+import { formatNepalPhoneDisplay, getTelHref, getWhatsAppHref } from '../../utils';
+import { normalizeOrderStatus } from '../../utils/orderMilestones';
 import OrderTrackingMapCard from '../orders/OrderTrackingMapCard';
 import OrderTrackingTimeline from '../orders/OrderTrackingTimeline';
 
@@ -47,6 +50,13 @@ export default function SellerOrderTrackingModal({
   // Prefer order_id, fallback to fulfillment_id
   const targetId = fulfillment ? String(fulfillment.order_id || fulfillment.fulfillment_id) : undefined;
   const track = useOrderTracking(targetId);
+  const [optimisticStatus, setOptimisticStatus] = useState<string | null>(null);
+  const [actionTimestamps, setActionTimestamps] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    setOptimisticStatus(null);
+    setActionTimestamps({});
+  }, [fulfillment?.fulfillment_id]);
 
   // Close on Escape key
   useEffect(() => {
@@ -59,9 +69,32 @@ export default function SellerOrderTrackingModal({
 
   if (!fulfillment) return null;
 
-  const currentStatus = track.order?.status || fulfillment.status;
-  const isDelivered = currentStatus === 'DELIVERED';
-  const isCancelled = currentStatus === 'CANCELLED';
+  const matchedVendorGroup = track.order?.items_by_vendor?.find(
+    (vg) => String(vg.fulfillment_id || '') === String(fulfillment.fulfillment_id)
+  );
+  const fetchedStatus = matchedVendorGroup?.fulfillment_status || track.order?.status;
+
+  const isStatusCancelled = (st?: string | null) => {
+    const s = String(st || '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+    return s === 'CANCELLED' || s === 'REJECTED';
+  };
+
+  let currentStatus = fulfillment.status;
+  if (isStatusCancelled(optimisticStatus) || isStatusCancelled(fetchedStatus) || isStatusCancelled(fulfillment.status)) {
+    currentStatus =
+      (isStatusCancelled(fetchedStatus) ? fetchedStatus : undefined) ||
+      (isStatusCancelled(optimisticStatus) ? optimisticStatus : undefined) ||
+      fulfillment.status;
+  } else {
+    const candidates = [optimisticStatus, fetchedStatus, fulfillment.status].filter(Boolean) as string[];
+    currentStatus = candidates.reduce<string>(
+      (best, cand) => (normalizeOrderStatus(cand) > normalizeOrderStatus(best) ? cand : best),
+      fulfillment.status
+    );
+  }
+
+  const isDelivered = normalizeOrderStatus(currentStatus) === 5;
+  const isCancelled = isStatusCancelled(currentStatus);
 
   const handleOpenFullPage = () => {
     onClose();
@@ -69,9 +102,25 @@ export default function SellerOrderTrackingModal({
   };
 
   const handleTransition = async (nextStatus: any) => {
+    const nextIdx = normalizeOrderStatus(nextStatus);
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setOptimisticStatus(String(nextStatus));
+    setActionTimestamps((prev) => {
+      const updated = { ...prev };
+      for (let i = 0; i <= nextIdx; i += 1) {
+        if (!updated[i]) updated[i] = nowTime;
+      }
+      return updated;
+    });
+
     if (onUpdateStatus) {
-      await onUpdateStatus(fulfillment.fulfillment_id, nextStatus);
-      await track.fetchOrderAndTracking(false);
+      try {
+        await onUpdateStatus(fulfillment.fulfillment_id, nextStatus);
+        await track.fetchOrderAndTracking(false);
+      } catch (err) {
+        setOptimisticStatus(null);
+        throw err;
+      }
     }
   };
 
@@ -288,16 +337,39 @@ export default function SellerOrderTrackingModal({
                     <span>{language === 'ne' ? 'ग्राहक तथा डेलिभरी ठेगाना' : 'Delivery Destination'}</span>
                   </h5>
                   <div>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <p className="font-bold text-sm text-slate-900">{fulfillment.customer_name}</p>
                       {fulfillment.customer_phone && (
-                        <a
-                          href={`tel:${fulfillment.customer_phone}`}
-                          className="px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200 text-xs font-semibold flex items-center gap-1 hover:bg-emerald-100 transition-colors tabular-nums"
-                        >
-                          <Phone className="w-3 h-3" />
-                          <span>{fulfillment.customer_phone}</span>
-                        </a>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {getTelHref(fulfillment.customer_phone) && (
+                            <a
+                              href={getTelHref(fulfillment.customer_phone)!}
+                              className="px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 hover:border-emerald-300 hover:text-[#059669] transition-colors tabular-nums"
+                            >
+                              <Phone className="w-3 h-3 text-[#059669]" />
+                              <span>{formatNepalPhoneDisplay(fulfillment.customer_phone) || fulfillment.customer_phone}</span>
+                            </a>
+                          )}
+                          {getWhatsAppHref(
+                            fulfillment.customer_phone,
+                            `Namaste ${fulfillment.customer_name || ''}! Regarding your OyoPasal order ${fulfillment.order_number}.`
+                          ) && (
+                            <a
+                              href={
+                                getWhatsAppHref(
+                                  fulfillment.customer_phone,
+                                  `Namaste ${fulfillment.customer_name || ''}! Regarding your OyoPasal order ${fulfillment.order_number}.`
+                                )!
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200 text-xs font-semibold flex items-center gap-1 hover:bg-emerald-100 transition-colors"
+                            >
+                              <MessageCircle className="w-3 h-3" />
+                              <span>WhatsApp</span>
+                            </a>
+                          )}
+                        </div>
                       )}
                     </div>
                     <p className="text-xs text-slate-600 mt-1">
@@ -339,10 +411,15 @@ export default function SellerOrderTrackingModal({
                 {/* Tracking Milestones Timeline */}
                 <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-4">
                   <OrderTrackingTimeline
-                    steps={track.order?.tracking_updates || []}
+                    steps={matchedVendorGroup?.tracking_updates || track.order?.tracking_updates || []}
                     assignment={track.assignment}
                     isCancelled={isCancelled}
                     t={track.t}
+                    order={track.order}
+                    status={currentStatus}
+                    fulfillmentId={fulfillment.fulfillment_id}
+                    createdAt={track.order?.created_at || fulfillment.created_at}
+                    statusTimestamps={actionTimestamps}
                   />
                 </div>
               </div>

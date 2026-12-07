@@ -8,8 +8,17 @@ import {
 } from '../types';
 import { httpClient } from './httpClient';
 
+export interface AuthSessionResponse {
+  success?: boolean;
+  token?: string;
+  access?: string;
+  refresh?: string;
+  tokens?: { access?: string; refresh?: string };
+  user: UserProfile;
+}
+
 export const authService = {
-  registerCustomer(data: CustomerRegisterPayload): Promise<{ success: boolean; token: string; user: UserProfile }> {
+  registerCustomer(data: CustomerRegisterPayload): Promise<AuthSessionResponse & { token: string }> {
     return httpClient.request('/auth/register-customer/', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -23,7 +32,7 @@ export const authService = {
     });
   },
 
-  loginCustomer(data: CustomerLoginPayload): Promise<{ success?: boolean; token: string; user: UserProfile }> {
+  loginCustomer(data: CustomerLoginPayload): Promise<AuthSessionResponse & { token: string }> {
     return httpClient.request('/auth/login/', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -34,19 +43,48 @@ export const authService = {
     id_token: string;
     full_name?: string;
     phone?: string;
-  }): Promise<{ success: boolean; token: string; user: UserProfile }> {
+  }): Promise<AuthSessionResponse & { success: boolean; token: string }> {
     return httpClient.request('/auth/firebase-login/', {
       method: 'POST',
       body: JSON.stringify(data),
+      skipAuth: true,
+    });
+  },
+
+  refreshCustomerToken(refresh: string): Promise<{ access?: string; token?: string; refresh?: string }> {
+    return httpClient.request('/auth/token/refresh/', {
+      method: 'POST',
+      body: JSON.stringify({ refresh }),
+      skipAuth: true,
     });
   },
 
   logoutCustomer(): Promise<{ success: boolean }> {
-    return httpClient.request('/auth/logout/', { method: 'POST' });
+    return httpClient.request('/auth/logout/', { method: 'POST', authScope: 'customer' });
+  },
+
+  loginAdmin(data: CustomerLoginPayload): Promise<{ success?: boolean; token: string; user: UserProfile }> {
+    return httpClient.request('/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      skipAuth: true,
+    });
+  },
+
+  getAdminUser(): Promise<UserProfile> {
+    return httpClient.request<UserProfile>('/auth/user/', { authScope: 'admin' });
+  },
+
+  logoutAdmin(): Promise<{ success: boolean }> {
+    return httpClient.request('/auth/logout/', { method: 'POST', authScope: 'admin' });
   },
 
   getUser(): Promise<UserProfile> {
-    return httpClient.request<UserProfile>('/auth/user/');
+    return httpClient.request<UserProfile>('/auth/me/');
+  },
+
+  getMe(): Promise<UserProfile> {
+    return httpClient.request<UserProfile>('/auth/me/');
   },
 
   updateUser(data: Partial<UserProfile>): Promise<UserProfile> {

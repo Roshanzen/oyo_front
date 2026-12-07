@@ -8,7 +8,7 @@ interface SellerRouteProps {
   strict?: boolean;
 }
 
-export function SellerRoute({ children, strict = false }: SellerRouteProps) {
+export function SellerRoute({ children, strict = true }: SellerRouteProps) {
   const { currentSeller, setSellerLoginModalOpen } = useSeller();
   const { user } = useAuth();
 

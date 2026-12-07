@@ -117,7 +117,7 @@ export default function ProfileTab({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-2xs space-y-7">
+    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-6">
       {!user && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -136,16 +136,16 @@ export default function ProfileTab({
 
       {/* 1. Profile Header */}
       <div className="flex items-center gap-4 pb-5 border-b border-slate-100">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-xl flex items-center justify-center font-display shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] font-extrabold text-lg flex items-center justify-center shrink-0">
           {(fullName || 'G').charAt(0).toUpperCase()}
         </div>
         <div>
-          <h2 className="text-xl font-bold text-slate-900 font-display">
+          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
             {user ? fullName : t('header.guestUser')}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {user?.role ? `Account: ${user.role.toUpperCase()}` : t('account.memberSince')}
-          </p>
+          <span className="inline-flex mt-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold">
+            {user?.role ? `Account: ${user.role}` : t('account.memberSince')}
+          </span>
         </div>
       </div>
 

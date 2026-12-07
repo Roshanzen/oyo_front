@@ -49,7 +49,7 @@ export default function AdminOverviewTab({
       {/* Compact Date Range Filter Bar */}
       <div className="px-4 py-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-          <Calendar className="w-4 h-4 text-[#4F46E5]" />
+          <Calendar className="w-4 h-4 text-[#059669]" />
           <span>Date Range Filter</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -58,7 +58,7 @@ export default function AdminOverviewTab({
             value={dateFrom}
             onChange={(e) => onChangeDateFrom(e.target.value)}
             aria-label="Date from"
-            className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-700 font-mono tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-700 font-mono tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           />
           <span className="text-xs font-medium text-slate-400">to</span>
           <input
@@ -66,7 +66,7 @@ export default function AdminOverviewTab({
             value={dateTo}
             onChange={(e) => onChangeDateTo(e.target.value)}
             aria-label="Date to"
-            className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-700 font-mono tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-700 font-mono tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           />
           {(dateFrom || dateTo) && (
             <button
@@ -89,10 +89,10 @@ export default function AdminOverviewTab({
           {/* 8-Card KPI Metric Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {/* 1. Total GMV */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">Total GMV</span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <CircleDollarSign className="w-4 h-4" />
                 </span>
               </div>
@@ -107,12 +107,12 @@ export default function AdminOverviewTab({
             </div>
 
             {/* 2. Total / Pending Orders */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">
                   Total / Pending Orders
                 </span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <ShoppingBag className="w-4 h-4" />
                 </span>
               </div>
@@ -130,12 +130,12 @@ export default function AdminOverviewTab({
             </div>
 
             {/* 3. Active Stores / Pending KYC */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">
                   Active Stores / Pending KYC
                 </span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <Store className="w-4 h-4" />
                 </span>
               </div>
@@ -150,12 +150,12 @@ export default function AdminOverviewTab({
             </div>
 
             {/* 4. Platform Commission */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">
                   Platform Commission
                 </span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <Percent className="w-4 h-4" />
                 </span>
               </div>
@@ -170,12 +170,12 @@ export default function AdminOverviewTab({
             </div>
 
             {/* 5. Products / Pending / Low Stock */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">
                   Products / Pending / Low Stock
                 </span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <Package className="w-4 h-4" />
                 </span>
               </div>
@@ -190,12 +190,12 @@ export default function AdminOverviewTab({
             </div>
 
             {/* 6. Total Users / Customers */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">
                   Total Users / Customers
                 </span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <Users className="w-4 h-4" />
                 </span>
               </div>
@@ -210,12 +210,12 @@ export default function AdminOverviewTab({
             </div>
 
             {/* 7. Processed Refunds / Open */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">
                   Processed Refunds / Open
                 </span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <RotateCcw className="w-4 h-4" />
                 </span>
               </div>
@@ -232,12 +232,12 @@ export default function AdminOverviewTab({
             </div>
 
             {/* 8. Fleet Riders (Avail / Busy / Total) */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-500">
                   Fleet Riders (Avail / Busy / Total)
                 </span>
-                <span className="w-8 h-8 rounded-lg bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                   <Bike className="w-4 h-4" />
                 </span>
               </div>
@@ -260,7 +260,7 @@ export default function AdminOverviewTab({
               <h2 className="text-base font-bold text-slate-900">
                 Daily Order Revenue Trend
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-[#4F46E5] text-[11px] font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[11px] font-semibold">
                 PostgreSQL Live
               </span>
             </div>
@@ -270,8 +270,8 @@ export default function AdminOverviewTab({
                   <AreaChart data={overview.revenue_series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="adminRevenueGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.22} />
-                        <stop offset="95%" stopColor="#4F46E5" stopOpacity={0.01} />
+                        <stop offset="5%" stopColor="#059669" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#059669" stopOpacity={0.01} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -290,7 +290,7 @@ export default function AdminOverviewTab({
                     <Area
                       type="monotone"
                       dataKey="revenue"
-                      stroke="#4F46E5"
+                      stroke="#059669"
                       strokeWidth={2.5}
                       fill="url(#adminRevenueGradient)"
                     />
@@ -327,7 +327,7 @@ export default function AdminOverviewTab({
                         <p className="text-xs font-bold text-slate-900 font-mono tabular-nums">
                           {formatPrice(ord.grand_total)}
                         </p>
-                        <span className="inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-[#4F46E5]">
+                        <span className="inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]">
                           {ord.status}
                         </span>
                       </div>

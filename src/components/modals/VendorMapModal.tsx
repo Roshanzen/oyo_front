@@ -157,7 +157,7 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="absolute inset-0 bg-white backdrop-blur-xs cursor-pointer"
+            className="absolute inset-0 bg-slate-900/35 backdrop-blur-xs cursor-pointer"
           />
 
           {/* Modal Container with Spring Scale */}
@@ -171,15 +171,15 @@ export const VendorMapModal: React.FC<VendorMapModalProps> = ({
             {/* Header */}
             <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-white z-10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-                  <Store className="w-5 h-5 text-emerald-700" />
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center">
+                  <Store className="w-5 h-5 text-[#059669]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-extrabold text-lg text-slate-900 font-display">
+                    <h3 className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">
                       {t('vmap.title')}
                     </h3>
-                    <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                    <span className="bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                       {t('vmap.badge')}
                     </span>
                   </div>

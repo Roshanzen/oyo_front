@@ -110,7 +110,13 @@ export default function LoginModal() {
     setError('');
     setGoogleLoading(true);
     try {
-      await signInWithGoogle();
+      const authedUser = await signInWithGoogle();
+      if (authedUser) {
+        const targetPath = getPostLoginRedirectPath(authedUser, window.location.pathname);
+        if (targetPath && targetPath !== window.location.pathname) {
+          navigate(targetPath);
+        }
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Google sign-in was cancelled or unavailable.');
     } finally {

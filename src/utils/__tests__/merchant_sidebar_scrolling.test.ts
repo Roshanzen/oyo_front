@@ -61,7 +61,7 @@ test('Merchant Dashboard Sidebar 2: Minimal unobtrusive scrollbar styling in glo
   assert.ok(cssContent.includes('scroll-behavior: smooth'), 'Must specify smooth scroll behavior in CSS');
 });
 
-test('Merchant Dashboard Sidebar 3: Preserves Rahul Pasal Superstore vendor profile card and Market navigation', () => {
+test('Merchant Dashboard Sidebar 3: Preserves vendor profile card without customer shopping exit link', () => {
   const sellerPageContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/pages/seller/SellerPortalPage.tsx'),
     'utf-8'
@@ -73,9 +73,9 @@ test('Merchant Dashboard Sidebar 3: Preserves Rahul Pasal Superstore vendor prof
   assert.ok(sellerPageContent.includes('Verified Vendor'), 'Must display verified vendor badge');
   assert.ok(sellerPageContent.includes('Store Online'), 'Must display store online status indicator');
 
-  // Customer Shopping / MARKET button
-  assert.ok(sellerPageContent.includes('Customer Shopping'), 'Must preserve Customer Shopping link');
-  assert.ok(sellerPageContent.includes('MARKET'), 'Must preserve MARKET badge');
+  // Customer Shopping / MARKET button removed from sidebar
+  assert.equal(sellerPageContent.includes('Customer Shopping'), false, 'Customer Shopping link must be removed');
+  assert.equal(sellerPageContent.includes('>MARKET<'), false, 'MARKET badge must be removed');
 });
 
 test('Merchant Dashboard Sidebar 4: Preserves all 9 navigation items, active highlighting & badges', () => {
@@ -102,16 +102,29 @@ test('Merchant Dashboard Sidebar 4: Preserves all 9 navigation items, active hig
   assert.ok(sellerPageContent.includes('text-white'), 'Must apply white text to active tab');
 });
 
-test('Merchant Dashboard Sidebar 5: Preserves bottom quick actions and enables scrolling on small screens', () => {
+test('Merchant Dashboard Sidebar 5: Keeps Sync & Sign Out while omitting View Customer Store link', () => {
   const sellerPageContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/pages/seller/SellerPortalPage.tsx'),
     'utf-8'
   );
 
-  // Bottom action buttons
-  assert.ok(sellerPageContent.includes('customerStoreUrl'), 'Must preserve View Customer Store link');
-  assert.ok(sellerPageContent.includes('handleSync'), 'Must preserve Sync button and handler');
-  assert.ok(sellerPageContent.includes('s.logoutSeller()'), 'Must preserve Sign Out button and handler');
+  const sidebarStart = sellerPageContent.indexOf('const renderSidebarContent');
+  const sidebarEnd = sellerPageContent.indexOf('\n  return (', sidebarStart);
+  const sidebarSection = sellerPageContent.slice(sidebarStart, sidebarEnd);
+
+  // Bottom action buttons in sidebar
+  assert.equal(
+    sidebarSection.includes("s.t('seller.viewCustomerStore')"),
+    false,
+    'View Customer Store link must be removed from sidebar footer'
+  );
+  assert.equal(
+    sidebarSection.includes('Customer Shopping'),
+    false,
+    'Customer Shopping link must be removed from sidebar'
+  );
+  assert.ok(sidebarSection.includes('handleSync'), 'Must preserve Sync button and handler');
+  assert.ok(sidebarSection.includes('s.logoutSeller()'), 'Must preserve Sign Out button and handler');
 
   // Inner container expansion for small screen scrollability
   assert.ok(sellerPageContent.includes('min-h-full'), 'Must use min-h-full so bottom items are reachable on scroll');

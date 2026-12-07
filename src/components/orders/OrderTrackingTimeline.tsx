@@ -10,6 +10,10 @@ interface OrderTrackingTimelineProps {
   isCancelled: boolean;
   t: TranslatorFn;
   order?: Order | null;
+  status?: string;
+  fulfillmentId?: string | number;
+  createdAt?: string;
+  statusTimestamps?: Record<number, string>;
 }
 
 export default function OrderTrackingTimeline({
@@ -18,20 +22,36 @@ export default function OrderTrackingTimeline({
   isCancelled,
   t,
   order,
+  status,
+  fulfillmentId,
+  createdAt,
+  statusTimestamps,
 }: OrderTrackingTimelineProps) {
   const vendorGroups = order?.items_by_vendor || [];
   const hasMultipleVendors = vendorGroups.length > 1;
   const [selectedVendorIdx, setSelectedVendorIdx] = useState<number>(0);
 
-  // Active vendor package if multi-vendor
-  const activeVendorGroup = hasMultipleVendors ? vendorGroups[selectedVendorIdx] : vendorGroups[0];
-  const activeStatus = activeVendorGroup?.fulfillment_status || order?.status;
-  const activeRawSteps = activeVendorGroup?.tracking_updates || steps || [];
+  // Active vendor package (prefer explicit fulfillmentId when rendered for a single vendor fulfillment)
+  const matchedVendorGroup =
+    fulfillmentId != null
+      ? vendorGroups.find((vg) => String(vg.fulfillment_id || '') === String(fulfillmentId))
+      : undefined;
+  const activeVendorGroup =
+    matchedVendorGroup || (hasMultipleVendors ? vendorGroups[selectedVendorIdx] : vendorGroups[0]);
+  const activeStatus = status || activeVendorGroup?.fulfillment_status || order?.status;
+  const activeRawSteps =
+    (activeVendorGroup?.tracking_updates && activeVendorGroup.tracking_updates.length > 0
+      ? activeVendorGroup.tracking_updates
+      : steps) || [];
 
   const syncedSteps = syncMilestoneSteps(
     activeStatus,
     activeRawSteps,
-    order?.created_at
+    order?.created_at || createdAt
+  ).map((step, idx) =>
+    step.done && !step.timestamp && statusTimestamps?.[idx]
+      ? { ...step, timestamp: statusTimestamps[idx] }
+      : step
   );
 
   return (

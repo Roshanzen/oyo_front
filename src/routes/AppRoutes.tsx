@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Route, Routes, Navigate } from 'react-router-dom';
 import HomePage from '../pages/home/HomePage';
 import { SellerRoute } from './SellerRoute';
+import { ProtectedRoute } from './ProtectedRoute';
 
 // Route-based code splitting for production bundle optimization
 const ProductDetailPage = lazy(() => import('../pages/products/ProductDetailPage'));
@@ -50,9 +51,9 @@ export function AppRoutes() {
         <Route path="/departments/:slug" element={<CategoryPage />} />
         <Route path="/department/:slug" element={<CategoryPage />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
         <Route path="/orders/:id" element={<OrderTrackingPage />} />
-        <Route path="/account" element={<AccountPage />} />
+        <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
         <Route path="/wishlist" element={<Navigate to="/account?tab=wishlist" replace />} />
         <Route path="/become-seller" element={<BecomeSellerPage />} />
         <Route path="/seller/apply" element={<BecomeSellerPage />} />
@@ -66,7 +67,7 @@ export function AppRoutes() {
         <Route
           path="/seller"
           element={
-            <SellerRoute>
+            <SellerRoute strict>
               <SellerPortalPage />
             </SellerRoute>
           }
@@ -74,10 +75,10 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signin" element={<LoginPage />} />
         <Route path="/register" element={<LoginPage />} />
-        <Route path="/admin" element={<AdminPortalPage />} />
-        <Route path="/admin/fleet" element={<AdminFleetConsolePage />} />
-        <Route path="/admin/delivery" element={<AdminFleetConsolePage />} />
-        <Route path="/rider" element={<RiderPortalPage />} />
+        <Route path="/admin" element={<ProtectedRoute><AdminPortalPage /></ProtectedRoute>} />
+        <Route path="/admin/fleet" element={<ProtectedRoute><AdminFleetConsolePage /></ProtectedRoute>} />
+        <Route path="/admin/delivery" element={<ProtectedRoute><AdminFleetConsolePage /></ProtectedRoute>} />
+        <Route path="/rider" element={<ProtectedRoute><RiderPortalPage /></ProtectedRoute>} />
         <Route path="/rider/apply" element={<RiderApplyPage />} />
         <Route path="/rider/track" element={<RiderTrackApplicationPage />} />
         <Route path="/rider/activate" element={<RiderActivationPage />} />

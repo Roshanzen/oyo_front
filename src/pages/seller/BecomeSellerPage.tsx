@@ -8,6 +8,8 @@ import {
   FileText,
   HelpCircle,
   Lock,
+  Eye,
+  EyeOff,
   Mail,
   MapPin,
   Phone,
@@ -49,8 +51,12 @@ export default function BecomeSellerPage() {
   const { showToast, user } = useApp();
 
   // Form State
-  // A. Applicant Information
+  // A. Applicant & Login Credentials
   const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [altPhone, setAltPhone] = useState('');
@@ -101,6 +107,7 @@ export default function BecomeSellerPage() {
   const [submittedResult, setSubmittedResult] = useState<{
     application_number: string;
     business_name: string;
+    username: string;
     email: string;
   } | null>(null);
 
@@ -108,9 +115,22 @@ export default function BecomeSellerPage() {
     e.preventDefault();
     setFormError(null);
 
+    const cleanUsername = username.trim().toLowerCase();
     // Validations
-    if (!fullName.trim() || !email.trim() || !phone.trim()) {
-      setFormError('Please fill in all required applicant information fields.');
+    if (!fullName.trim() || !phone.trim()) {
+      setFormError('Please fill in your full name and mobile phone number.');
+      return;
+    }
+    if (!cleanUsername || !/^[a-zA-Z0-9_.-]{3,30}$/.test(cleanUsername)) {
+      setFormError('Please choose a valid store username (3-30 chars: letters, numbers, dot, underscore, or hyphen).');
+      return;
+    }
+    if (!password || password.length < 6) {
+      setFormError('Please choose a seller login password (minimum 6 characters).');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setFormError('Password and Confirm Password do not match.');
       return;
     }
     if (!businessName.trim()) {
@@ -128,16 +148,20 @@ export default function BecomeSellerPage() {
 
     setSubmitting(true);
     try {
+      const cleanEmail = email.trim().toLowerCase();
       const payload: SellerApplicationPayload = {
         full_name: fullName.trim(),
-        email: email.trim().toLowerCase(),
+        username: cleanUsername,
+        password,
+        confirm_password: confirmPassword,
+        email: cleanEmail || undefined,
         phone: phone.trim(),
         alt_phone: altPhone.trim() || undefined,
         business_name: businessName.trim(),
         business_category: businessCategory,
         business_description: businessDescription.trim() || undefined,
         business_contact_phone: businessContactPhone.trim() || phone.trim(),
-        business_contact_email: businessContactEmail.trim() || email.trim(),
+        business_contact_email: businessContactEmail.trim() || cleanEmail || undefined,
         registration_number: registrationNumber.trim() || undefined,
         pan_vat_number: panVatNumber.trim() || undefined,
         province,
@@ -156,7 +180,8 @@ export default function BecomeSellerPage() {
       setSubmittedResult({
         application_number: res.application_number,
         business_name: businessName.trim(),
-        email: email.trim().toLowerCase(),
+        username: cleanUsername,
+        email: cleanEmail,
       });
       showToast('Seller application submitted successfully!', 'success');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -203,21 +228,27 @@ export default function BecomeSellerPage() {
               <span className="font-semibold text-slate-800">{submittedResult.business_name}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">Registered Email</span>
-              <span className="font-semibold text-slate-800">{submittedResult.email}</span>
+              <span className="text-slate-500">Store Login Username</span>
+              <span className="font-mono font-bold text-emerald-700">@{submittedResult.username}</span>
             </div>
+            {submittedResult.email && (
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-500">Contact Email</span>
+                <span className="font-semibold text-slate-800">{submittedResult.email}</span>
+              </div>
+            )}
           </div>
 
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-left flex items-start gap-3">
             <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <p>
-              Once your application is approved by OyoPasal administrators, a secure, single-use activation invitation will be sent to your email to create your merchant password.
+              Once an OyoPasal administrator approves your application in the Admin Portal, your store activates immediately. You can log straight into <span className="font-bold">/seller</span> using your username (<span className="font-mono font-bold">@{submittedResult.username}</span>) and password — no email verification required!
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
             <Link
-              to={`/seller/track?app=${encodeURIComponent(submittedResult.application_number)}&email=${encodeURIComponent(submittedResult.email)}`}
+              to={`/seller/track?app=${encodeURIComponent(submittedResult.application_number)}&id=${encodeURIComponent(submittedResult.username || submittedResult.email)}`}
               className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-colors"
             >
               <span>Track Application Status</span>
@@ -308,8 +339,8 @@ export default function BecomeSellerPage() {
                 <User className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">A. Applicant Information</h2>
-                <p className="text-xs text-slate-500">Primary business owner and account administrator</p>
+                <h2 className="text-lg font-bold text-slate-900">A. Store Login Credentials &amp; Applicant Details</h2>
+                <p className="text-xs text-slate-500">Choose your username &amp; password for Seller Portal access (no email required)</p>
               </div>
             </div>
 
@@ -330,14 +361,58 @@ export default function BecomeSellerPage() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Email Address <span className="text-rose-500">*</span>
+                  Store Login Username <span className="text-rose-500">*</span>
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={email ?? ''}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. ramesh@gmail.com"
+                  autoComplete="off"
+                  value={username ?? ''}
+                  onChange={(e) => setUsername(e.target.value.replace(/\s+/g, '').toLowerCase())}
+                  placeholder="e.g. himalayan_mart"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">3-30 chars (letters, numbers, ., _, -). Used to log into /seller.</p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Seller Login Password <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={password ?? ''}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Confirm Password <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={confirmPassword ?? ''}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -357,6 +432,19 @@ export default function BecomeSellerPage() {
               </div>
 
               <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Email Address (Optional)
+                </label>
+                <input
+                  type="email"
+                  value={email ?? ''}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Optional: ramesh@gmail.com"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Alternative Contact Number (Optional)
                 </label>
@@ -449,7 +537,7 @@ export default function BecomeSellerPage() {
                   type="tel"
                   value={businessContactPhone ?? ''}
                   onChange={(e) => setBusinessContactPhone(e.target.value)}
-                  placeholder="e.g. 01-4412345 or +977 9800000000"
+                  placeholder="e.g. 01-4412345 or +977 9801234567"
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>

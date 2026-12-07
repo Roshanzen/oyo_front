@@ -46,8 +46,8 @@ export default function OrderReceiptSidebar({
 
   return (
     <div className="xl:col-span-4 space-y-6">
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-3">
-        <h3 className="font-extrabold text-sm text-slate-900 tracking-wide">
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-3">
+        <h3 className="font-extrabold text-sm text-slate-900 tracking-tight">
           {t('track.relativeTitle')}
         </h3>
         <p className="text-xs text-slate-500">{t('track.relativeSub')}</p>
@@ -114,8 +114,8 @@ export default function OrderReceiptSidebar({
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-2">
-        <h3 className="font-extrabold text-sm text-slate-900 tracking-wide">{t('track.activePinDest')}</h3>
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-2">
+        <h3 className="font-extrabold text-sm text-slate-900 tracking-tight">{t('track.activePinDest')}</h3>
         <div className="flex items-start gap-2.5 pt-1">
           <MapPin className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
           <div className="text-sm">
@@ -132,8 +132,8 @@ export default function OrderReceiptSidebar({
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
-        <h3 className="font-extrabold text-sm text-slate-900 tracking-wide pb-2 border-b border-slate-100">
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4">
+        <h3 className="font-extrabold text-sm text-slate-900 tracking-tight pb-2 border-b border-slate-100">
           {t('track.orderReceipt')}
         </h3>
         {(order.items_by_vendor || []).map((vendorGroup, idx) => (
@@ -161,14 +161,16 @@ export default function OrderReceiptSidebar({
           </div>
           <div className="flex justify-between text-slate-500">
             <span>{t('track.deliveryCharge')}</span>
-            <span className="tabular-nums text-slate-800">
-              {order.delivery_fee === 0 ? t('common.free') : formatPrice(order.delivery_fee)}
+            <span className="tabular-nums font-bold text-[#16A34A]">
+              {t('common.free')}
             </span>
           </div>
-          <div className="flex justify-between text-slate-500">
-            <span>{t('track.handlingFee')}</span>
-            <span className="tabular-nums text-slate-800">{formatPrice(order.handling_fee)}</span>
-          </div>
+          {order.handling_fee > 0 && (
+            <div className="flex justify-between text-slate-500">
+              <span>{t('track.handlingFee')}</span>
+              <span className="tabular-nums text-slate-800">{formatPrice(order.handling_fee)}</span>
+            </div>
+          )}
           {order.coupon_discount > 0 && (
             <div className="flex justify-between text-emerald-700 font-semibold">
               <span>{t('track.couponDiscount')}</span>

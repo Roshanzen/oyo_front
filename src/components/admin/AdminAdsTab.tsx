@@ -31,7 +31,7 @@ interface AdminAdsTabProps {
 }
 
 const inputCls =
-  'w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors';
+  'w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors';
 
 export default function AdminAdsTab(props: AdminAdsTabProps) {
   const {
@@ -113,7 +113,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
         />
         <div className="flex gap-2 items-center">
           <label className="h-10 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors">
-            {uploadingAdImg ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" /> : <Upload className="w-3.5 h-3.5 text-slate-500" />}
+            {uploadingAdImg ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#059669]" /> : <Upload className="w-3.5 h-3.5 text-slate-500" />}
             <span>Upload</span>
             <input
               type="file"
@@ -140,7 +140,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
             <select
               value={adPlacement}
               onChange={(e) => setAdPlacement(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+              className="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
             >
               <option value="homepage_mid">Homepage Mid Banner</option>
               <option value="homepage_bottom">Homepage Bottom Strip</option>
@@ -170,7 +170,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
               type="date"
               value={adStartsAt}
               onChange={(e) => setAdStartsAt(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+              className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
             />
           </div>
           <div>
@@ -179,13 +179,13 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
               type="date"
               value={adEndsAt}
               onChange={(e) => setAdEndsAt(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+              className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
             />
           </div>
         </div>
         <button
           type="submit"
-          className="w-full h-10 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+          className="w-full h-10 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
         >
           Publish Advertisement
         </button>
@@ -204,7 +204,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
           ads.map((ad) => (
             <div
               key={ad.id}
-              className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <img
@@ -215,7 +215,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-slate-900 text-sm truncate">{ad.title}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-[10px] font-semibold text-[#4F46E5]">
+                    <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-semibold text-[#059669]">
                       {ad.placement}
                     </span>
                     <span

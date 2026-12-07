@@ -17,6 +17,7 @@ export interface Vendor {
   close_time?: string;
   phone?: string;
   email?: string;
+  notification_email?: string;
   area?: string;
   city?: string;
   description?: string;
@@ -44,6 +45,7 @@ export interface StoreDetail {
   banner?: string;
   cover_banner?: string;
   contact_email?: string;
+  notification_email?: string;
   contact_phone?: string;
   phone?: string;
   email?: string;
@@ -243,6 +245,7 @@ export interface StoreProfileData {
   is_approved: boolean;
   status: string;
   contact_email?: string;
+  notification_email?: string;
   contact_phone?: string;
   created_at?: string;
   updated_at?: string;

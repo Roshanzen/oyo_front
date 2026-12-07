@@ -50,23 +50,23 @@ export default function MobileBottomNav() {
             <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={() => setCartDrawerOpen(true)}
-              className="w-full bg-emerald-700 text-white p-3.5 rounded-2xl shadow-xl flex items-center justify-between font-bold text-sm cursor-pointer"
+              className="w-full bg-gradient-to-r from-[#065F46] via-[#047857] to-[#059669] text-white p-3.5 rounded-2xl shadow-lg flex items-center justify-between font-bold text-sm cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-800 flex items-center justify-center">
-                  <ShoppingBag className="w-4.5 h-4.5 text-emerald-800" />
+                <div className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
+                  <ShoppingBag className="w-4.5 h-4.5 text-white" />
                 </div>
                 <div className="text-left leading-tight">
-                  <span className="block text-xs text-emerald-800">
+                  <span className="block text-[11px] font-semibold text-emerald-100 tabular-nums">
                     {totalItems} {totalItems === 1 ? t('common.item') : t('common.items')}
                   </span>
-                  <span className="text-base font-extrabold tabular-nums">
+                  <span className="text-base font-extrabold text-white tabular-nums">
                     {formatPrice(cart?.total || 0)}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 bg-white text-emerald-800 px-3.5 py-2 rounded-xl font-extrabold text-xs shadow-xs">
+              <div className="flex items-center gap-1 bg-white text-[#047857] px-3.5 py-2 rounded-xl font-bold text-xs shadow-sm">
                 <span>{t('nav.viewBasket')}</span>
                 <ArrowRight className="w-4 h-4" />
               </div>
@@ -76,7 +76,7 @@ export default function MobileBottomNav() {
       </AnimatePresence>
 
       {/* Main Bottom Nav Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 md:hidden shadow-lg pb-safe transition-colors duration-200 select-none">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 md:hidden shadow-lg pb-safe transition-colors duration-200 select-none">
         <div className="grid grid-cols-5 h-16 items-center px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -87,7 +87,7 @@ export default function MobileBottomNav() {
                 onClick={() => navigate(item.path)}
                 className={`relative flex flex-col items-center justify-center py-1 transition-colors cursor-pointer ${
                   item.isActive
-                    ? 'text-emerald-700 font-bold'
+                    ? 'text-[#059669] font-bold'
                     : 'text-slate-500'
                 }`}
               >
@@ -96,7 +96,7 @@ export default function MobileBottomNav() {
                   {item.isActive && (
                     <motion.div
                       layoutId="bottomNavActiveDot"
-                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-emerald-600"
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#059669]"
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
                   )}

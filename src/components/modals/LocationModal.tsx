@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../../context';
-import { calculateDistanceInKm, extractCoordinates, formatCoordinates } from '../../utils';
+import {
+  calculateDistanceInKm,
+  extractCoordinates,
+  formatCoordinates,
+  isValidNepalMobile,
+  normalizeNepalPhone,
+} from '../../utils';
 import { addressService } from '../../services';
 import { geocodingService, GeocodedAddress, GeocodedSearchResult } from '../../services/geocodingService';
 import { useNativeGeolocation } from '../../hooks/useNativeGeolocation';
@@ -81,7 +87,21 @@ export default function LocationModal() {
   // Manual Form State
   const [title, setTitle] = useState<'Home' | 'Office' | 'Other'>('Home');
   const [recipientName, setRecipientName] = useState(user?.full_name || '');
-  const [recipientPhone, setRecipientPhone] = useState(user?.phone || '');
+  const [recipientPhone, setRecipientPhone] = useState(() => {
+    return normalizeNepalPhone(user?.phone || (user as any)?.phone_number) || '';
+  });
+
+  useEffect(() => {
+    if (locationModalOpen && user) {
+      if (!recipientName.trim() && user.full_name) {
+        setRecipientName(user.full_name);
+      }
+      const userPhone = normalizeNepalPhone(user.phone || (user as any).phone_number);
+      if (!recipientPhone.trim() && userPhone) {
+        setRecipientPhone(userPhone);
+      }
+    }
+  }, [locationModalOpen, user]);
   const [street, setStreet] = useState('');
   const [area, setArea] = useState('');
   const [city, setCity] = useState('');
@@ -321,13 +341,19 @@ export default function LocationModal() {
     e.preventDefault();
     if (!street.trim() || !area.trim()) return;
 
+    const cleanPhone = normalizeNepalPhone(recipientPhone);
+    if (!cleanPhone || !isValidNepalMobile(recipientPhone)) {
+      showToast('Please enter a valid 10-digit Nepal mobile number (98XXXXXXXX or 97XXXXXXXX).', 'error');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const coords = extractCoordinates(pickedCoords);
       await addNewAddress({
         title,
         recipient_name: recipientName.trim() || user?.full_name || 'Customer',
-        phone: recipientPhone.trim() || user?.phone || '+977 9800000000',
+        phone: cleanPhone,
         street: street.trim(),
         area: area.trim(),
         city: city.trim(),
@@ -793,14 +819,14 @@ export default function LocationModal() {
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-600 block mb-1">
-                        Phone Number
+                        Mobile Number <span className="text-rose-500">*</span>
                       </label>
                       <input
                         type="tel"
                         required
                         value={recipientPhone ?? ''}
                         onChange={(e) => setRecipientPhone(e.target.value)}
-                        placeholder="e.g. +977 9801234567"
+                        placeholder="e.g. 9801234567"
                         className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>

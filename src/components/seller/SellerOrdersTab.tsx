@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { AlertCircle, Navigation, RefreshCw, Truck } from 'lucide-react';
+import { AlertCircle, MessageCircle, Navigation, Phone, RefreshCw, Truck } from 'lucide-react';
 import { translateOrderStatus, TranslatorFn } from '../../i18n';
 import { Language, SellerFulfillmentItem } from '../../types';
+import { formatNepalPhoneDisplay, getTelHref, getWhatsAppHref } from '../../utils';
 import SellerOrderTrackingModal from './SellerOrderTrackingModal';
 
 interface SellerOrdersTabProps {
@@ -221,13 +222,49 @@ export default function SellerOrdersTab({
                         ))
                       : 'Order items attached'}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
                     <span className="text-slate-900 font-semibold">{ord.customer_name}</span>
-                    {ord.customer_phone ? ` (${ord.customer_phone})` : ''} ·{' '}
-                    {ord.delivery_address ? `${ord.delivery_address}, ` : ''}
-                    {ord.customer_area}
-                    {ord.delivery_city ? `, ${ord.delivery_city}` : ''}
-                  </p>
+                    {(() => {
+                      const telHref = getTelHref(ord.customer_phone);
+                      const waHref = getWhatsAppHref(
+                        ord.customer_phone,
+                        `Namaste ${ord.customer_name || ''}! Regarding your OyoPasal order ${ord.order_number}.`
+                      );
+                      const displayPhone = formatNepalPhoneDisplay(ord.customer_phone);
+                      if (!telHref && !waHref) return null;
+                      return (
+                        <span className="inline-flex items-center gap-1.5">
+                          {telHref && (
+                            <a
+                              href={telHref}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-slate-700 hover:text-[#059669] font-semibold tabular-nums transition-colors"
+                              title={`Call ${displayPhone || ord.customer_phone}`}
+                            >
+                              <Phone className="w-3 h-3 text-[#059669]" />
+                              <span>{displayPhone || ord.customer_phone}</span>
+                            </a>
+                          )}
+                          {waHref && (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-[#059669] font-semibold transition-colors"
+                              title="Message customer on WhatsApp"
+                            >
+                              <MessageCircle className="w-3 h-3" />
+                              <span>WhatsApp</span>
+                            </a>
+                          )}
+                        </span>
+                      );
+                    })()}
+                    <span>
+                      · {ord.delivery_address ? `${ord.delivery_address}, ` : ''}
+                      {ord.customer_area}
+                      {ord.delivery_city ? `, ${ord.delivery_city}` : ''}
+                    </span>
+                  </div>
                   {ord.notes && (
                     <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1 inline-block">
                       Note: {ord.notes}

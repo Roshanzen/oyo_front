@@ -12,7 +12,12 @@ import {
   wishlistService,
 } from '../services';
 import { DbStatusResponse, NotificationItem, Order, Product, SupportTicket } from '../types';
-import { auth, googleAuthProvider } from '../lib/firebase.ts';
+import {
+  auth,
+  getFirebaseAuthErrorMessage,
+  googleAuthProvider,
+  isFirebasePopupCancelledError,
+} from '../lib/firebase.ts';
 
 export function useAccountPortal() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,6 +27,7 @@ export function useAccountPortal() {
   const {
     user,
     setUserDirect,
+    saveAuthSession,
     setLoginModalOpen,
     logoutCustomer,
     addresses,
@@ -172,15 +178,23 @@ export function useAccountPortal() {
         phone: cred.user.phoneNumber || undefined,
       });
       if (data.success && data.user) {
-        if (data.token) httpClient.setToken(data.token);
-        setUserDirect(data.user);
+        saveAuthSession({
+          access: data.access,
+          refresh: data.refresh,
+          token: data.token,
+          tokens: data.tokens,
+          user: data.user,
+        });
         showToast(
           language === 'ne' ? 'Google मार्फत सफलतापूर्वक लगइन भयो!' : 'Successfully signed in with Google!',
           'success'
         );
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Google Sign-in cancelled', 'error');
+      showToast(
+        getFirebaseAuthErrorMessage(err),
+        isFirebasePopupCancelledError(err) ? 'info' : 'error'
+      );
     } finally {
       setSyncingGoogle(false);
     }

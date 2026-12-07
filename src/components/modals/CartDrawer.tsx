@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart, useLanguage } from '../../hooks';
+import { resolveOptionalMediaUrl } from '../../utils';
 import {
   X,
   Plus,
@@ -74,7 +75,7 @@ export default function CartDrawer() {
   };
 
   const totalItems = cart?.item_count || 0;
-  const isFreeDelivery = (cart?.delivery_fee || 0) === 0;
+  const isFreeDelivery = true;
   const itemWord = totalItems === 1 ? t('common.item') : t('common.items');
 
   return (
@@ -88,7 +89,7 @@ export default function CartDrawer() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => setCartDrawerOpen(false)}
-            className="absolute inset-0 bg-white backdrop-blur-xs cursor-pointer"
+            className="absolute inset-0 bg-slate-900/35 backdrop-blur-xs cursor-pointer"
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -102,16 +103,16 @@ export default function CartDrawer() {
             >
               
               {/* Header */}
-              <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+              <div className="p-4 sm:p-5 border-b border-slate-200/80 flex items-center justify-between bg-[#F8FAFC]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center">
                     <ShoppingBag className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900 font-display">
+                    <h2 className="text-base font-extrabold tracking-tight text-slate-900">
                       {t('cart.title')}
                     </h2>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-xs text-slate-500 tabular-nums">
                       {t('cart.inYourCart', { count: totalItems, label: itemWord })}
                     </p>
                   </div>
@@ -150,7 +151,9 @@ export default function CartDrawer() {
                           : t('cart.addMoreForFree', { amount: formatPrice(cart.amount_needed_for_free_delivery) })}
                       </span>
                       <span className="text-emerald-800 font-bold tabular-nums">
-                        {Math.min(100, Math.round((cart.subtotal / cart.free_delivery_threshold) * 100))}%
+                        {cart.free_delivery_threshold > 0
+                          ? Math.min(100, Math.round((cart.subtotal / cart.free_delivery_threshold) * 100))
+                          : 100}%
                       </span>
                     </div>
                     <div className="w-full h-1.5 bg-emerald-200/60 rounded-full overflow-hidden">
@@ -158,7 +161,11 @@ export default function CartDrawer() {
                         className="h-full bg-emerald-600 rounded-full"
                         initial={{ width: 0 }}
                         animate={{
-                          width: `${Math.min(100, Math.round((cart.subtotal / cart.free_delivery_threshold) * 100))}%`
+                          width: `${
+                            cart.free_delivery_threshold > 0
+                              ? Math.min(100, Math.round((cart.subtotal / cart.free_delivery_threshold) * 100))
+                              : 100
+                          }%`
                         }}
                         transition={{ duration: 0.5, ease: 'easeOut' }}
                       />
@@ -195,21 +202,25 @@ export default function CartDrawer() {
                     {cart.vendor_groups.map((group, groupIdx) => (
                       <div
                         key={groupIdx}
-                        className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs"
+                        className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs"
                       >
                         {/* Vendor Header */}
                         <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
                           <div className="flex items-center gap-2">
-                            <Store className="w-4 h-4 text-emerald-600" />
-                            <span className="text-xs font-extrabold text-slate-800 tracking-wide">
+                            <Store className="w-4 h-4 text-[#059669]" />
+                            <span className="text-xs font-bold text-slate-900 tracking-tight">
                               {group?.vendor?.name || (group as any)?.vendor_name || 'Local Store'}
                             </span>
                           </div>
-                          <span className="text-xs font-semibold text-slate-500">
+                          <span className="text-[11px] font-semibold tabular-nums">
                             {(group?.delivery_fee ?? 0) === 0 ? (
-                              <span className="text-emerald-700 font-bold">{t('common.freeDelivery')}</span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669]">
+                                {t('common.freeDelivery')}
+                              </span>
                             ) : (
-                              t('cart.deliveryLabel', { amount: formatPrice(group.delivery_fee) })
+                              <span className="text-slate-500">
+                                {t('cart.deliveryLabel', { amount: formatPrice(group.delivery_fee) })}
+                              </span>
                             )}
                           </span>
                         </div>
@@ -220,7 +231,7 @@ export default function CartDrawer() {
                             const isUnavailable = !item.product || item.product.in_stock === false;
                             const productName = item.product?.name || (item as any)?.product_name || 'Product';
                             const productUnit = item.product?.unit || 'piece';
-                            const itemImg = item.product?.image_url;
+                            const itemImg = resolveOptionalMediaUrl(item.product?.image_url);
                             const hasValidImg = Boolean(itemImg) && !cartImgErrors[item.id];
                             return (
                               <div
@@ -364,7 +375,7 @@ export default function CartDrawer() {
                           whileTap={{ scale: 0.94 }}
                           type="submit"
                           disabled={couponApplying || !couponCode.trim()}
-                          className="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 disabled:opacity-50 transition-colors cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-[#059669] border border-emerald-200 text-[#059669] hover:text-white font-bold text-xs disabled:opacity-50 transition-colors cursor-pointer"
                         >
                           {couponApplying ? t('common.applying') : t('common.apply')}
                         </motion.button>
@@ -441,20 +452,18 @@ export default function CartDrawer() {
                     <div className="flex justify-between text-slate-600">
                       <span>{t('cart.deliveryCharges')}</span>
                       <span className="tabular-nums font-semibold">
-                        {cart.delivery_fee === 0 ? (
-                          <span className="text-emerald-700 font-bold">{t('common.free')}</span>
-                        ) : (
-                          formatPrice(cart.delivery_fee)
-                        )}
+                        <span className="text-[#16A34A] font-bold">{t('common.free')}</span>
                       </span>
                     </div>
-                    <div className="flex justify-between text-slate-600">
-                      <span className="flex items-center gap-1">
-                        {t('cart.handlingFee')}
-                        <Info className="w-3.5 h-3.5 text-slate-400" />
-                      </span>
-                      <span className="tabular-nums font-semibold text-slate-800">{formatPrice(cart.handling_fee)}</span>
-                    </div>
+                    {cart.handling_fee > 0 && (
+                      <div className="flex justify-between text-slate-600">
+                        <span className="flex items-center gap-1">
+                          {t('cart.handlingFee')}
+                          <Info className="w-3.5 h-3.5 text-slate-400" />
+                        </span>
+                        <span className="tabular-nums font-semibold text-slate-800">{formatPrice(cart.handling_fee)}</span>
+                      </div>
+                    )}
                     {cart.coupon && (
                       <div className="flex justify-between text-emerald-700 font-semibold">
                         <span>{t('cart.couponDiscount', { code: cart.coupon.code })}</span>

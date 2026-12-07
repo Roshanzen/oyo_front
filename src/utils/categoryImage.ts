@@ -110,10 +110,8 @@ export function resolveCategoryImageUrl(category: any): string | null {
 
   // Handle relative media/upload paths
   const backendBase = getBackendBaseUrl();
-  let normalizedPath = candidate;
-  if (!normalizedPath.startsWith('/')) {
-    normalizedPath = `/${normalizedPath}`;
-  }
+  const cleanRel = candidate.replace(/^\/+/, '');
+  const normalizedPath = cleanRel.startsWith('uploads/') ? `/media/${cleanRel}` : `/${cleanRel}`;
 
   // If backend base URL is configured with an origin, prepend it
   if (backendBase) {

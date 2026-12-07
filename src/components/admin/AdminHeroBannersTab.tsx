@@ -188,7 +188,7 @@ export default function AdminHeroBannersTab({
           disabled={loading}
           className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition-colors shrink-0 shadow-2xs"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loading ? 'animate-spin text-[#4F46E5]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loading ? 'animate-spin text-[#059669]' : ''}`} />
           <span>Refresh Banners</span>
         </button>
       </div>
@@ -225,10 +225,10 @@ export default function AdminHeroBannersTab({
                 onClick={() => fileInputRef.current?.click()}
                 className={`relative cursor-pointer rounded-2xl border-2 border-dashed transition-all p-6 text-slate-600 text-center flex flex-col items-center justify-center min-h-[160px] overflow-hidden ${
                   isDragOver
-                    ? 'border-[#4F46E5] bg-indigo-50/50'
+                    ? 'border-[#059669] bg-emerald-50/50'
                     : filePreview
                     ? 'border-[#059669] bg-[#F8FAFC]'
-                    : 'border-slate-300 hover:border-[#4F46E5] bg-[#F8FAFC]'
+                    : 'border-slate-300 hover:border-[#059669] bg-[#F8FAFC]'
                 }`}
               >
                 <input
@@ -289,7 +289,7 @@ export default function AdminHeroBannersTab({
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="e.g. /category/fruits-vegetables or /outlets/fresh"
-                className="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
               />
               <span className="text-[10px] text-slate-500 mt-0.5 block">
                 Customers are redirected here when they click anywhere on this banner slide.
@@ -306,7 +306,7 @@ export default function AdminHeroBannersTab({
                 value={altText}
                 onChange={(e) => setAltText(e.target.value)}
                 placeholder="e.g. Super Savings - Fresh Vegetables Festival"
-                className="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
               />
             </div>
 
@@ -318,7 +318,7 @@ export default function AdminHeroBannersTab({
                 min={0}
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(parseInt(e.target.value) || 0)}
-                className="w-32 h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                className="w-32 h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
               />
               <span className="text-[10px] text-slate-500 mt-0.5 block">
                 Lower numbers display first (e.g., 1 is the opening slide).
@@ -382,7 +382,7 @@ export default function AdminHeroBannersTab({
                     key={banner.id}
                     className={`p-4 rounded-2xl bg-white border shadow-2xs transition-all flex flex-col sm:flex-row items-start sm:items-center gap-4 ${
                       banner.is_active
-                        ? 'border-slate-200/80 hover:border-indigo-300/80'
+                        ? 'border-slate-200/80 hover:border-emerald-300/80'
                         : 'border-slate-200/60 opacity-70 bg-slate-50'
                     }`}
                   >

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, X } from 'lucide-react';
+import { LogOut, Shield, X } from 'lucide-react';
 import { AdminTab } from '../../hooks/useAdminPortal';
 
 export interface AdminNavItem {
@@ -12,6 +12,7 @@ interface AdminSidebarNavProps {
   items: AdminNavItem[];
   activeTab: AdminTab;
   onSelectTab: (tab: AdminTab) => void;
+  onLogout?: () => void;
   onCloseMobile?: () => void;
   isDrawer?: boolean;
 }
@@ -20,6 +21,7 @@ export default function AdminSidebarNav({
   items,
   activeTab,
   onSelectTab,
+  onLogout,
   onCloseMobile,
   isDrawer = false,
 }: AdminSidebarNavProps) {
@@ -33,7 +35,7 @@ export default function AdminSidebarNav({
       {/* Top Brand Header */}
       <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shadow-sm shadow-indigo-600/20 shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#059669] text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 shrink-0">
             <Shield className="w-4.5 h-4.5" />
           </div>
           <div className="min-w-0">
@@ -50,7 +52,7 @@ export default function AdminSidebarNav({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close console menu"
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -60,7 +62,7 @@ export default function AdminSidebarNav({
       {/* Vertically Scrollable Navigation List */}
       <nav
         aria-label="Admin sections"
-        className="flex-1 overflow-y-auto sidebar-scroll px-3 py-3.5 space-y-1"
+        className="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-3 py-3.5 space-y-1"
       >
         {items.map((tab) => {
           const Icon = tab.icon;
@@ -71,9 +73,9 @@ export default function AdminSidebarNav({
               type="button"
               onClick={() => handleSelect(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`w-full rounded-xl px-3.5 py-2.5 text-[13px] flex items-center gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] ${
+              className={`w-full rounded-xl px-3.5 py-2.5 text-[13px] flex items-center gap-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] ${
                 isActive
-                  ? 'bg-[#4F46E5] text-white font-semibold shadow-sm shadow-indigo-600/20'
+                  ? 'bg-[#059669] text-white font-semibold shadow-sm shadow-emerald-600/20'
                   : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
@@ -83,6 +85,23 @@ export default function AdminSidebarNav({
           );
         })}
       </nav>
+
+      {/* Pinned Sidebar Footer Sign Out */}
+      {onLogout && (
+        <div className="mt-auto px-3 pt-2.5 pb-3 border-t border-slate-100 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile?.();
+              onLogout();
+            }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
+          >
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

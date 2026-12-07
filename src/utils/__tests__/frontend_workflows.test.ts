@@ -124,34 +124,34 @@ function calculateCartTotals(items: CartItemCalc[]) {
     return acc + (qty * p);
   }, 0);
 
-  // Nepal marketplace delivery policy: Free over Rs. 499, else Rs. 35
-  const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 35;
-  const vat = Math.round(subtotal * 0.13 * 100) / 100; // 13% VAT
+  // Universal free delivery and 0% tax policy
+  const deliveryFee = 0;
+  const vat = 0;
   const grandTotal = subtotal + deliveryFee + vat;
 
   return { subtotal, deliveryFee, vat, grandTotal, totalItems: safeItems.length };
 }
 
-test('Frontend Cart: computes correct subtotal, 13% VAT, delivery fee, and free delivery threshold', () => {
+test('Frontend Cart: computes correct subtotal, 0% tax, and universal free delivery', () => {
   // Empty cart
   const emptyCart = calculateCartTotals([]);
   assert.equal(emptyCart.subtotal, 0);
   assert.equal(emptyCart.deliveryFee, 0);
   assert.equal(emptyCart.grandTotal, 0);
 
-  // Small order (< 499): 1 item @ 250
+  // Small order (< 499): 1 item @ 250 still has FREE delivery & zero tax
   const smallOrder = calculateCartTotals([{ price: 250, quantity: 1 }]);
   assert.equal(smallOrder.subtotal, 250);
-  assert.equal(smallOrder.deliveryFee, 35);
-  assert.equal(smallOrder.vat, 32.5);
-  assert.equal(smallOrder.grandTotal, 317.5);
+  assert.equal(smallOrder.deliveryFee, 0);
+  assert.equal(smallOrder.vat, 0);
+  assert.equal(smallOrder.grandTotal, 250);
 
   // Large order (>= 499): 2 items @ 300 = 600
   const largeOrder = calculateCartTotals([{ price: 300, quantity: 2 }]);
   assert.equal(largeOrder.subtotal, 600);
-  assert.equal(largeOrder.deliveryFee, 0, 'Orders over Rs 499 qualify for free delivery');
-  assert.equal(largeOrder.vat, 78);
-  assert.equal(largeOrder.grandTotal, 678);
+  assert.equal(largeOrder.deliveryFee, 0);
+  assert.equal(largeOrder.vat, 0);
+  assert.equal(largeOrder.grandTotal, 600);
 });
 
 // ---------------------------------------------------------------------------

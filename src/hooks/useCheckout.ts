@@ -7,12 +7,12 @@ import { useLocationContext } from '../context/LocationContext';
 import { useToastContext } from '../context/ToastContext';
 import { cartService, orderService, paymentService } from '../services';
 import { ActiveCouponItem, PaymentMethod, PendingPaymentChallenge } from '../types';
-import { calculateDistanceInKm } from '../utils';
+import { calculateDistanceInKm, isValidNepalMobile, normalizeNepalPhone } from '../utils';
 
 export function useCheckout() {
   const navigate = useNavigate();
   const { cart, applyCoupon, removeCoupon, refreshCart, setCartDrawerOpen } = useCartContext();
-  const { user, setLoginModalOpen } = useAuthContext();
+  const { user, setUserDirect, setLoginModalOpen } = useAuthContext();
   const { currentAddress, setLocationModalOpen, vendors } = useLocationContext();
   const { showToast } = useToastContext();
   const { language } = useLanguageContext();
@@ -27,6 +27,53 @@ export function useCheckout() {
   const [verifyingPayment, setVerifyingPayment] = useState(false);
   const [validationError, setValidationError] = useState('');
   const [paymentChallenge, setPaymentChallenge] = useState<PendingPaymentChallenge | null>(null);
+  const [deliveryPhone, setDeliveryPhoneState] = useState<string>(() => {
+    const initial =
+      currentAddress?.phone ||
+      (currentAddress as any)?.recipient_phone ||
+      user?.phone ||
+      (user as any)?.phone_number ||
+      '';
+    return normalizeNepalPhone(initial) || '';
+  });
+
+  const setDeliveryPhone = useCallback((nextVal: string) => {
+    setDeliveryPhoneState(nextVal);
+    if (isValidNepalMobile(nextVal)) {
+      setValidationError('');
+    }
+  }, []);
+
+  useEffect(() => {
+    const addrCandidate =
+      normalizeNepalPhone(currentAddress?.phone || (currentAddress as any)?.recipient_phone) || '';
+    const userCandidate =
+      normalizeNepalPhone(user?.phone || (user as any)?.phone_number) || '';
+    const candidate = addrCandidate || userCandidate;
+
+    if (candidate) {
+      setDeliveryPhoneState((prev) => {
+        // Always sync to the newly selected address phone or replace any empty/invalid value
+        if (addrCandidate && prev !== addrCandidate) {
+          return addrCandidate;
+        }
+        return isValidNepalMobile(prev) ? prev : candidate;
+      });
+      setValidationError('');
+    }
+  }, [
+    currentAddress?.id,
+    currentAddress?.phone,
+    (currentAddress as any)?.recipient_phone,
+    user?.phone,
+    (user as any)?.phone_number,
+  ]);
+
+  useEffect(() => {
+    if (isValidNepalMobile(deliveryPhone)) {
+      setValidationError('');
+    }
+  }, [deliveryPhone]);
 
   // Hyperlocal delivery radius verification
   const { maxDistanceKm, maxAllowedExpressKm, isOutsideExpressZone } = useMemo(() => {
@@ -105,18 +152,52 @@ export function useCheckout() {
 
   useEffect(() => {
     async function checkCart() {
+      if (!cart || !Array.isArray(cart.items) || cart.items.length === 0) {
+        setValidationError('');
+        return;
+      }
+      if (isOutsideExpressZone && deliveryOption === 'EXPRESS_12_MINS') {
+        return;
+      }
       try {
-        await orderService.validateCheckout();
+        const cleanPhone =
+          normalizeNepalPhone(deliveryPhone) ||
+          normalizeNepalPhone(currentAddress?.phone || (currentAddress as any)?.recipient_phone) ||
+          normalizeNepalPhone(user?.phone || (user as any)?.phone_number) ||
+          '';
+        await orderService.validateCheckout({
+          delivery_option: deliveryOption,
+          ...(cleanPhone
+            ? {
+                delivery_phone: cleanPhone,
+                phone_number: cleanPhone,
+                ...(currentAddress
+                  ? {
+                      shipping_address: {
+                        ...currentAddress,
+                        phone: cleanPhone,
+                        recipient_phone: cleanPhone,
+                      },
+                    }
+                  : {}),
+              }
+            : {}),
+          ...(cleanPhone && currentAddress?.id ? { address_id: currentAddress.id } : {}),
+          ...(typeof currentAddress?.lat === 'number' && typeof currentAddress?.lng === 'number'
+            ? { latitude: currentAddress.lat, longitude: currentAddress.lng }
+            : {}),
+        });
         setValidationError('');
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Cart validation note';
+        const msg = err instanceof Error ? err.message : 'Unable to validate checkout cart items.';
+        console.warn('[Checkout Validate] 400/validation error:', msg, (err as any)?.data);
         setValidationError(msg);
       }
     }
-    if (cart && cart.items && cart.items.length > 0 && !paymentChallenge) {
+    if (!paymentChallenge) {
       checkCart();
     }
-  }, [cart?.item_count, paymentChallenge]);
+  }, [cart?.item_count, cart?.items?.length, paymentChallenge, deliveryOption, isOutsideExpressZone, currentAddress?.id, deliveryPhone]);
 
   useEffect(() => {
     cartService
@@ -165,15 +246,48 @@ export function useCheckout() {
       return;
     }
 
+    const effectiveRawPhone =
+      deliveryPhone ||
+      currentAddress?.phone ||
+      (currentAddress as any)?.recipient_phone ||
+      user?.phone ||
+      (user as any)?.phone_number ||
+      '';
+    const normalizedPhone = normalizeNepalPhone(effectiveRawPhone);
+    if (!normalizedPhone || !isValidNepalMobile(effectiveRawPhone)) {
+      const phoneErr = 'Please enter a valid 10-digit Nepal mobile number (98XXXXXXXX or 97XXXXXXXX) for delivery.';
+      setValidationError(phoneErr);
+      showToast(phoneErr, 'error');
+      return;
+    }
+
     setSubmittingOrder(true);
     setValidationError('');
 
+    const syncedAddress = {
+      ...currentAddress,
+      phone: normalizedPhone,
+      recipient_phone: normalizedPhone,
+    };
+
     try {
-      await orderService.validateCheckout();
+      await orderService.validateCheckout({
+        delivery_option: deliveryOption,
+        delivery_phone: normalizedPhone,
+        phone_number: normalizedPhone,
+        address_id: currentAddress.id,
+        shipping_address: syncedAddress,
+        ...(typeof currentAddress.lat === 'number' && typeof currentAddress.lng === 'number'
+          ? { latitude: currentAddress.lat, longitude: currentAddress.lng }
+          : {}),
+      });
 
       const newOrder = await orderService.createOrder({
         address_id: currentAddress.id,
-        delivery_address: currentAddress,
+        delivery_address: syncedAddress,
+        shipping_address: syncedAddress,
+        delivery_phone: normalizedPhone,
+        phone_number: normalizedPhone,
         payment_method: paymentMethod,
         delivery_option: deliveryOption,
         notes: orderNotes,
@@ -182,6 +296,13 @@ export function useCheckout() {
 
       if (!newOrder || !newOrder.id) {
         throw new Error('Order creation was not acknowledged by the server. Please check your past orders.');
+      }
+
+      if (!normalizeNepalPhone(user.phone || (user as any).phone_number)) {
+        setUserDirect({
+          ...user,
+          phone: normalizedPhone,
+        });
       }
 
       setCartDrawerOpen(false);
@@ -208,6 +329,7 @@ export function useCheckout() {
       navigate(`/orders/${newOrder.id}`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to place order';
+      console.warn('[Checkout Place Order] Validation/order error:', msg, (err as any)?.data);
       setValidationError(msg);
       showToast(msg, 'error');
     } finally {
@@ -260,6 +382,8 @@ export function useCheckout() {
     cart,
     user,
     currentAddress,
+    deliveryPhone,
+    setDeliveryPhone,
     deliveryOption,
     setDeliveryOption,
     maxDistanceKm,

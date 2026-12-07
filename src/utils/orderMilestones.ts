@@ -22,10 +22,10 @@ export function normalizeOrderStatus(rawStatus?: string): number {
   if (!rawStatus) return 0;
   const s = String(rawStatus).trim().toUpperCase().replace(/[\s-]+/g, '_');
   if (s === 'DELIVERED' || s === 'COMPLETED') return 5;
-  if (s === 'OUT_FOR_DELIVERY' || s === 'SHIPPED' || s === 'DISPATCHED') return 4;
+  if (s === 'OUT_FOR_DELIVERY' || s === 'SHIPPED' || s === 'DISPATCHED' || s === 'EN_ROUTE') return 4;
   if (s === 'READY_FOR_DISPATCH' || s === 'READY_FOR_PICKUP' || s === 'READY_FOR_RIDER_PICKUP') return 3;
-  if (s === 'PACKED' || s === 'PACKED_BY_VENDOR' || s === 'PROCESSING') return 2;
-  if (s === 'CONFIRMED' || s === 'CONFIRMED_BY_VENDOR') return 1;
+  if (s === 'PACKED' || s === 'PACKED_BY_VENDOR' || s === 'PACKING' || s === 'PROCESSING') return 2;
+  if (s === 'CONFIRMED' || s === 'CONFIRMED_BY_VENDOR' || s === 'ACCEPTED') return 1;
   return 0; // PENDING, PLACED, ORDER_PLACED, PENDING_PAYMENT
 }
 

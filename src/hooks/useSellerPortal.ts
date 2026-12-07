@@ -437,7 +437,7 @@ export function useSellerPortal() {
     setCustomLoginError(null);
     if (!customStoreId.trim()) {
       showToast(
-        language === 'ne' ? 'कृपया आफ्नो मर्चेन्ट इमेल वा फोन नम्बर राख्नुहोस्' : 'Please enter your Merchant email or phone number',
+        language === 'ne' ? 'कृपया आफ्नो मर्चेन्ट युजरनेम, इमेल वा फोन नम्बर राख्नुहोस्' : 'Please enter your Merchant username, store ID, email, or phone number',
         'error'
       );
       return;

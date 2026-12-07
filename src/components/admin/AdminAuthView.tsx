@@ -13,7 +13,6 @@ interface AdminAuthViewProps {
   onChangeIdentifier: (v: string) => void;
   onChangePassword: (v: string) => void;
   onSubmit: (e: React.FormEvent) => void;
-  onQuickDemoAdmin: () => void;
   onLogout: () => void;
 }
 
@@ -26,7 +25,6 @@ export default function AdminAuthView({
   onChangeIdentifier,
   onChangePassword,
   onSubmit,
-  onQuickDemoAdmin,
   onLogout,
 }: AdminAuthViewProps) {
   return (
@@ -37,14 +35,14 @@ export default function AdminAuthView({
             <ArrowLeft className="w-4 h-4" />
             <span>{language === 'ne' ? 'स्टोरमा फर्कनुहोस्' : 'Back to Storefront'}</span>
           </Link>
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-[#4F46E5] border border-indigo-200">
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
             RBAC Admin Portal
           </span>
         </div>
 
         <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center mx-auto border border-indigo-100">
+            <div className="w-14 h-14 rounded-2xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center mx-auto border border-[#A7F3D0]">
               <Shield className="w-7 h-7" />
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">OyoPasal Admin Console</h1>
@@ -71,7 +69,7 @@ export default function AdminAuthView({
                 type="text"
                 value={identifier}
                 onChange={(e) => onChangeIdentifier(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors"
               />
             </div>
             <div>
@@ -81,29 +79,17 @@ export default function AdminAuthView({
                 value={password}
                 onChange={(e) => onChangePassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full h-11 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors"
               />
             </div>
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full h-11 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold text-sm shadow-2xs transition-colors cursor-pointer"
+              className="w-full h-11 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-sm shadow-2xs transition-colors cursor-pointer"
             >
               {authLoading ? 'Signing in...' : 'Sign In as Administrator'}
             </button>
           </form>
-
-          <div className="pt-4 border-t border-slate-100">
-            <button
-              type="button"
-              disabled={authLoading}
-              onClick={onQuickDemoAdmin}
-              className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-[#4F46E5] font-semibold text-xs flex items-center justify-center gap-2 border border-slate-200 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>Quick Seeded Admin Access (admin@oyopasal.np)</span>
-            </button>
-          </div>
         </div>
       </div>
     </div>

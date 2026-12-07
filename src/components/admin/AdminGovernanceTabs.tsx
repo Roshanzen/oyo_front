@@ -22,7 +22,7 @@ interface AdminFleetTabProps {
 }
 
 const inputCls =
-  'w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors';
+  'w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors';
 
 export function AdminFleetTab({
   zones,
@@ -58,14 +58,14 @@ export function AdminFleetTab({
             value={zoneName}
             onChange={(e) => setZoneName(e.target.value)}
             placeholder="Zone Name"
-            className="flex-1 h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="flex-1 h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           />
           <input
             required
             value={zoneSlug}
             onChange={(e) => setZoneSlug(e.target.value)}
             placeholder="slug"
-            className="w-28 h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="w-28 h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           />
           <button
             type="submit"
@@ -287,7 +287,7 @@ export function AdminSettingsTab({
         <button
           type="submit"
           disabled={savingSettingKey === 'commission_policy'}
-          className="h-9 px-4 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+          className="h-9 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
         >
           {savingSettingKey === 'commission_policy' ? 'Saving...' : 'Save Commission Policy'}
         </button>
@@ -375,7 +375,7 @@ export function AdminTicketsTab({
           <div key={tkt.id} className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-semibold text-[#4F46E5] tabular-nums">
+                <span className="text-xs font-semibold text-[#059669] tabular-nums">
                   {tkt.ticketNumber} · {tkt.customer_name}
                 </span>
                 <h3 className="text-sm font-bold text-slate-900 mt-0.5">{tkt.subject}</h3>
@@ -386,7 +386,7 @@ export function AdminTicketsTab({
                   await adminService.updateAdminTicket(tkt.id, e.target.value);
                   onRefresh();
                 }}
-                className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
               >
                 <option value="open">Open</option>
                 <option value="in_progress">In Progress</option>
@@ -407,12 +407,12 @@ export function AdminTicketsTab({
                 value={ticketReplyDraft[tkt.id] || ''}
                 onChange={(e) => onChangeReplyDraft(tkt.id, e.target.value)}
                 placeholder="Write admin reply..."
-                className="flex-1 h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                className="flex-1 h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
               />
               <button
                 type="button"
                 onClick={() => onReply(tkt.id)}
-                className="h-9 px-4 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
               >
                 Reply
               </button>
@@ -447,7 +447,7 @@ export function AdminAuditTab({ auditLogs }: AdminAuditTabProps) {
           <tbody className="divide-y divide-slate-100">
             {auditLogs.map((log) => (
               <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
-                <td className="py-2.5 px-3 font-semibold text-[#4F46E5]">{log.action}</td>
+                <td className="py-2.5 px-3 font-semibold text-[#059669]">{log.action}</td>
                 <td className="py-2.5 px-3 text-slate-700 font-medium">{log.actorRole}</td>
                 <td className="py-2.5 px-3 text-slate-500 tabular-nums">
                   {log.entityType} #{log.entityId}

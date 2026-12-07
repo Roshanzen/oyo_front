@@ -7,6 +7,7 @@ import {
   Eye,
   Image as ImageIcon,
   Loader2,
+  Mail,
   MapPin,
   Plus,
   RefreshCw,
@@ -42,6 +43,7 @@ export default function StoreProfileSetupTab() {
   const [storeName, setStoreName] = useState('');
   const [shortDescription, setShortDescription] = useState('');
   const [areaWard, setAreaWard] = useState('');
+  const [notificationEmail, setNotificationEmail] = useState('');
   const [openingTime, setOpeningTime] = useState('09:00');
   const [closingTime, setClosingTime] = useState('21:00');
 
@@ -87,6 +89,7 @@ export default function StoreProfileSetupTab() {
     setStoreName(data.store_name ?? '');
     setShortDescription(data.short_description ?? '');
     setAreaWard(data.area_ward ?? data.address ?? '');
+    setNotificationEmail(data.notification_email ?? '');
     setOpeningTime(data.opening_time ?? '09:00');
     setClosingTime(data.closing_time ?? '21:00');
 
@@ -242,6 +245,7 @@ export default function StoreProfileSetupTab() {
       formData.append('store_name', storeName.trim());
       formData.append('short_description', shortDescription.trim());
       formData.append('area_ward', areaWard.trim());
+      formData.append('notification_email', notificationEmail.trim());
       formData.append('opening_time', openingTime.trim());
       formData.append('closing_time', closingTime.trim());
 
@@ -335,6 +339,7 @@ export default function StoreProfileSetupTab() {
       storeName !== (storeProfile.store_name || '') ||
       shortDescription !== (storeProfile.short_description || '') ||
       areaWard !== (storeProfile.area_ward || storeProfile.address || '') ||
+      notificationEmail !== (storeProfile.notification_email || '') ||
       openingTime !== (storeProfile.opening_time || '09:00') ||
       closingTime !== (storeProfile.closing_time || '21:00') ||
       Boolean(coverBannerFile) ||
@@ -349,6 +354,7 @@ export default function StoreProfileSetupTab() {
     storeName,
     shortDescription,
     areaWard,
+    notificationEmail,
     openingTime,
     closingTime,
     coverBannerFile,
@@ -635,6 +641,33 @@ export default function StoreProfileSetupTab() {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums"
                 />
               </div>
+            </div>
+
+            {/* Optional Order Notification Email */}
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1.5 flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-emerald-600" />
+                <span>
+                  {language === 'ne'
+                    ? 'अर्डर सूचना इमेल (ऐच्छिक)'
+                    : 'Order Notification Email (Optional)'}
+                </span>
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <input
+                  type="email"
+                  value={notificationEmail ?? ''}
+                  onChange={(e) => setNotificationEmail(e.target.value)}
+                  placeholder="e.g. orders@mystore.com (leave blank if not needed)"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <span className="text-[11px] text-slate-500 mt-1 block">
+                {language === 'ne'
+                  ? 'ग्राहकले नयाँ अर्डर गर्दा यही इमेलमा तुरुन्त सूचना आउँछ। लगइन भने सधैं तपाईंको स्टोर युजरनेमबाटै हुन्छ।'
+                  : 'Receive instant email alerts when customers place orders. Your Seller Portal login still uses your Store Username.'}
+              </span>
             </div>
           </div>
 

@@ -54,14 +54,14 @@ export default function AdminOrdersDispatchTab({
               onChange={(e) => onChangeSearch?.(e.target.value)}
               placeholder="Search order #, customer name/email, or store..."
               aria-label="Search orders"
-              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors"
+              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => onChangeStatusFilter?.(e.target.value)}
             aria-label="Filter by order status"
-            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           >
             <option value="ALL">All Order Statuses</option>
             <option value="PENDING_PAYMENT">Pending Payment</option>
@@ -77,7 +77,7 @@ export default function AdminOrdersDispatchTab({
             value={paymentStatusFilter}
             onChange={(e) => onChangePaymentStatusFilter?.(e.target.value)}
             aria-label="Filter by payment status"
-            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+            className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
           >
             <option value="ALL">All Payment Statuses</option>
             <option value="PAID">Paid</option>
@@ -117,16 +117,16 @@ export default function AdminOrdersDispatchTab({
             return (
               <div
                 key={ord.id}
-                className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-[#4F46E5] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] flex items-center justify-center shrink-0">
                     <ShoppingBag className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-bold text-slate-900 tabular-nums">{ord.order_number}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-[#4F46E5] text-[10px] font-bold uppercase tracking-wide">
+                      <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[10px] font-bold uppercase tracking-wide">
                         {ord.status}
                       </span>
                       {ord.delivery_status && ord.delivery_status !== ord.status && (
@@ -162,7 +162,7 @@ export default function AdminOrdersDispatchTab({
                     value={selectedRiderByOrder[ord.id] || riders[0]?.id || ''}
                     onChange={(e) => onSelectRider(ord.id, e.target.value)}
                     disabled={riders.length === 0}
-                    className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] disabled:opacity-50"
+                    className="h-9 px-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] disabled:opacity-50"
                   >
                     {riders.length === 0 ? (
                       <option value="">No active riders</option>

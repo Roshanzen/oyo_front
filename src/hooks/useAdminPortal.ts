@@ -71,7 +71,7 @@ function readAdminTabFromLocation(): AdminTab {
 }
 
 export function useAdminPortal() {
-  const { user, loginCustomer, logoutCustomer, refreshVendors, showToast, formatPrice, language } = useApp();
+  const { adminUser, loginAdmin, logoutAdmin, refreshVendors, showToast, formatPrice, language } = useApp();
 
   const [activeTab, setActiveTabState] = useState<AdminTab>(readAdminTabFromLocation);
 
@@ -224,7 +224,7 @@ export function useAdminPortal() {
   });
   const [savingSettingKey, setSavingSettingKey] = useState<string | null>(null);
 
-  const isAdmin = isUserAdmin(user);
+  const isAdmin = isUserAdmin(adminUser);
 
   const loadTabData = useCallback(async () => {
     if (!isAdmin) return;
@@ -349,20 +349,9 @@ export function useAdminPortal() {
     e.preventDefault();
     setAuthLoading(true);
     try {
-      await loginCustomer({ phone_or_email: identifier.trim(), password });
+      await loginAdmin({ phone_or_email: identifier.trim(), password });
     } catch {
       // toast handled in context
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleQuickDemoAdmin = async () => {
-    setAuthLoading(true);
-    try {
-      await loginCustomer({ phone_or_email: 'admin@oyopasal.np', demo_quick_login: true });
-    } catch {
-      // handled in context
     } finally {
       setAuthLoading(false);
     }
@@ -475,9 +464,11 @@ export function useAdminPortal() {
   };
 
   return {
-    user,
+    user: adminUser,
+    adminUser,
     isAdmin,
-    logoutCustomer,
+    logoutCustomer: logoutAdmin,
+    logoutAdmin,
     showToast,
     formatPrice,
     language,
@@ -599,7 +590,6 @@ export function useAdminPortal() {
     savingSettingKey,
     loadTabData,
     handleAdminLogin,
-    handleQuickDemoAdmin,
     handleUploadAsset,
     handleExportSettlementsCsv,
     handleApproveSeller,

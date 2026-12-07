@@ -110,3 +110,55 @@ test('Onboarding 5: Vendor login modal and auth view omit demo quick login optio
   assert.equal(clean.identifier, 'merchant@store.np');
   assert.equal(clean.password, 'ValidPassword123!');
 });
+
+test('Onboarding 6: Option A username + password store application succeeds without email', () => {
+  const validateOptionAApplication = (data: {
+    fullName: string;
+    username: string;
+    password: string;
+    confirmPassword: string;
+    email?: string;
+    phone: string;
+    businessName: string;
+    completeAddress: string;
+    declarationConfirmed: boolean;
+  }) => {
+    const errors: string[] = [];
+    const uname = data.username.trim().toLowerCase();
+    if (!data.fullName.trim()) errors.push('Full name is required');
+    if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(uname)) errors.push('Valid store username is required');
+    if (!data.password || data.password.length < 6) errors.push('Password must be at least 6 characters');
+    if (data.password !== data.confirmPassword) errors.push('Passwords do not match');
+    if (!data.phone.trim()) errors.push('Phone is required');
+    if (!data.businessName.trim()) errors.push('Business name is required');
+    if (!data.completeAddress.trim()) errors.push('Complete address is required');
+    if (!data.declarationConfirmed) errors.push('Declaration must be confirmed');
+    return { valid: errors.length === 0, errors, normalizedUsername: uname };
+  };
+
+  const ok = validateOptionAApplication({
+    fullName: 'Suman Gurung',
+    username: 'Himalayan_Mart_01',
+    password: 'SecretPassword123',
+    confirmPassword: 'SecretPassword123',
+    email: '',
+    phone: '+977 9801122334',
+    businessName: 'Himalayan Organic Mart',
+    completeAddress: 'Jhamsikhel, Lalitpur',
+    declarationConfirmed: true,
+  });
+  assert.equal(ok.valid, true);
+  assert.equal(ok.normalizedUsername, 'himalayan_mart_01');
+
+  const badUname = validateOptionAApplication({
+    fullName: 'Suman Gurung',
+    username: 'ab',
+    password: 'SecretPassword123',
+    confirmPassword: 'SecretPassword123',
+    phone: '+977 9801122334',
+    businessName: 'Himalayan Organic Mart',
+    completeAddress: 'Jhamsikhel, Lalitpur',
+    declarationConfirmed: true,
+  });
+  assert.equal(badUname.valid, false);
+});

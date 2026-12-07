@@ -24,13 +24,13 @@ export default function ChatDirectOrderCard({
   onConfirmPurchase,
 }: ChatDirectOrderCardProps) {
   return (
-    <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-300/70 space-y-2.5">
+    <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-800">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-[#059669]">
           <Zap className="w-4 h-4 text-amber-500" />
           <span>{language === 'ne' ? 'तुरुन्तै अर्डर सारांश' : 'Direct Purchase to Assigned Address'}</span>
         </div>
-        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">
+        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] tabular-nums">
           ~{preview.estimated_mins} mins
         </span>
       </div>

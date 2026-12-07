@@ -22,22 +22,24 @@ export default function TrackApplicationPage() {
   const { showToast } = useApp();
 
   const [applicationNumber, setApplicationNumber] = useState(searchParams.get('app') || '');
-  const [email, setEmail] = useState(searchParams.get('email') || '');
+  const [identifier, setIdentifier] = useState(
+    searchParams.get('id') || searchParams.get('username') || searchParams.get('email') || ''
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TrackApplicationResponse | null>(null);
 
   const handleTrack = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!applicationNumber.trim() || !email.trim()) {
-      setError('Please provide both your application reference number and registered email.');
+    if (!applicationNumber.trim() || !identifier.trim()) {
+      setError('Please provide both your application reference number and registered username or email.');
       return;
     }
 
     setLoading(true);
     setError(null);
     try {
-      const res = await sellerOnboardingService.trackApplication(applicationNumber.trim(), email.trim().toLowerCase());
+      const res = await sellerOnboardingService.trackApplication(applicationNumber.trim(), identifier.trim().toLowerCase());
       setResult(res.data);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'No application matching these details was found.';
@@ -49,7 +51,7 @@ export default function TrackApplicationPage() {
   };
 
   useEffect(() => {
-    if (searchParams.get('app') && searchParams.get('email')) {
+    if (searchParams.get('app') && (searchParams.get('id') || searchParams.get('username') || searchParams.get('email'))) {
       handleTrack();
     }
   }, []);
@@ -168,14 +170,14 @@ export default function TrackApplicationPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                  Registered Email
+                  Registered Username or Email
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={email ?? ''}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. ramesh@gmail.com"
+                  value={identifier ?? ''}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="e.g. himalayan_mart or ramesh@gmail.com"
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -221,6 +223,11 @@ export default function TrackApplicationPage() {
                       </h2>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         Category: {result.business_category} · Ref: <span className="font-mono">{result.application_number}</span>
+                        {result.username && (
+                          <>
+                            {' '}· Username: <span className="font-mono font-semibold text-emerald-700">@{result.username}</span>
+                          </>
+                        )}
                       </p>
                     </div>
 
@@ -314,14 +321,22 @@ export default function TrackApplicationPage() {
 
             {/* Active Store Login CTA */}
             {result.status === 'ACTIVE' && (
-              <Link
-                to="/seller"
-                className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
-              >
-                <Store className="w-4 h-4" />
-                <span>Go to Vendor Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="space-y-3">
+                {result.username && (
+                  <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 font-medium">
+                    Your store is approved and active! Sign in at <span className="font-bold">/seller</span> using username{' '}
+                    <span className="font-mono font-bold">@{result.username}</span> and your password.
+                  </p>
+                )}
+                <Link
+                  to="/seller"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
+                >
+                  <Store className="w-4 h-4" />
+                  <span>Sign In to Seller Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             )}
           </div>
         )}

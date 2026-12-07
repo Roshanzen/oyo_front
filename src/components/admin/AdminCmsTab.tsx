@@ -57,7 +57,7 @@ interface AdminCmsTabProps {
 }
 
 const inputCls =
-  'w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5] transition-colors';
+  'w-full h-10 px-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] transition-colors';
 
 export default function AdminCmsTab(props: AdminCmsTabProps) {
   const {
@@ -173,7 +173,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
               />
               <div className="flex gap-2 items-center">
                 <label className="h-10 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors">
-                  {uploadingCatImg ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" /> : <Upload className="w-3.5 h-3.5 text-slate-500" />}
+                  {uploadingCatImg ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#059669]" /> : <Upload className="w-3.5 h-3.5 text-slate-500" />}
                   <span>Image</span>
                   <input
                     type="file"
@@ -195,7 +195,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
               </div>
               <button
                 type="submit"
-                className="h-9 px-4 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
               >
                 Add Category
               </button>
@@ -209,13 +209,13 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                       <input
                         value={editCatName}
                         onChange={(e) => setEditCatName(e.target.value)}
-                        className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                        className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                       />
                       <input
                         value={editCatImg}
                         onChange={(e) => setEditCatImg(e.target.value)}
                         placeholder="Image URL"
-                        className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                        className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                       />
                       <div className="flex gap-2">
                         <button
@@ -338,7 +338,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
               />
               <div className="flex gap-2 items-center">
                 <label className="h-10 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors">
-                  {uploadingPromoImg ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" /> : <Upload className="w-3.5 h-3.5 text-slate-500" />}
+                  {uploadingPromoImg ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#059669]" /> : <Upload className="w-3.5 h-3.5 text-slate-500" />}
                   <span>Image</span>
                   <input
                     type="file"
@@ -375,7 +375,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                     type="date"
                     value={promoStartsAt}
                     onChange={(e) => setPromoStartsAt(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                    className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                   />
                 </div>
                 <div>
@@ -384,7 +384,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                     type="date"
                     value={promoEndsAt}
                     onChange={(e) => setPromoEndsAt(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                    className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                   />
                 </div>
               </div>
@@ -420,7 +420,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                             showToast(err instanceof Error ? err.message : 'Unable to update promotion', 'error');
                           }
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#4F46E5] font-semibold hover:bg-indigo-50 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#059669] font-semibold hover:bg-emerald-50 cursor-pointer"
                       >
                         {pr.is_active === false ? 'Enable' : 'Disable'}
                       </button>
@@ -494,7 +494,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
               <select
                 value={couponDiscountType}
                 onChange={(e) => setCouponDiscountType(e.target.value as 'PERCENTAGE' | 'FIXED')}
-                className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
               >
                 <option value="PERCENTAGE">Percentage (%)</option>
                 <option value="FIXED">Fixed Amount (Rs)</option>
@@ -534,7 +534,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                   type="date"
                   value={couponStartsAt}
                   onChange={(e) => setCouponStartsAt(e.target.value)}
-                  className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                  className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                 />
               </div>
               <div>
@@ -543,7 +543,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                   type="date"
                   value={couponExpiresAt}
                   onChange={(e) => setCouponExpiresAt(e.target.value)}
-                  className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/20 focus:border-[#4F46E5]"
+                  className="w-full h-9 px-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                 />
               </div>
             </div>
@@ -571,7 +571,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                         showToast(err instanceof Error ? err.message : 'Unable to update coupon', 'error');
                       }
                     }}
-                    className="font-semibold text-[#4F46E5] hover:underline cursor-pointer shrink-0"
+                    className="font-semibold text-[#059669] hover:underline cursor-pointer shrink-0"
                   >
                     {c.isActive ? 'Disable' : 'Enable'}
                   </button>

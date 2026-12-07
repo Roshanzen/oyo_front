@@ -92,16 +92,16 @@ export default function ShopByCategorySection({
       <div className="w-full px-4 sm:px-6 lg:px-10">
         {/* Section Header: Left Title + Right Link */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 font-display">
+          <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
             Popular Categories
           </h2>
           <Link
             to="/categories"
-            className="text-sm font-semibold text-[#059669] hover:text-[#047857] inline-flex items-center gap-1 transition-colors"
+            className="text-xs sm:text-sm font-semibold text-[#059669] hover:text-[#047857] hover:underline inline-flex items-center gap-1 transition-colors"
             title="Explore All Categories"
           >
             <span>Explore All Categories</span>
-            <span aria-hidden="true">&rsaquo;</span>
+            <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
 
@@ -173,7 +173,7 @@ export default function ShopByCategorySection({
                   className="group flex flex-col items-center text-center cursor-pointer select-none"
                 >
                   {/* Square Image Tile */}
-                  <div className="w-full aspect-square rounded-2xl bg-[#F3F4F6] p-3 flex items-center justify-center overflow-hidden border border-transparent group-hover:border-emerald-200 group-hover:bg-emerald-50/40 transition-all">
+                  <div className="w-full aspect-square rounded-2xl bg-[#F3F4F6] p-3 flex items-center justify-center overflow-hidden border border-slate-200/80 shadow-2xs group-hover:border-emerald-300/80 group-hover:bg-emerald-50/40 transition-all">
                     {hasValidImage ? (
                       <img
                         src={uploadedSrc!}
@@ -194,10 +194,15 @@ export default function ShopByCategorySection({
                     )}
                   </div>
 
-                  {/* Centered Category Title */}
-                  <span className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-800 group-hover:text-[#059669] leading-snug line-clamp-2 max-w-[115px]">
+                  {/* Centered Category Title & Live Item Count */}
+                  <span className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-[#059669] leading-snug line-clamp-2 max-w-[115px] tracking-tight">
                     {displayName}
                   </span>
+                  {typeof (cat as any).product_count === 'number' && (cat as any).product_count > 0 && (
+                    <span className="text-[11px] font-medium text-slate-400 tabular-nums mt-0.5">
+                      {(cat as any).product_count} items
+                    </span>
+                  )}
                 </div>
               );
             })}

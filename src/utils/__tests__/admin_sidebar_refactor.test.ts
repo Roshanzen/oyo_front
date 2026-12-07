@@ -35,7 +35,7 @@ test('Admin Console Refactor 1: Uses unified Ezeyhostel Light Mode two-column la
   );
 });
 
-test('Admin Console Refactor 2: Clean sidebar navigation focused on 15 sections without duplicate footer buttons', () => {
+test('Admin Console Refactor 2: Emerald sidebar navigation with pinned Sign Out footer and cleaned top header', () => {
   const adminPage = fs.readFileSync(adminPagePath, 'utf-8');
   const sidebarNav = fs.readFileSync(sidebarNavPath, 'utf-8');
 
@@ -43,16 +43,16 @@ test('Admin Console Refactor 2: Clean sidebar navigation focused on 15 sections 
   assert.ok(sidebarNav.includes('Governance &amp; Operations'), 'Sidebar header must display Governance & Operations');
   assert.ok(
     sidebarNav.includes('p-4 border-b border-slate-100'),
-    'Sidebar header must match Ezeyhostel light spacing and border'
+    'Sidebar header must match unified light spacing and border'
   );
   assert.ok(
-    sidebarNav.includes('flex-1 overflow-y-auto sidebar-scroll px-3 py-3.5 space-y-1'),
-    'Sidebar navigation list must use compact vertical scrollable spacing'
+    sidebarNav.includes('flex-1 min-h-0 overflow-y-auto sidebar-scroll px-3 py-3.5 space-y-1'),
+    'Sidebar navigation list must use compact vertical scrollable spacing with min-h-0'
   );
   assert.ok(
     sidebarNav.includes('rounded-xl px-3.5 py-2.5 text-[13px] flex items-center gap-3') &&
-      sidebarNav.includes('bg-[#4F46E5] text-white font-semibold shadow-sm shadow-indigo-600/20'),
-    'Active nav item styling must use Ezeyhostel #4F46E5 indigo pill'
+      sidebarNav.includes('bg-[#059669] text-white font-semibold shadow-sm shadow-emerald-600/20'),
+    'Active nav item styling must use OyoPasal #059669 emerald green pill'
   );
   assert.ok(
     sidebarNav.includes('font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'),
@@ -81,15 +81,17 @@ test('Admin Console Refactor 2: Clean sidebar navigation focused on 15 sections 
     assert.ok(adminPage.includes(`id: ${id}`), `Admin navigation must include section ${id}`);
   }
 
-  // No duplicate footer action buttons in sidebar
+  // Pinned Sign Out footer inside sidebar, no header-only actions duplicated in sidebar
   assert.equal(sidebarNav.includes('Fleet &amp; Delivery Console'), false);
   assert.equal(sidebarNav.includes('Manage Categories'), false);
   assert.equal(sidebarNav.includes('Storefront'), false);
-  assert.equal(sidebarNav.includes('Sign Out'), false);
+  assert.ok(sidebarNav.includes('Sign Out') && sidebarNav.includes('text-rose-600'), 'Sidebar footer must render Sign Out button');
 
-  // Action bar preserved cleanly in Top Console Header Card
+  // Top header keeps Fleet & Delivery Console, Manage Categories, Refresh, and removes Storefront & Sign Out
   assert.ok(adminPage.includes('to="/admin/fleet"') && adminPage.includes('Manage Categories'));
-  assert.ok(adminPage.includes('Live PostgreSQL Governance') && adminPage.includes('Sign Out'));
+  assert.ok(adminPage.includes('Live PostgreSQL Governance'));
+  assert.equal(adminPage.includes('>Storefront<'), false, 'Storefront link must be removed from Admin top header');
+  assert.equal(adminPage.includes('<span>Sign Out</span>'), false, 'Sign Out button must be moved out of Admin top header');
   assert.equal(
     adminPage.includes('text-lg sm:text-2xl font-extrabold text-white truncate'),
     false,
@@ -159,7 +161,7 @@ test('Admin Console Refactor 6: Ezeyhostel KPI cards, Date Range Filter Bar, and
   assert.ok(overviewSrc.includes('Date Range Filter'), 'Overview must include Date Range Filter bar');
   assert.ok(overviewSrc.includes('tabular-nums') && overviewSrc.includes('font-mono'), 'Overview numeric values must use font-mono tabular-nums');
   assert.equal(overviewSrc.includes('uppercase'), false, 'Overview labels must eliminate all-caps micro-labels');
-  assert.ok(overviewSrc.includes('AreaChart') && overviewSrc.includes('stroke="#4F46E5"'), 'Revenue trend must render indigo AreaChart');
+  assert.ok(overviewSrc.includes('AreaChart') && overviewSrc.includes('stroke="#059669"'), 'Revenue trend must render emerald #059669 AreaChart');
   assert.ok(overviewSrc.includes('PostgreSQL Live'), 'Revenue trend header must display PostgreSQL Live badge');
   for (const title of [
     'Total GMV',
@@ -192,7 +194,7 @@ test('Admin Console Refactor 7: All Admin Console tabs enforce unified Ezeyhoste
     'src/components/admin/AdminAuthView.tsx',
   ];
 
-  const forbidden = /\b(?:dark:[^\s"'`]+|bg-slate-900(?!\/)|bg-slate-950(?!\/)|bg-\[#0F172A\]|bg-\[#0B0F19\]|bg-\[#161E31\]|bg-\[#1B2232\]|bg-emerald-950|bg-rose-950|bg-indigo-950|bg-amber-950)\b/;
+  const forbidden = /\b(?:dark:[^\s"'`]+|bg-slate-900(?!\/)|bg-slate-950(?!\/)|bg-\[#0F172A\]|bg-\[#0B0F19\]|bg-\[#161E31\]|bg-\[#1B2232\]|bg-emerald-950|bg-rose-950|bg-indigo-950|bg-amber-950|indigo-|violet-|purple-|#4F46E5|#6366F1)\b/;
 
   for (const relPath of adminFiles) {
     const src = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf-8');

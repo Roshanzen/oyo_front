@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Advertisement } from '../../types';
 import { useApp } from '../../context';
 import { useHeroBanners, useHomeData } from '../../hooks';
-import { isExternalHttpUrl } from '../../utils';
+import { isExternalHttpUrl, resolveOptionalMediaUrl } from '../../utils';
 import PromotionalCarousel from '../../components/common/PromotionalCarousel';
 import ProductSection from '../../components/common/ProductSection';
 import ShopByCategorySection from '../../components/home/ShopByCategorySection';
@@ -135,9 +135,9 @@ export default function HomePage() {
       {/* Empty Catalog State */}
       {!loading && !error && products.length === 0 && (
         <div className="w-full px-4 sm:px-6 lg:px-10 py-10">
-          <div className="p-10 rounded-3xl bg-white border border-slate-200 text-center space-y-2">
-            <h3 className="text-lg font-bold text-slate-900">No active products available</h3>
-            <p className="text-sm text-slate-500">
+          <div className="p-8 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-center space-y-2">
+            <h3 className="text-base font-extrabold text-slate-900 tracking-tight">No active products available</h3>
+            <p className="text-xs sm:text-sm text-slate-500">
               Check back shortly or browse active categories once sellers publish items.
             </p>
           </div>
@@ -168,7 +168,7 @@ export default function HomePage() {
         initialLoading={loading}
       />
 
-      {/* Mid-page Dynamic Advertisements */}
+      {/* Mid-page Dynamic Advertisements — Ezeyhostel Hero Emerald Card Hierarchy */}
       {midAds.length > 0 && (
         <section className="w-full px-4 sm:px-6 lg:px-10 py-4">
           <div className={`grid grid-cols-1 ${midAds.length > 1 ? 'md:grid-cols-2' : ''} gap-4`}>
@@ -183,30 +183,29 @@ export default function HomePage() {
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.99 }}
                   onClick={() => handleAdClick(ad)}
-                  className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white text-left min-h-[150px] flex items-center p-6 group cursor-pointer shadow-sm"
+                  className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] text-white text-left min-h-[156px] flex items-center justify-between gap-4 p-5 sm:p-6 group cursor-pointer shadow-md"
                 >
-                  {ad.image_url && !brokenImages[adKey] && (
+                  {resolveOptionalMediaUrl(ad.image_url) && !brokenImages[adKey] && (
                     <img
-                      src={ad.image_url}
+                      src={resolveOptionalMediaUrl(ad.image_url)!}
                       alt={titleText}
                       referrerPolicy="no-referrer"
                       onError={() => markBrokenImage(adKey)}
-                      className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition-transform duration-500"
+                      className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-overlay group-hover:scale-105 transition-transform duration-500"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
                   <div className="relative z-10 max-w-lg">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/20 border border-amber-400/30 px-2.5 py-0.5 rounded-full mb-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-white/15 backdrop-blur-xs px-3 py-1 rounded-full mb-2.5">
                       <Megaphone className="w-3 h-3" />
                       <span>Featured Spotlight</span>
                     </span>
-                    <h3 className="text-lg sm:text-xl font-extrabold text-white">{titleText}</h3>
-                    {subText && <p className="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-2">{subText}</p>}
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#059669] mt-3 group-hover:translate-x-0.5 transition-transform">
-                      <span>Explore Offer</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
+                    <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">{titleText}</h3>
+                    {subText && <p className="text-xs sm:text-sm text-emerald-50/90 mt-1 line-clamp-2">{subText}</p>}
                   </div>
+                  <span className="relative z-10 hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-sm shrink-0">
+                    <span>Explore Offer</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </motion.button>
               );
             })}
@@ -264,23 +263,26 @@ export default function HomePage() {
                   type="button"
                   whileHover={{ y: -2 }}
                   onClick={() => handleAdClick(ad)}
-                  className="relative overflow-hidden rounded-3xl border border-emerald-200 bg-emerald-50 text-left min-h-[130px] flex items-center justify-between p-6 sm:p-8 group cursor-pointer shadow-sm"
+                  className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] text-white text-left min-h-[140px] flex items-center justify-between gap-4 p-5 sm:p-6 group cursor-pointer shadow-md"
                 >
-                  {ad.image_url && !brokenImages[adKey] && (
+                  {resolveOptionalMediaUrl(ad.image_url) && !brokenImages[adKey] && (
                     <img
-                      src={ad.image_url}
+                      src={resolveOptionalMediaUrl(ad.image_url)!}
                       alt={titleText}
                       referrerPolicy="no-referrer"
                       onError={() => markBrokenImage(adKey)}
-                      className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:scale-105 transition-transform duration-500"
+                      className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-overlay group-hover:scale-105 transition-transform duration-500"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-950 via-emerald-950/85 to-transparent" />
                   <div className="relative z-10 max-w-2xl">
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-white">{titleText}</h3>
-                    {subText && <p className="text-sm text-emerald-100/90 mt-1">{subText}</p>}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/15 backdrop-blur-xs rounded-full px-3 py-1 mb-2 text-white">
+                      <Sparkles className="w-3 h-3" />
+                      <span>Express Delivery in 25 mins</span>
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">{titleText}</h3>
+                    {subText && <p className="text-xs sm:text-sm text-emerald-50/90 mt-1">{subText}</p>}
                   </div>
-                  <div className="relative z-10 hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm shrink-0">
+                  <div className="relative z-10 hidden sm:flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-sm shrink-0">
                     <span>Shop Now</span>
                     <ArrowRight className="w-4 h-4" />
                   </div>
@@ -292,18 +294,18 @@ export default function HomePage() {
       )}
 
       {/* 8. Popular Nearby Vendors */}
-      <section className="py-6 sm:py-8 bg-white border-t border-slate-200/80 transition-colors duration-200 select-none">
+      <section className="py-6 sm:py-8 bg-[#F8FAFC] border-t border-slate-200/80 transition-colors duration-200 select-none">
         <div className="w-full px-4 sm:px-6 lg:px-10">
           <div className="flex items-end justify-between mb-4 sm:mb-5">
             <div>
-              <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-bold mb-1">
-                <Store className="w-4 h-4" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold mb-1.5">
+                <Store className="w-3.5 h-3.5" />
                 <span>{t('home.hyperlocalBadge')}</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 font-display">
+              </span>
+              <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
                 {t('home.nearbyVendorsTitle')}
               </h2>
-              <p className="text-sm text-slate-500 mt-0.5">
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 {t('home.nearbyVendorsSub')}
               </p>
             </div>
@@ -313,11 +315,11 @@ export default function HomePage() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => setVendorMapOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:border-emerald-300 text-[#059669] border border-slate-200/80 transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
               >
-                <MapPin className="w-4 h-4 text-emerald-600" />
+                <MapPin className="w-4 h-4 text-[#059669]" />
                 <span>{t('home.exploreMaps')}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </motion.button>
 
               {/* Desktop Navigation Arrows */}
@@ -327,9 +329,9 @@ export default function HomePage() {
                   onClick={() => handleVendorScroll('left')}
                   disabled={!canVendorScrollLeft}
                   aria-label="Scroll vendors left"
-                  className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
+                  className={`w-8 h-8 rounded-full border bg-white flex items-center justify-center transition-all ${
                     canVendorScrollLeft
-                      ? 'border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-emerald-500 cursor-pointer shadow-xs'
+                      ? 'border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-emerald-300 cursor-pointer shadow-2xs'
                       : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
                   }`}
                 >
@@ -340,9 +342,9 @@ export default function HomePage() {
                   onClick={() => handleVendorScroll('right')}
                   disabled={!canVendorScrollRight}
                   aria-label="Scroll vendors right"
-                  className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
+                  className={`w-8 h-8 rounded-full border bg-white flex items-center justify-center transition-all ${
                     canVendorScrollRight
-                      ? 'border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-emerald-500 cursor-pointer shadow-xs'
+                      ? 'border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-emerald-300 cursor-pointer shadow-2xs'
                       : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
                   }`}
                 >
@@ -360,7 +362,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => handleVendorScroll('left')}
                 aria-label="Scroll vendors left"
-                className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-emerald-600 transition-all cursor-pointer"
+                className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-[#059669] transition-all cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -372,7 +374,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => handleVendorScroll('right')}
                 aria-label="Scroll vendors right"
-                className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-emerald-600 transition-all cursor-pointer"
+                className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-[#059669] transition-all cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -388,66 +390,69 @@ export default function HomePage() {
                 return (
                   <motion.div
                     key={vendor.id}
-                    whileHover={{ y: -4, transition: { duration: 0.18 } }}
-                    whileTap={{ scale: 0.98 }}
+                    whileHover={{ y: -3, transition: { duration: 0.18 } }}
+                    whileTap={{ scale: 0.985 }}
                     onClick={() => navigate(`/stores/${vendor.slug || vendor.id}`)}
-                    className="w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px] shrink-0 snap-start rounded-2xl border border-slate-200/90 hover:border-emerald-300 p-4 transition-colors hover:shadow-lg cursor-pointer bg-slate-50/50 hover:bg-white group flex flex-col justify-between"
+                    className="w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px] shrink-0 snap-start p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
                   >
                     <div>
-                      <div className="relative h-36 rounded-xl overflow-hidden mb-3 bg-slate-200">
-                        {vendor.image && !brokenImages[vImgKey] ? (
+                      <div className="relative h-32 rounded-xl overflow-hidden mb-3 bg-[#F8FAFC] border border-slate-100">
+                        {resolveOptionalMediaUrl(vendor.image) && !brokenImages[vImgKey] ? (
                           <img
-                            src={vendor.image}
+                            src={resolveOptionalMediaUrl(vendor.image)!}
                             alt={vendor.name}
                             referrerPolicy="no-referrer"
                             onError={() => markBrokenImage(vImgKey)}
-                            className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-emerald-50 border-b border-emerald-100 flex items-center justify-center">
+                          <div className="w-full h-full bg-emerald-50 flex items-center justify-center">
                             <Store className="w-8 h-8 text-[#059669]" />
                           </div>
                         )}
-                        <div className="absolute top-2 right-2 bg-white/95 backdrop-blur-xs text-slate-900 text-xs font-bold px-2.5 py-0.5 rounded-md flex items-center gap-1 shadow-xs border border-slate-100">
-                          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                          <span>{vendor.rating}</span>
+                      </div>
+
+                      <div className="flex items-center gap-3 mb-2.5">
+                        <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] font-bold flex items-center justify-center shrink-0 text-sm">
+                          {(vendor.name || 'S').charAt(0).toUpperCase()}
                         </div>
-                        <div className="absolute bottom-2 left-2 bg-white backdrop-blur-xs text-slate-900 text-xs font-semibold px-2.5 py-0.5 rounded-md flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-[#059669]" />
-                          <span>{vDist.etaText}</span>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#059669] transition-colors truncate tracking-tight">
+                            {vendor.name}
+                          </h3>
+                          <p className="text-xs text-slate-500 truncate">
+                            {vendor.location || vendor.area}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-extrabold text-base text-slate-900 group-hover:text-emerald-700 transition-colors truncate">
-                          {vendor.name}
-                        </h3>
+                      <div className="flex items-center flex-wrap gap-1.5 mb-2.5">
                         {vendor.verified && (
-                          <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 ml-1" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Verified Store</span>
+                          </span>
                         )}
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-sm text-emerald-700 font-semibold mb-2">
-                        <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>
-                          {t('home.distanceAwayFrom', {
-                            dist: vDist.distanceText,
-                            area: currentAddress?.area ? currentAddress.area.split(',')[0] : t('home.you')
-                          })}
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold tabular-nums">
+                          <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                          <span>{vendor.rating}</span>
                         </span>
                       </div>
 
-                      <p className="text-xs text-slate-400 truncate mb-2.5">
-                        {vendor.location || vendor.area}
-                      </p>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium tabular-nums mb-2.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+                        <span className="truncate">
+                          {vDist.distanceText} · {vDist.etaText}
+                        </span>
+                      </div>
                     </div>
 
-                    {vendor.tags && (
-                      <div className="flex flex-wrap gap-1.5 mt-auto pt-1">
-                        {vendor.tags.map((tag, idx) => (
+                    {vendor.tags && vendor.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-auto pt-2 border-t border-slate-100">
+                        {vendor.tags.slice(0, 3).map((tag, idx) => (
                           <span
                             key={idx}
-                            className="text-xs font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-md"
+                            className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold"
                           >
                             {tag}
                           </span>

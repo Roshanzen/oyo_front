@@ -140,7 +140,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function AdminFleetConsolePage() {
-  const { user, loginCustomer, logoutCustomer, showToast, formatPrice, language } = useApp();
+  const { adminUser, loginAdmin, logoutAdmin, showToast, formatPrice, language } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSec = (searchParams.get('section') as FleetSection) || 'dashboard';
   const [section, setSection] = useState<FleetSection>(initialSec);
@@ -203,7 +203,7 @@ export default function AdminFleetConsolePage() {
   const [modalAppId, setModalAppId] = useState<string | null>(null);
   const [modalAssignmentId, setModalAssignmentId] = useState<string | null>(null);
 
-  const isAdmin = isUserAdmin(user);
+  const isAdmin = isUserAdmin(adminUser);
 
   const navigateSection = (sec: FleetSection, extraStatus?: string) => {
     setSection(sec);
@@ -333,7 +333,7 @@ export default function AdminFleetConsolePage() {
   if (!isAdmin) {
     return (
       <AdminAuthView
-        user={user}
+        user={adminUser}
         language={language}
         identifier={identifier}
         password={password}
@@ -344,7 +344,7 @@ export default function AdminFleetConsolePage() {
           e.preventDefault();
           setAuthLoading(true);
           try {
-            await loginCustomer({ phone_or_email: identifier.trim(), password });
+            await loginAdmin({ phone_or_email: identifier.trim(), password });
           } catch {
             // handled by toast
           } finally {
@@ -354,7 +354,7 @@ export default function AdminFleetConsolePage() {
         onQuickDemoAdmin={async () => {
           showToast('Please enter administrator credentials to sign in.', 'info');
         }}
-        onLogout={logoutCustomer}
+        onLogout={logoutAdmin}
       />
     );
   }
@@ -446,7 +446,7 @@ export default function AdminFleetConsolePage() {
               <span className="text-[#009640] ml-1">PASAL</span> · Fleet & Delivery Operations
             </h1>
             <p className="text-[11px] text-slate-500">
-              {user?.full_name} ({user?.email}) · Live Multi-Vendor Dispatch
+              {adminUser?.full_name} ({adminUser?.email}) · Live Multi-Vendor Dispatch
             </p>
           </div>
         </div>
@@ -469,7 +469,7 @@ export default function AdminFleetConsolePage() {
           </button>
           <button
             type="button"
-            onClick={logoutCustomer}
+            onClick={logoutAdmin}
             className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -541,7 +541,7 @@ export default function AdminFleetConsolePage() {
                         key={card.label}
                         type="button"
                         onClick={card.onClick}
-                        className="text-left p-4 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200/80 hover:border-indigo-300 transition-colors cursor-pointer"
+                        className="text-left p-4 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200/80 hover:border-emerald-300 transition-colors cursor-pointer"
                       >
                         <p className="text-[11px] font-bold text-slate-500">{card.label}</p>
                         <p className={`text-2xl font-extrabold mt-1 tabular-nums ${card.color}`}>{card.val}</p>

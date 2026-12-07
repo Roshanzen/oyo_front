@@ -30,6 +30,8 @@ export interface RequestOptions extends RequestInit {
   bypassCache?: boolean;
   skipAuth?: boolean;
   silent401?: boolean;
+  authScope?: 'customer' | 'seller' | 'admin';
+  _retriedAfterRefresh?: boolean;
 }
 
 interface CacheEntry {
@@ -56,10 +58,13 @@ function getOrCreateSessionKey(): string {
 
 class HttpClient {
   private token: string | null = null;
+  private refreshToken: string | null = null;
   private sellerToken: string | null = null;
+  private adminToken: string | null = null;
   private unauthorizedHandler: ((isSellerRequest: boolean) => void) | null = null;
   private inFlightRequests = new Map<string, Promise<unknown>>();
   private memoryCache = new Map<string, CacheEntry>();
+  private refreshPromise: Promise<string | null> | null = null;
 
   constructor() {
     const savedToken = safeStorage.get(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
@@ -68,7 +73,9 @@ class HttpClient {
       safeStorage.remove(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
       safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_LOGGED_IN);
     }
+    this.refreshToken = safeStorage.get(APP_CONFIG.STORAGE_KEYS.CUSTOMER_REFRESH_TOKEN);
     this.sellerToken = safeStorage.get(APP_CONFIG.STORAGE_KEYS.SELLER_TOKEN);
+    this.adminToken = safeStorage.get(APP_CONFIG.STORAGE_KEYS.ADMIN_TOKEN);
   }
 
   onUnauthorized(handler: (isSellerRequest: boolean) => void) {
@@ -92,9 +99,77 @@ class HttpClient {
 
   clearToken() {
     this.token = null;
+    this.refreshToken = null;
     this.clearCache();
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_AUTH);
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_REFRESH_TOKEN);
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_USER);
+  }
+
+  setRefreshToken(refresh: string) {
+    this.refreshToken = refresh;
+    safeStorage.set(APP_CONFIG.STORAGE_KEYS.CUSTOMER_REFRESH_TOKEN, refresh);
+  }
+
+  getRefreshToken(): string | null {
+    if (!this.refreshToken) {
+      this.refreshToken = safeStorage.get(APP_CONFIG.STORAGE_KEYS.CUSTOMER_REFRESH_TOKEN);
+    }
+    return this.refreshToken;
+  }
+
+  clearRefreshToken() {
+    this.refreshToken = null;
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_REFRESH_TOKEN);
+  }
+
+  private async tryRefreshCustomerToken(): Promise<string | null> {
+    if (this.refreshPromise) {
+      return this.refreshPromise;
+    }
+    const currentRefresh = this.getRefreshToken();
+    if (!currentRefresh) {
+      return null;
+    }
+
+    this.refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${ENVIRONMENT.API_BASE_URL}/auth/token/refresh/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({ refresh: currentRefresh }),
+        });
+        if (!res.ok) {
+          return null;
+        }
+        const json = (await res.json()) as {
+          access?: string;
+          token?: string;
+          refresh?: string;
+          tokens?: { access?: string; refresh?: string };
+        };
+        const nextAccess = json?.access || json?.token || json?.tokens?.access;
+        const nextRefresh = json?.refresh || json?.tokens?.refresh;
+        if (!nextAccess) {
+          return null;
+        }
+        this.setToken(nextAccess);
+        if (nextRefresh) {
+          this.setRefreshToken(nextRefresh);
+        }
+        return nextAccess;
+      } catch {
+        return null;
+      } finally {
+        this.refreshPromise = null;
+      }
+    })();
+
+    return this.refreshPromise;
   }
 
   setSellerToken(token: string) {
@@ -118,16 +193,42 @@ class HttpClient {
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.VENDOR_AUTH);
   }
 
+  setAdminToken(token: string) {
+    this.adminToken = token;
+    this.clearCache();
+    safeStorage.set(APP_CONFIG.STORAGE_KEYS.ADMIN_TOKEN, token);
+  }
+
+  getAdminToken(): string | null {
+    if (!this.adminToken) {
+      this.adminToken = safeStorage.get(APP_CONFIG.STORAGE_KEYS.ADMIN_TOKEN);
+    }
+    return this.adminToken;
+  }
+
+  clearAdminToken() {
+    this.adminToken = null;
+    this.clearCache();
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.ADMIN_TOKEN);
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.ADMIN_SESSION);
+  }
+
   clearAllAuth() {
     this.token = null;
+    this.refreshToken = null;
     this.sellerToken = null;
+    this.adminToken = null;
     this.clearCache();
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.AUTH_TOKEN);
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_AUTH);
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_REFRESH_TOKEN);
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_USER);
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.CUSTOMER_LOGGED_IN);
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.SELLER_TOKEN);
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.VENDOR_AUTH);
     safeStorage.remove(APP_CONFIG.STORAGE_KEYS.SELLER_SESSION);
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.ADMIN_TOKEN);
+    safeStorage.remove(APP_CONFIG.STORAGE_KEYS.ADMIN_SESSION);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('auth:token-expired'));
     }
@@ -155,10 +256,32 @@ class HttpClient {
 
     const token = this.getToken();
     const sellerToken = this.getSellerToken();
-    const effectiveToken = useSellerTokenIfAvailable
-      ? sellerToken
-      : token;
-    const usedSellerToken = Boolean(useSellerTokenIfAvailable && effectiveToken);
+    const adminToken = this.getAdminToken();
+
+    const isAdminContextPath =
+      typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+    const isAdminEndpoint =
+      endpoint.startsWith('/admin/') ||
+      endpoint.startsWith('/seller/admin/') ||
+      endpoint.startsWith('/delivery/admin/') ||
+      (isAdminContextPath &&
+        !endpoint.startsWith('/auth/register') &&
+        !endpoint.startsWith('/auth/login'));
+
+    const wantsAdminToken =
+      options.authScope === 'admin' ||
+      (!useSellerTokenIfAvailable &&
+        options.authScope !== 'customer' &&
+        isAdminEndpoint &&
+        Boolean(adminToken));
+
+    const effectiveToken = wantsAdminToken
+      ? adminToken
+      : useSellerTokenIfAvailable || options.authScope === 'seller'
+        ? sellerToken
+        : token;
+    const usedSellerToken = Boolean(!wantsAdminToken && (useSellerTokenIfAvailable || options.authScope === 'seller') && effectiveToken);
+    const usedAdminToken = Boolean(wantsAdminToken && effectiveToken);
 
     // Ensure public registration and unauthenticated endpoints NEVER attach stale/expired tokens
     const isPublicEndpoint =
@@ -325,16 +448,36 @@ class HttpClient {
           }
 
           if (response.status === 401) {
+            if (
+              !usedAdminToken &&
+              !usedSellerToken &&
+              !isPublicEndpoint &&
+              !endpoint.includes('/auth/token/refresh') &&
+              !options._retriedAfterRefresh &&
+              this.getRefreshToken()
+            ) {
+              const refreshed = await this.tryRefreshCustomerToken();
+              if (refreshed) {
+                return this.request<T>(
+                  endpoint,
+                  { ...options, dedupe: false, bypassCache: true, _retriedAfterRefresh: true },
+                  useSellerTokenIfAvailable
+                );
+              }
+            }
+
             // Automatically clear expired auth tokens from localStorage when token_not_valid occurs
             if (isTokenNotValid || effectiveToken) {
-              if (usedSellerToken) {
+              if (usedAdminToken) {
+                this.clearAdminToken();
+              } else if (usedSellerToken) {
                 this.clearSellerToken();
               } else {
                 this.clearToken();
               }
             }
 
-            if (this.unauthorizedHandler) {
+            if (this.unauthorizedHandler && !usedAdminToken) {
               this.unauthorizedHandler(usedSellerToken);
             }
 

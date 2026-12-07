@@ -74,7 +74,7 @@ export function AdminPaymentsTab({ paymentsList, loading, formatPrice }: AdminPa
                   <td className="py-3 px-3 font-semibold text-slate-900 tabular-nums">{pay.order_number}</td>
                   <td className="py-3 px-3 text-slate-600">{pay.customer_name}</td>
                   <td className="py-3 px-3">
-                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-[#4F46E5]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-semibold text-[#059669]">
                       {pay.method}
                     </span>
                   </td>
@@ -124,7 +124,7 @@ export function AdminRefundsTab({ refunds, formatPrice, onRefresh, showToast }: 
         refunds.map((rf) => (
           <div
             key={rf.id}
-            className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-indigo-300/80 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -234,7 +234,7 @@ export function AdminSettlementsTab({
                 showToast(`Settlement generated for ${vb.vendor_name}`, 'success');
                 onRefresh();
               }}
-              className="px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-40 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer shrink-0"
+              className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-40 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer shrink-0"
             >
               Generate Payout
             </button>

@@ -5,6 +5,7 @@ import { useDebounce } from '../../../hooks';
 import { translateCategoryName, TranslatorFn } from '../../../i18n';
 import { productService } from '../../../services';
 import { AutocompleteCategory, AutocompleteSuggestion, Language } from '../../../types';
+import { resolveMediaUrl, handleMediaImageError } from '../../../utils';
 
 interface HeaderSearchBarProps {
   language: Language;
@@ -167,12 +168,10 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <img
-                        src={item.image_url}
+                        src={resolveMediaUrl(item.image_url)}
                         alt={item.name}
                         referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).style.display = 'none';
-                        }}
+                        onError={handleMediaImageError}
                         className="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0"
                       />
                       <div className="min-w-0">

@@ -101,7 +101,7 @@ export default function SellerAuthView({
 
               {customLoginErrorCode === 'APPLICATION_PENDING_REVIEW' ? (
                 <Link
-                  to={`/seller/track?email=${encodeURIComponent(customStoreId.trim())}`}
+                  to={`/seller/track?id=${encodeURIComponent(customStoreId.trim())}`}
                   className="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs"
                 >
                   <Store className="w-3.5 h-3.5" />
@@ -110,7 +110,7 @@ export default function SellerAuthView({
                 </Link>
               ) : customLoginErrorCode === 'ACCOUNT_AWAITING_ACTIVATION' ? (
                 <Link
-                  to={`/seller/track?email=${encodeURIComponent(customStoreId.trim())}`}
+                  to={`/seller/track?id=${encodeURIComponent(customStoreId.trim())}`}
                   className="w-full py-2.5 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs"
                 >
                   <Store className="w-3.5 h-3.5" />
@@ -164,7 +164,7 @@ export default function SellerAuthView({
                 htmlFor="merchant-store-identifier"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
-                {t('seller.storeIdLabel')}
+                Store Username / ID (or Email / Phone)
               </label>
               <div className="relative">
                 <input
@@ -180,6 +180,9 @@ export default function SellerAuthView({
                 />
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
               </div>
+              <p className="text-[11px] text-slate-500 mt-1">
+                Sign in with your chosen store username, store ID, email, or phone.
+              </p>
             </div>
 
             <div>

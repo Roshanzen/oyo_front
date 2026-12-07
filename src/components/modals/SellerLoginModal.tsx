@@ -229,7 +229,7 @@ export default function SellerLoginModal() {
                     htmlFor="merchant-store-identifier"
                     className="block text-xs font-bold text-slate-700 mb-1.5"
                   >
-                    {t('slogin.idLabel')}
+                    Store Username / ID (or Email / Phone)
                   </label>
                   <div className="relative">
                     <input
@@ -245,6 +245,9 @@ export default function SellerLoginModal() {
                     />
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
                   </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Sign in with your chosen store username, store ID, email, or phone.
+                  </p>
                 </div>
 
                 <div>

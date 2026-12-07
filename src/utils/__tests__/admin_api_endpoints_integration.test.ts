@@ -131,3 +131,26 @@ test('Admin API Integration 5: httpClient prioritizes error.message over details
     globalThis.fetch = origFetch;
   }
 });
+
+test('Admin API Integration 6: All 8 missing Admin endpoints are registered in Django config/urls.py and matched in adminService.ts', () => {
+  const adminSvc = fs.readFileSync(adminServicePath, 'utf-8');
+  const backendUrlsPath = path.resolve(process.cwd(), '../backend/config/urls.py');
+  const urlsSrc = fs.readFileSync(backendUrlsPath, 'utf-8');
+
+  const requiredRoutes = [
+    'admin/products/',
+    'admin/payments/',
+    'admin/refunds/',
+    'admin/zones/',
+    'admin/users/',
+    'admin/settlements/',
+    'admin/settings/',
+    'admin/tickets/',
+    'admin/audit-logs/',
+  ];
+
+  for (const route of requiredRoutes) {
+    assert.ok(adminSvc.includes(`/${route}`), `adminService.ts must call /${route}`);
+    assert.ok(urlsSrc.includes(`api/v1/${route}`), `backend/config/urls.py must register api/v1/${route}`);
+  }
+});

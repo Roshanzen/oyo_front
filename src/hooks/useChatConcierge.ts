@@ -427,10 +427,9 @@ export function useChatConcierge() {
         if (m.id !== messageId) return m;
         const qty = Math.min(offer.stock, Math.max(1, offer.suggested_quantity || 1));
         const subtotal = offer.price * qty;
-        const freeThreshold = publicSettings?.delivery_fees?.freeDeliveryThreshold ?? 499;
-        const baseDelivery = publicSettings?.delivery_fees?.baseDeliveryFee ?? 35;
-        const deliveryFee = subtotal >= freeThreshold ? 0 : baseDelivery;
-        const handlingFee = publicSettings?.delivery_fees?.handlingFee ?? 15;
+        const freeThreshold = 0;
+        const deliveryFee = 0;
+        const handlingFee = 0;
         const preview: ChatOrderPreview = {
           items: [
             {
@@ -484,25 +483,17 @@ export function useChatConcierge() {
         if (m.id !== messageId || !m.orderPreview) return m;
         const nextPreview = updater(m.orderPreview);
         const subtotal = nextPreview.items.reduce((acc, i) => acc + i.unit_price * i.quantity, 0);
-        const freeThreshold =
-          nextPreview.free_delivery_threshold ||
-          publicSettings?.delivery_fees?.freeDeliveryThreshold ||
-          499;
-        const baseDelivery =
-          m.orderPreview.delivery_fee > 0
-            ? m.orderPreview.delivery_fee
-            : publicSettings?.delivery_fees?.baseDeliveryFee ?? 35;
-        const deliveryFee = subtotal >= freeThreshold ? 0 : baseDelivery;
-        const handlingFee =
-          nextPreview.handling_fee ?? publicSettings?.delivery_fees?.handlingFee ?? 15;
+        const deliveryFee = 0;
+        const handlingFee = 0;
         const discount = Math.min(subtotal, nextPreview.discount || 0);
-        const total = Math.max(0, subtotal + deliveryFee + handlingFee - discount);
+        const total = Math.max(0, subtotal - discount);
         return {
           ...m,
           orderPreview: {
             ...nextPreview,
             subtotal,
             delivery_fee: deliveryFee,
+            handling_fee: handlingFee,
             total_amount: total,
           },
         };

@@ -170,10 +170,10 @@ export default function CategoryPage() {
                 <div
                   key={cat.id}
                   onClick={() => navigate(`/category/${cat.slug}`)}
-                  className="bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-emerald-400 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between"
+                  className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold mb-3 overflow-hidden group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center font-bold mb-3 overflow-hidden group-hover:scale-105 transition-transform">
                       {hasImg ? (
                         <img
                           src={imgSrc!}
@@ -186,18 +186,20 @@ export default function CategoryPage() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Package className="w-6 h-6 text-emerald-600" />
+                        <Package className="w-6 h-6 text-[#059669]" />
                       )}
                     </div>
-                    <h3 className="font-extrabold text-base text-slate-900 group-hover:text-emerald-700 transition-colors">
+                    <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight group-hover:text-[#059669] transition-colors">
                       {translateCategoryName(cat.slug, cat.name, language)}
                     </h3>
-                    <p className="text-sm text-slate-500 mt-1 line-clamp-2">
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1 line-clamp-2">
                       {translateCategoryDescription(cat.slug, cat.description, language)}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 text-sm font-bold text-emerald-700">
-                    {t('cat.itemsAvailable', { count: cat.item_count })}
+                  <div className="mt-4 pt-3 border-t border-slate-100">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold tabular-nums">
+                      {t('cat.itemsAvailable', { count: cat.item_count })}
+                    </span>
                   </div>
                 </div>
               );
@@ -212,7 +214,7 @@ export default function CategoryPage() {
     <div className="w-full">
       {/* 1. SOFT-MINT CATEGORY HEADER & SUBCATEGORY CAROUSEL STRIP */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
-        <div className="bg-[#ECFDF5] border border-[#D1FAE5] rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xs">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-2xs">
           {/* Left Column (Category Title & Breadcrumb) */}
           <div className={`${hasSubcategories ? 'lg:w-[30%]' : 'w-full'} shrink-0`}>
             <Link
@@ -305,8 +307,8 @@ export default function CategoryPage() {
                 ? translateCategoryName(activeSubcategory.slug, activeSubcategory.name, language)
                 : `All ${categoryTitle} Products`}
             </h2>
-            <span className="text-xs font-medium text-slate-500">
-              ({finalFilteredProducts.length} {finalFilteredProducts.length === 1 ? 'item' : 'items'})
+            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold tabular-nums">
+              {finalFilteredProducts.length} {finalFilteredProducts.length === 1 ? 'item' : 'items'}
             </span>
           </div>
 

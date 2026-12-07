@@ -9,7 +9,6 @@ import {
   FolderPlus,
   Image as ImageIcon,
   LifeBuoy,
-  LogOut,
   Megaphone,
   Menu,
   Package,
@@ -99,7 +98,6 @@ export default function AdminPortalPage() {
         onChangeIdentifier={admin.setIdentifier}
         onChangePassword={admin.setPassword}
         onSubmit={admin.handleAdminLogin}
-        onQuickDemoAdmin={admin.handleQuickDemoAdmin}
         onLogout={admin.logoutCustomer}
       />
     );
@@ -116,6 +114,7 @@ export default function AdminPortalPage() {
           items={ADMIN_TABS}
           activeTab={admin.activeTab}
           onSelectTab={admin.setActiveTab}
+          onLogout={admin.logoutCustomer}
         />
       </aside>
 
@@ -138,6 +137,7 @@ export default function AdminPortalPage() {
               items={ADMIN_TABS}
               activeTab={admin.activeTab}
               onSelectTab={admin.setActiveTab}
+              onLogout={admin.logoutCustomer}
               onCloseMobile={() => setMobileDrawerOpen(false)}
               isDrawer
             />
@@ -156,12 +156,12 @@ export default function AdminPortalPage() {
               aria-label="Open console menu"
               aria-expanded={mobileDrawerOpen}
               aria-controls="admin-mobile-drawer"
-              className="lg:hidden px-3 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              className="lg:hidden px-3 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
             >
               <Menu className="w-4 h-4" />
               <span>Console Menu</span>
             </button>
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100 text-[#4F46E5] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] flex items-center justify-center shrink-0">
               <Shield className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -182,7 +182,7 @@ export default function AdminPortalPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/admin/fleet"
-              className="px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-colors"
             >
               <Bike className="w-3.5 h-3.5" />
               <span>Fleet &amp; Delivery Console</span>
@@ -190,7 +190,7 @@ export default function AdminPortalPage() {
             <button
               type="button"
               onClick={() => setManageCategoriesOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:border-indigo-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:border-emerald-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <FolderPlus className="w-3.5 h-3.5" />
               <span>Manage Categories</span>
@@ -202,20 +202,6 @@ export default function AdminPortalPage() {
             >
               <RefreshCw className={`w-3.5 h-3.5 ${admin.loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
-            </button>
-            <Link
-              to="/"
-              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:border-slate-300 transition-colors"
-            >
-              Storefront
-            </Link>
-            <button
-              type="button"
-              onClick={admin.logoutCustomer}
-              className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-100 flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -235,7 +221,7 @@ export default function AdminPortalPage() {
             <button
               type="button"
               onClick={admin.loadTabData}
-              className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold cursor-pointer shrink-0 transition-colors shadow-2xs"
+              className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold cursor-pointer shrink-0 transition-colors shadow-2xs"
             >
               Retry
             </button>
