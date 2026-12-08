@@ -22,3 +22,90 @@ body {
   width: 100%;
   min-height: 100vh;
 }
+
+html.dark body {
+  background-color: #0B1120;
+  color: #F1F5F9;
+}
+
+/* Scoped dark-mode surface defaults for customer pages & sections without explicit dark: overrides */
+html.dark .customer-shell .bg-white:not([class*="dark:bg-"]) {
+  background-color: #0F172A;
+}
+
+html.dark .customer-shell .bg-\[\#F8FAFC\]:not([class*="dark:bg-"]),
+html.dark .customer-shell .bg-slate-50:not([class*="dark:bg-"]),
+html.dark .customer-shell .bg-slate-50\/80:not([class*="dark:bg-"]) {
+  background-color: #111827;
+}
+
+html.dark .customer-shell .bg-emerald-50:not([class*="dark:bg-"]) {
+  background-color: rgba(6, 78, 59, 0.35);
+}
+
+html.dark .customer-shell .bg-amber-50:not([class*="dark:bg-"]) {
+  background-color: rgba(120, 53, 15, 0.3);
+}
+
+html.dark .customer-shell .bg-rose-50:not([class*="dark:bg-"]),
+html.dark .customer-shell .bg-red-50:not([class*="dark:bg-"]) {
+  background-color: rgba(136, 19, 55, 0.32);
+}
+
+html.dark .customer-shell .bg-\[\#F3F4F6\]:not([class*="dark:bg-"]),
+html.dark .customer-shell .bg-slate-100:not([class*="dark:bg-"]),
+html.dark .customer-shell .bg-gray-100:not([class*="dark:bg-"]) {
+  background-color: #1E293B;
+}
+
+html.dark .customer-shell .bg-gray-50:not([class*="dark:bg-"]) {
+  background-color: rgba(15, 23, 42, 0.72);
+}
+
+html.dark .customer-shell .text-black:not([class*="dark:text-"]),
+html.dark .customer-shell .text-slate-900:not([class*="dark:text-"]),
+html.dark .customer-shell .text-gray-900:not([class*="dark:text-"]),
+html.dark .customer-shell .text-slate-800:not([class*="dark:text-"]),
+html.dark .customer-shell .text-gray-800:not([class*="dark:text-"]),
+html.dark .customer-shell .text-\[\#111827\]:not([class*="dark:text-"]) {
+  color: #F1F5F9;
+}
+
+html.dark .customer-shell .text-slate-700:not([class*="dark:text-"]),
+html.dark .customer-shell .text-gray-700:not([class*="dark:text-"]),
+html.dark .customer-shell .text-slate-600:not([class*="dark:text-"]),
+html.dark .customer-shell .text-gray-600:not([class*="dark:text-"]) {
+  color: #CBD5E1;
+}
+
+html.dark .customer-shell .text-slate-500:not([class*="dark:text-"]),
+html.dark .customer-shell .text-gray-500:not([class*="dark:text-"]) {
+  color: #94A3B8;
+}
+
+html.dark .customer-shell .text-emerald-800:not([class*="dark:text-"]),
+html.dark .customer-shell .text-emerald-900:not([class*="dark:text-"]),
+html.dark .customer-shell .text-green-800:not([class*="dark:text-"]) {
+  color: #6EE7B7;
+}
+
+html.dark .customer-shell .border-slate-200:not([class*="dark:border-"]),
+html.dark .customer-shell .border-gray-200:not([class*="dark:border-"]),
+html.dark .customer-shell .border-slate-200\/80:not([class*="dark:border-"]),
+html.dark .customer-shell .border-slate-100:not([class*="dark:border-"]),
+html.dark .customer-shell .border-gray-100:not([class*="dark:border-"]) {
+  border-color: #1E293B;
+}
+
+html.dark .customer-shell input:not([type="checkbox"]):not([type="radio"]):not([class*="dark:bg-"]),
+html.dark .customer-shell select:not([class*="dark:bg-"]),
+html.dark .customer-shell textarea:not([class*="dark:bg-"]) {
+  background-color: #0F172A;
+  color: #F1F5F9;
+  border-color: #334155;
+}
+
+html.dark .customer-shell input::placeholder,
+html.dark .customer-shell textarea::placeholder {
+  color: #94A3B8;
+}

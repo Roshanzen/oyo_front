@@ -233,9 +233,9 @@ export default function AdminFleetConsolePage() {
         setDashboard(res.data);
       } else if (section === 'live-tracking') {
         const res = await deliveryService.getAdminLiveLocations();
-        setLiveRiders(res.riders);
-        setStaleThreshold(res.gps_stale_threshold_seconds || 180);
-        setGpsIntervalSec(res.gps_update_interval_seconds || 15);
+        setLiveRiders(Array.isArray(res?.riders) ? res.riders : []);
+        setStaleThreshold(res?.gps_stale_threshold_seconds || 180);
+        setGpsIntervalSec(res?.gps_update_interval_seconds || 15);
       } else if (section === 'dispatch') {
         const res = await deliveryService.getDispatchQueue();
         setDispatchQueue(res.queue || []);
@@ -592,7 +592,7 @@ export default function AdminFleetConsolePage() {
                         </span>
                       </div>
                       <div className="space-y-2 max-h-56 overflow-y-auto">
-                        {dashboard.alerts.length === 0 ? (
+                        {!Array.isArray(dashboard.alerts) || dashboard.alerts.length === 0 ? (
                           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-[#059669]">
                             All active fleet operations are running within SLA thresholds.
                           </div>
@@ -634,7 +634,7 @@ export default function AdminFleetConsolePage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {dashboard.recent_activity.map((act) => (
+                          {(Array.isArray(dashboard.recent_activity) ? dashboard.recent_activity : []).map((act) => (
                             <tr
                               key={act.id}
                               onClick={() => setModalAssignmentId(act.id)}
@@ -653,7 +653,7 @@ export default function AdminFleetConsolePage() {
                               </td>
                             </tr>
                           ))}
-                          {dashboard.recent_activity.length === 0 && (
+                          {(!Array.isArray(dashboard.recent_activity) || dashboard.recent_activity.length === 0) && (
                             <tr>
                               <td colSpan={6} className="py-8 text-center text-slate-500">No delivery assignments recorded yet.</td>
                             </tr>

@@ -133,11 +133,15 @@ export default function SellerVisualSummary({
       : '';
 
   const totalCatRevenue = (categoryBreakdown || []).reduce((s, c) => s + Number(c?.revenue || 0), 0);
-  const categoriesWithShare = (categoryBreakdown || []).map((c, idx) => ({
-    ...c,
-    color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
-    share: totalCatRevenue > 0 ? Math.round((Number(c?.revenue || 0) / totalCatRevenue) * 100) : 0,
-  }));
+  const categoriesWithShare = (categoryBreakdown || []).map((c, idx) => {
+    const label = String((c as any)?.category || (c as any)?.name || 'General');
+    return {
+      ...c,
+      category: label,
+      color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
+      share: totalCatRevenue > 0 ? Math.round((Number(c?.revenue || 0) / totalCatRevenue) * 100) : 0,
+    };
+  });
 
   const maxProductRev = Math.max(1, ...(topProducts.length > 0 ? topProducts.map((p) => Number(p?.revenue || 0)) : [1]));
   const activePoint =
@@ -305,10 +309,10 @@ export default function SellerVisualSummary({
                     </linearGradient>
                   </defs>
 
-                  {yTicks.map((val) => {
+                  {yTicks.map((val, tickIdx) => {
                     const y = svgHeight - padBottom - (val / maxRev) * (svgHeight - padTop - padBottom);
                     return (
-                      <g key={val}>
+                      <g key={`${val}-${tickIdx}`}>
                         <line
                           x1={padLeft}
                           y1={y}
@@ -418,7 +422,7 @@ export default function SellerVisualSummary({
                           cumulative += cat.share;
                           return (
                             <circle
-                              key={cat.category}
+                              key={`${cat.category}-${idx}`}
                               cx="50"
                               cy="50"
                               r="38"
@@ -455,7 +459,7 @@ export default function SellerVisualSummary({
                 <div className="space-y-2 mt-4">
                   {categoriesWithShare.map((cat, idx) => (
                     <div
-                      key={cat.category}
+                      key={`${cat.category}-${idx}`}
                       onMouseEnter={() => setHoveredCategoryIdx(idx)}
                       onMouseLeave={() => setHoveredCategoryIdx(null)}
                       className="p-2 rounded-xl hover:bg-slate-50 transition-all flex items-center justify-between gap-2 text-xs cursor-pointer"

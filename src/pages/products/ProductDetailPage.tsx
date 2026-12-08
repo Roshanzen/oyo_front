@@ -7,6 +7,7 @@ import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 import { translateCategoryName } from '../../i18n';
 import { ProductVariant } from '../../types';
 import {
+  isEdibleCategoryDescriptor,
   resolveOptionalMediaUrl,
   handleMediaImageError,
   formatNepalPhoneDisplay,
@@ -509,17 +510,17 @@ export default function ProductDetailPage() {
           <div className="lg:col-span-7 flex flex-col md:flex-row gap-4">
             <div className="hidden md:flex flex-col gap-3 w-[72px]">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="w-[72px] h-[72px] rounded-xl bg-slate-200" />
+                <div key={i} className="w-[72px] h-[72px] rounded-xl bg-slate-200 dark:bg-slate-700" />
               ))}
             </div>
-            <div className="flex-1 aspect-square rounded-2xl bg-slate-200" />
+            <div className="flex-1 aspect-square rounded-2xl bg-slate-200 dark:bg-slate-700" />
           </div>
           <div className="lg:col-span-5 space-y-4">
-            <div className="h-6 w-32 bg-slate-200 rounded-full" />
-            <div className="h-10 w-3/4 bg-slate-200 rounded-xl" />
-            <div className="h-12 w-1/2 bg-slate-200 rounded-xl" />
-            <div className="h-44 w-full bg-slate-200 rounded-2xl" />
-            <div className="h-44 w-full bg-slate-200 rounded-2xl" />
+            <div className="h-6 w-32 bg-slate-200 rounded-full dark:bg-slate-700" />
+            <div className="h-10 w-3/4 bg-slate-200 rounded-xl dark:bg-slate-700" />
+            <div className="h-12 w-1/2 bg-slate-200 rounded-xl dark:bg-slate-700" />
+            <div className="h-44 w-full bg-slate-200 rounded-2xl dark:bg-slate-700" />
+            <div className="h-44 w-full bg-slate-200 rounded-2xl dark:bg-slate-700" />
           </div>
         </div>
       </div>
@@ -534,7 +535,7 @@ export default function ProductDetailPage() {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="px-5 py-2.5 rounded-full bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer hover:bg-slate-300 transition-colors"
+            className="px-5 py-2.5 rounded-full bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer hover:bg-slate-300 transition-colors dark:bg-slate-700 dark:text-slate-200"
           >
             {t('pdp.returnMarketplace')}
           </button>
@@ -546,8 +547,8 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="max-w-md mx-auto py-20 px-4 text-center">
-        <h2 className="text-xl font-bold text-slate-800">{t('pdp.notFoundTitle')}</h2>
-        <p className="text-xs text-slate-500 mt-2 mb-6">{t('pdp.notFoundSub')}</p>
+        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">{t('pdp.notFoundTitle')}</h2>
+        <p className="text-xs text-slate-500 mt-2 mb-6 dark:text-slate-400">{t('pdp.notFoundSub')}</p>
         <button
           onClick={() => navigate('/')}
           className="px-5 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-xs cursor-pointer hover:bg-emerald-700 transition-colors"
@@ -559,13 +560,13 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="w-full bg-[#F8FAFC] min-h-screen">
+    <div className="w-full bg-[#F8FAFC] min-h-screen dark:bg-slate-800/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24">
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 flex-wrap">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 flex-wrap dark:text-slate-400">
           <button
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-emerald-600 transition-colors cursor-pointer mr-1"
+            className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-emerald-600 transition-colors cursor-pointer mr-1 dark:text-slate-200"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{t('common.back')}</span>
@@ -582,7 +583,7 @@ export default function ProductDetailPage() {
             {translateCategoryName(product.category?.slug || 'all', product.category?.name || 'General', language)}
           </Link>
           <span>/</span>
-          <span className="text-slate-900 font-bold truncate max-w-[200px] sm:max-w-[320px]">
+          <span className="text-slate-900 font-bold truncate max-w-[200px] sm:max-w-[320px] dark:text-slate-100">
             {product.name}
           </span>
         </nav>
@@ -606,10 +607,10 @@ export default function ProductDetailPage() {
                         key={idx}
                         type="button"
                         onClick={() => setSelectedImageIndex(idx)}
-                        className={`w-16 h-16 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-white border-2 transition-all duration-150 cursor-pointer shrink-0 p-1 flex items-center justify-center ${
+                        className={`w-16 h-16 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-white border-2 transition-all duration-150 cursor-pointer shrink-0 p-1 flex items-center justify-center dark:bg-[#111827] ${
                           isActive
                             ? 'border-[#059669] shadow-sm ring-1 ring-emerald-500/30'
-                            : 'border-slate-200 opacity-70 hover:opacity-100 hover:border-slate-300'
+                            : 'border-slate-200 opacity-70 hover:opacity-100 hover:border-slate-300 dark:border-slate-800'
                         }`}
                       >
                         {!brokenThumbIdx[idx] && img ? (
@@ -630,7 +631,7 @@ export default function ProductDetailPage() {
               )}
 
               {/* Main Image Showcase Card (Right) */}
-              <div className="relative flex-1 aspect-square rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden flex items-center justify-center p-6 sm:p-10 group">
+              <div className="relative flex-1 aspect-square rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden flex items-center justify-center p-6 sm:p-10 group dark:bg-[#111827] dark:border-slate-800">
                 {!mainImgError && activeImage ? (
                   <img
                     src={activeImage}
@@ -642,7 +643,7 @@ export default function ProductDetailPage() {
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-emerald-50 to-slate-100 rounded-xl flex flex-col items-center justify-center p-6 text-center">
                     <Sparkles className="w-12 h-12 text-emerald-600 mb-3" />
-                    <span className="text-sm font-bold text-slate-700">{product.name}</span>
+                    <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{product.name}</span>
                   </div>
                 )}
 
@@ -654,9 +655,9 @@ export default function ProductDetailPage() {
                     type="button"
                     onClick={() => toggleWishlist(product.id)}
                     aria-label="Save to Wishlist"
-                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer transition-colors"
+                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer transition-colors dark:bg-[#0F172A]/95 dark:border-slate-800"
                   >
-                    <Heart className={`w-4.5 h-4.5 transition-colors ${wishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-500 hover:text-rose-500'}`} />
+                    <Heart className={`w-4.5 h-4.5 transition-colors ${wishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-500 hover:text-rose-500 dark:text-slate-400'}`} />
                   </motion.button>
 
                   <motion.button
@@ -665,7 +666,7 @@ export default function ProductDetailPage() {
                     type="button"
                     onClick={handleShare}
                     aria-label="Share product"
-                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer text-slate-600 hover:text-emerald-600 transition-colors"
+                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer text-slate-600 hover:text-emerald-600 transition-colors dark:bg-[#0F172A]/95 dark:text-slate-400 dark:border-slate-800"
                   >
                     <Share2 className="w-4.5 h-4.5" />
                   </motion.button>
@@ -676,7 +677,7 @@ export default function ProductDetailPage() {
                     type="button"
                     onClick={() => setIsLightboxOpen(true)}
                     aria-label="View fullscreen image"
-                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer text-slate-600 hover:text-emerald-600 transition-colors"
+                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer text-slate-600 hover:text-emerald-600 transition-colors dark:bg-[#0F172A]/95 dark:text-slate-400 dark:border-slate-800"
                   >
                     <Maximize2 className="w-4.5 h-4.5" />
                   </motion.button>
@@ -684,7 +685,7 @@ export default function ProductDetailPage() {
 
                 {/* Bottom-Center Carousel Pill */}
                 {galleryList.length > 1 && (
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-200/80 shadow-sm flex items-center gap-1.5">
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-200/80 shadow-sm flex items-center gap-1.5 dark:bg-slate-900/90 dark:border-slate-800">
                     {galleryList.map((_, idx) => (
                       <button
                         key={idx}
@@ -706,16 +707,16 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Product Details Tabs (Below Gallery) */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden dark:bg-[#111827] dark:border-slate-800">
               {/* Tab Header Bar */}
-              <div className="flex border-b border-slate-200 px-6 pt-2">
+              <div className="flex border-b border-slate-200 px-6 pt-2 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setActiveTab('description')}
                   className={`pb-3.5 pt-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer mr-6 flex items-center gap-2 ${
                     activeTab === 'description'
                       ? 'border-[#059669] text-[#059669]'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <span>Description & Specifications</span>
@@ -726,11 +727,11 @@ export default function ProductDetailPage() {
                   className={`pb-3.5 pt-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                     activeTab === 'reviews'
                       ? 'border-[#059669] text-[#059669]'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <span>Customer Reviews</span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                     {reviews.length}
                   </span>
                 </button>
@@ -743,66 +744,71 @@ export default function ProductDetailPage() {
                     {/* Editorial Description */}
                     <div>
                       <h3 className="text-xs font-bold text-slate-400 mb-2">About this product</h3>
-                      <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                      <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line dark:text-slate-400">
                         {product.description || 'No detailed description provided for this item.'}
                       </p>
                     </div>
 
                     {/* Structured Key-Value Specification Table */}
                     <div>
-                      <h3 className="text-xs font-bold text-slate-400 mb-3">Specifications</h3>
-                      <div className="rounded-xl border border-slate-200/90 overflow-hidden divide-y divide-slate-100 text-sm">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50/50">
-                          <span className="text-slate-500 font-medium">Brand / Merchant</span>
+                      <h3 className="text-xs font-bold text-slate-400 dark:text-slate-400 mb-3">Specifications</h3>
+                      <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/70">
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">Brand / Merchant</span>
                           <Link
                             to={`/stores/${product.vendor?.slug || product.vendor?.id || ''}`}
-                            className="font-bold text-[#059669] hover:underline flex items-center gap-1.5 mt-1 sm:mt-0"
+                            className="font-bold text-[#059669] dark:text-emerald-400 hover:underline flex items-center gap-1.5 mt-1 sm:mt-0"
                           >
                             <Store className="w-3.5 h-3.5" />
                             <span>{product.vendor?.name || 'Verified Merchant'}</span>
                           </Link>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white">
-                          <span className="text-slate-500 font-medium">Category</span>
-                          <span className="font-semibold text-slate-900 mt-1 sm:mt-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white dark:bg-[#111827]">
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">Category</span>
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
                             {translateCategoryName(product.category?.slug || '', product.category?.name || '', language)}
                           </span>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50/50">
-                          <span className="text-slate-500 font-medium">Product Unit / Pack</span>
-                          <span className="font-semibold text-slate-900 mt-1 sm:mt-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/70">
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">Product Unit / Pack</span>
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
                             {selectedVariant ? selectedVariant.unit : (product.unit || 'Standard Unit')}
                           </span>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white">
-                          <span className="text-slate-500 font-medium">Origin</span>
-                          <span className="font-semibold text-slate-900 mt-1 sm:mt-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white dark:bg-[#111827]">
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">Origin</span>
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
                             {product.origin || 'Kathmandu, Nepal'}
                           </span>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50/50">
-                          <span className="text-slate-500 font-medium">Warranty & Guarantee</span>
-                          <span className="font-semibold text-slate-900 mt-1 sm:mt-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/70">
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">Warranty & Guarantee</span>
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
                             100% Genuine • 7 Days Return Guarantee
                           </span>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white">
-                          <span className="text-slate-500 font-medium">Key Features</span>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white dark:bg-[#111827]">
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">Key Features</span>
                           <div className="flex flex-wrap gap-1.5 mt-1 sm:mt-0">
-                            {product.is_organic && (
-                              <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">
+                            {product.is_organic === true &&
+                              isEdibleCategoryDescriptor(
+                                product.category as any,
+                                product.category_slug,
+                                product.category?.name
+                              ) && (
+                              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
                                 100% Organic
                               </span>
                             )}
-                            <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
                               Fast Hyperlocal Delivery
                             </span>
-                            <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
                               Direct from Farmer / Maker
                             </span>
                           </div>
@@ -814,24 +820,24 @@ export default function ProductDetailPage() {
                   /* Reviews Tab Content */
                   <div className="space-y-8">
                     {/* Review Form */}
-                    <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 dark:bg-slate-800/70 dark:border-slate-800">
                       <div className="flex items-center gap-2 mb-3">
                         <MessageSquarePlus className="w-5 h-5 text-emerald-600" />
-                        <h4 className="text-sm font-extrabold text-slate-900">
+                        <h4 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                           {language === 'ne' ? 'तपाईंको समीक्षा थप्नुहोस्' : 'Write a Customer Review'}
                         </h4>
                       </div>
 
                       <form onSubmit={handleSubmitReview} className="space-y-3.5">
                         <div>
-                          <label className="text-xs font-bold text-slate-500 block mb-1.5">Rating</label>
+                          <label className="text-xs font-bold text-slate-500 block mb-1.5 dark:text-slate-400">Rating</label>
                           <div className="flex items-center gap-1.5">
                             {[1, 2, 3, 4, 5].map((star) => (
                               <button
                                 key={star}
                                 type="button"
                                 onClick={() => setReviewRating(star)}
-                                className="p-1 rounded-lg bg-white border border-slate-200 cursor-pointer"
+                                className="p-1 rounded-lg bg-white border border-slate-200 cursor-pointer dark:bg-[#111827] dark:border-slate-800"
                               >
                                 <Star
                                   className={`w-5 h-5 ${
@@ -848,7 +854,7 @@ export default function ProductDetailPage() {
                           value={reviewTitle ?? ''}
                           onChange={(e) => setReviewTitle(e.target.value)}
                           placeholder={language === 'ne' ? 'शीर्षक (ऐच्छिक)' : 'Headline (optional)'}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-[#111827]"
                         />
                         <textarea
                           rows={3}
@@ -860,7 +866,7 @@ export default function ProductDetailPage() {
                               ? 'गुणस्तर र ताजापन बारे लेख्नुहोस्...'
                               : 'Share feedback about freshness, quality, and packaging...'
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-[#111827]"
                         />
                         <button
                           type="submit"
@@ -877,7 +883,7 @@ export default function ProductDetailPage() {
                       {reviewsError && <ErrorAlert message={reviewsError} onRetry={loadProductAndReviews} />}
 
                       {reviews.length === 0 ? (
-                        <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+                        <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center text-sm text-slate-500 dark:bg-[#111827] dark:text-slate-400 dark:border-slate-800">
                           {language === 'ne'
                             ? 'अझै कुनै समीक्षा छैन। पहिलो समीक्षा लेख्नुहोस्!'
                             : 'No written reviews yet. Be the first to review this item!'}
@@ -886,13 +892,13 @@ export default function ProductDetailPage() {
                         reviews.map((rev) => (
                           <div
                             key={rev.id}
-                            className="p-4 rounded-xl bg-slate-50/50 border border-slate-100 space-y-1.5"
+                            className="p-4 rounded-xl bg-slate-50/50 border border-slate-100 space-y-1.5 dark:bg-slate-800/70 dark:border-slate-800"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-sm text-slate-900">{rev.author_name}</span>
+                                <span className="font-bold text-sm text-slate-900 dark:text-slate-100">{rev.author_name}</span>
                                 {rev.is_verified_purchase && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full dark:bg-emerald-950/60 dark:text-emerald-400">
                                     <CheckCircle2 className="w-3 h-3" /> Verified Buyer
                                   </span>
                                 )}
@@ -902,8 +908,8 @@ export default function ProductDetailPage() {
                                 <span>{rev.rating}.0</span>
                               </div>
                             </div>
-                            {rev.title && <p className="font-bold text-sm text-slate-800">{rev.title}</p>}
-                            <p className="text-sm text-slate-600">{rev.comment}</p>
+                            {rev.title && <p className="font-bold text-sm text-slate-800 dark:text-slate-200">{rev.title}</p>}
+                            <p className="text-sm text-slate-600 dark:text-slate-400">{rev.comment}</p>
                             <p className="text-xs text-slate-400">{new Date(rev.created_at).toLocaleDateString()}</p>
                           </div>
                         ))
@@ -925,7 +931,7 @@ export default function ProductDetailPage() {
               {/* Verified Store Pill Badge */}
               <Link
                 to={`/stores/${product.vendor?.slug || product.vendor?.id || ''}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-[#059669] hover:border-emerald-400 transition-colors cursor-pointer group/badge"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-[#059669] hover:border-emerald-400 transition-colors cursor-pointer group/badge dark:bg-emerald-950/60 dark:border-emerald-800/70"
               >
                 <Store className="w-3.5 h-3.5 text-[#059669]" />
                 <span className="font-bold group-hover/badge:underline">{product.vendor?.name || 'Verified Merchant'}</span>
@@ -935,25 +941,25 @@ export default function ProductDetailPage() {
               </Link>
 
               {/* Product Title */}
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug dark:text-slate-100">
                 {product.name}
               </h1>
 
               {/* Rating & Review Counter */}
               <div className="flex items-center gap-2.5 text-xs">
-                <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-0.5 rounded-full font-semibold text-[11px] tabular-nums">
+                <div className="flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-0.5 rounded-full font-semibold text-[11px] tabular-nums dark:bg-amber-950/50 dark:border-amber-800/70">
                   <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
                   <span>{avgRating}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('reviews')}
-                  className="text-xs text-slate-500 hover:text-[#059669] cursor-pointer underline tabular-nums"
+                  className="text-xs text-slate-500 hover:text-[#059669] cursor-pointer underline tabular-nums dark:text-slate-400"
                 >
                   {reviews.length} customer ratings
                 </button>
                 <span className="text-slate-300">·</span>
-                <span className="text-xs font-semibold text-slate-500">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   {selectedVariant ? selectedVariant.unit : (product.unit || 'Standard')}
                 </span>
               </div>
@@ -961,7 +967,7 @@ export default function ProductDetailPage() {
               {/* Pricing Row */}
               <div className="pt-2">
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight dark:text-slate-100">
                     {formatPrice(currentPrice)}
                   </span>
                   {originalPrice > currentPrice && (
@@ -970,7 +976,7 @@ export default function ProductDetailPage() {
                     </span>
                   )}
                   {discountPct > 0 && (
-                    <span className="bg-amber-50 border border-amber-200 text-amber-700 font-semibold text-[11px] px-2.5 py-0.5 rounded-full tabular-nums">
+                    <span className="bg-amber-50 border border-amber-200 text-amber-700 font-semibold text-[11px] px-2.5 py-0.5 rounded-full tabular-nums dark:bg-amber-950/50 dark:border-amber-800/70">
                       -{discountPct}%
                     </span>
                   )}
@@ -989,27 +995,27 @@ export default function ProductDetailPage() {
                ================================================================ */}
             {/* 1. Choose Color Section */}
             {hasColorVariants && (
-              <div className={`bg-white rounded-2xl border p-4 transition-all shadow-2xs ${
-                colorWarning ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200'
+              <div className={`bg-white rounded-2xl border p-4 transition-all shadow-2xs dark:bg-[#111827] ${
+                colorWarning ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200 dark:border-slate-800'
               }`}>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-slate-500 flex items-center gap-1.5 dark:text-slate-400">
                     <span>Choose Color:</span>
-                    <span className="text-slate-900 font-extrabold text-xs normal-case">
+                    <span className="text-slate-900 font-extrabold text-xs normal-case dark:text-slate-100">
                       {selectedColor || 'Select a color'}
                     </span>
                   </label>
                   {selectedColor && (
-                    <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full dark:bg-emerald-950/60">
                       Selected
                     </span>
                   )}
                 </div>
 
                 {colorOptions.length === 1 ? (
-                  <div className="flex items-center gap-2.5 text-xs font-bold text-slate-800 bg-slate-50 p-2.5 rounded-xl border border-slate-200 w-fit">
+                  <div className="flex items-center gap-2.5 text-xs font-bold text-slate-800 bg-slate-50 p-2.5 rounded-xl border border-slate-200 w-fit dark:bg-slate-800/70 dark:text-slate-200 dark:border-slate-800">
                     <span
-                      className="w-4 h-4 rounded-full border border-slate-300 shrink-0 shadow-2xs"
+                      className="w-4 h-4 rounded-full border border-slate-300 shrink-0 shadow-2xs dark:border-slate-800"
                       style={getColorStyle(colorOptions[0].name, colorOptions[0].color_code)}
                     />
                     <span>{colorOptions[0].name}</span>
@@ -1035,13 +1041,13 @@ export default function ProductDetailPage() {
                             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all relative shadow-xs ${
                               isSelected
                                 ? 'ring-2 ring-[#059669] ring-offset-2 ring-offset-white border-2 border-emerald-600'
-                                : 'border-2 border-slate-200 hover:border-slate-400'
+                                : 'border-2 border-slate-200 hover:border-slate-400 dark:border-slate-800'
                             }`}
                             style={getColorStyle(c.name, c.color_code)}
                             title={isAvailable ? c.name : `${c.name} (Out of Stock)`}
                           >
                             {isSelected && (
-                              <Check className={`w-4 h-4 stroke-[3] ${isLight ? 'text-slate-900' : 'text-white'}`} />
+                              <Check className={`w-4 h-4 stroke-[3] ${isLight ? 'text-slate-900 dark:text-slate-100' : 'text-white'}`} />
                             )}
                             {!isAvailable && (
                               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -1052,7 +1058,7 @@ export default function ProductDetailPage() {
                           <span className={`text-[11px] font-semibold tracking-tight ${
                             isSelected
                               ? 'text-[#059669] font-bold'
-                              : 'text-slate-600'
+                              : 'text-slate-600 dark:text-slate-400'
                           }`}>
                             {c.name}
                           </span>
@@ -1066,18 +1072,18 @@ export default function ProductDetailPage() {
 
             {/* 2. Select Size Section */}
             {hasSizeVariants && (
-              <div className={`bg-white rounded-2xl border p-4 transition-all shadow-2xs ${
-                sizeWarning ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200'
+              <div className={`bg-white rounded-2xl border p-4 transition-all shadow-2xs dark:bg-[#111827] ${
+                sizeWarning ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200 dark:border-slate-800'
               }`}>
                 <div className="flex items-center justify-between mb-2.5">
-                  <label className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-slate-500 flex items-center gap-1.5 dark:text-slate-400">
                     <span>Select Size:</span>
-                    <span className="text-slate-900 font-extrabold text-xs normal-case">
+                    <span className="text-slate-900 font-extrabold text-xs normal-case dark:text-slate-100">
                       {selectedSize || 'Select a size'}
                     </span>
                   </label>
                   {selectedVariant && (selectedVariant.stock ?? 0) > 0 && (selectedVariant.stock ?? 0) <= 5 && (
-                    <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
+                    <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md dark:bg-amber-950/50">
                       Only {selectedVariant.stock} left!
                     </span>
                   )}
@@ -1097,10 +1103,10 @@ export default function ProductDetailPage() {
                         onClick={() => handleSelectSize(sz)}
                         className={`min-w-[48px] h-10 px-3.5 py-1.5 rounded-xl border text-xs sm:text-sm font-bold transition-all flex items-center justify-center cursor-pointer ${
                           isSelected
-                            ? 'bg-[#ECFDF5] border-[#059669] text-emerald-900 shadow-2xs ring-1 ring-emerald-500/50'
+                            ? 'bg-[#ECFDF5] border-[#059669] text-emerald-900 shadow-2xs ring-1 ring-emerald-500/50 dark:text-emerald-300'
                             : isAvailable
-                            ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
-                            : 'opacity-40 border-dashed border-slate-300 text-slate-400 line-through bg-slate-50 cursor-not-allowed'
+                            ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 dark:bg-[#111827] dark:text-slate-200 dark:border-slate-800'
+                            : 'opacity-40 border-dashed border-slate-300 text-slate-400 line-through bg-slate-50 cursor-not-allowed dark:bg-slate-800/70 dark:border-slate-800'
                         }`}
                       >
                         <span>{sz}</span>
@@ -1113,8 +1119,8 @@ export default function ProductDetailPage() {
 
             {/* 3. Generic Variant fallback for products with non-standard options */}
             {hasGenericVariants && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-                <label className="text-xs font-bold text-slate-500 block mb-2.5">
+              <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs dark:bg-[#111827] dark:border-slate-800">
+                <label className="text-xs font-bold text-slate-500 block mb-2.5 dark:text-slate-400">
                   Select Option
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -1129,14 +1135,14 @@ export default function ProductDetailPage() {
                         onClick={() => setSelectedVariantId(v.id)}
                         className={`px-3.5 py-2 rounded-xl border text-left cursor-pointer transition-colors ${
                           isSelected
-                            ? 'bg-[#ECFDF5] border-[#059669] text-emerald-900 shadow-2xs'
+                            ? 'bg-[#ECFDF5] border-[#059669] text-emerald-900 shadow-2xs dark:text-emerald-300'
                             : isAvail
-                            ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-                            : 'opacity-40 border-dashed border-slate-300 line-through cursor-not-allowed'
+                            ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 dark:bg-[#111827] dark:text-slate-200 dark:border-slate-800'
+                            : 'opacity-40 border-dashed border-slate-300 line-through cursor-not-allowed dark:border-slate-800'
                         }`}
                       >
                         <p className="text-xs font-bold">{v.name}</p>
-                        <p className="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5">
+                        <p className="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5 dark:text-slate-100">
                           {formatPrice(v.price)}
                         </p>
                       </button>
@@ -1150,24 +1156,24 @@ export default function ProductDetailPage() {
                 PURCHASE ACTION CARD
                 Rounded-2xl white card with 2px emerald top accent border
                ================================================================ */}
-            <div className="relative rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs overflow-hidden before:absolute before:top-0 before:left-0 before:right-0 before:h-[3px] before:bg-[#059669]">
+            <div className="relative rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs overflow-hidden before:absolute before:top-0 before:left-0 before:right-0 before:h-[3px] before:bg-[#059669] dark:bg-[#111827] dark:border-slate-800">
               {/* Quantity Row */}
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                <span className="text-xs font-extrabold text-slate-500">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400">
                   Quantity
                 </span>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+                  <div className="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-800/70 dark:border-slate-800">
                     <button
                       type="button"
                       disabled={buyQuantity <= 1 || isSelectedVariantOutOfStock}
                       onClick={() => setBuyQuantity((q) => Math.max(1, q - 1))}
-                      className="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer transition-colors"
+                      className="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer transition-colors dark:hover:bg-slate-800 dark:text-slate-400"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-10 text-center font-extrabold text-sm tabular-nums text-slate-900">
+                    <span className="w-10 text-center font-extrabold text-sm tabular-nums text-slate-900 dark:text-slate-100">
                       {buyQuantity}
                     </span>
                     <button
@@ -1181,28 +1187,47 @@ export default function ProductDetailPage() {
                           : false)
                       }
                       onClick={() => setBuyQuantity((q) => q + 1)}
-                      className="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer transition-colors"
+                      className="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer transition-colors dark:hover:bg-slate-800 dark:text-slate-400"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
                   {/* Stock Status Indicator */}
-                  <div className="flex items-center gap-1.5 text-xs font-bold">
-                    {isSelectedVariantOutOfStock ? (
-                      <>
-                        <span className="w-2 h-2 rounded-full bg-rose-500" />
-                        <span className="text-rose-600">Out of stock</span>
-                      </>
-                    ) : (
-                      <>
+                  {(() => {
+                    const remainingStock =
+                      typeof selectedVariant?.stock === 'number'
+                        ? selectedVariant.stock
+                        : typeof product.stock === 'number'
+                        ? product.stock
+                        : 0;
+                    if (isSelectedVariantOutOfStock || remainingStock <= 0) {
+                      return (
+                        <div className="flex items-center gap-1.5 text-xs font-bold">
+                          <span className="w-2 h-2 rounded-full bg-rose-500" />
+                          <span className="text-rose-600">{t('common.outOfStock')}</span>
+                        </div>
+                      );
+                    }
+                    if (remainingStock <= 5) {
+                      return (
+                        <div className="flex items-center gap-1.5 text-xs font-bold">
+                          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                          <span className="text-amber-700">
+                            {t('common.inStock')} · {t('common.onlyLeft', { count: remainingStock })}
+                          </span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="flex items-center gap-1.5 text-xs font-bold">
                         <span className="w-2 h-2 rounded-full bg-[#059669] animate-pulse" />
                         <span className="text-[#059669]">
-                          In stock {selectedVariant && (selectedVariant.stock ?? 0) > 0 ? `(${selectedVariant.stock} available)` : ''}
+                          {t('common.inStock')} ({remainingStock} available)
                         </span>
-                      </>
-                    )}
-                  </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1218,8 +1243,8 @@ export default function ProductDetailPage() {
                   style={{ borderWidth: '1.5px', borderStyle: 'solid', borderColor: isSelectedVariantOutOfStock ? '#CBD5E1' : '#059669' }}
                   className={`w-full py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors shadow-2xs ${
                     isSelectedVariantOutOfStock
-                      ? 'opacity-40 cursor-not-allowed text-slate-400 bg-slate-50'
-                      : 'text-[#059669] bg-white hover:bg-emerald-50 cursor-pointer'
+                      ? 'opacity-40 cursor-not-allowed text-slate-400 bg-slate-50 dark:bg-slate-800/70'
+                      : 'text-[#059669] bg-white hover:bg-emerald-50 cursor-pointer dark:bg-[#111827] dark:hover:bg-emerald-950/50'
                   }`}
                 >
                   <ShoppingCart className={`w-4 h-4 ${isSelectedVariantOutOfStock ? 'text-slate-400' : 'text-[#059669]'}`} />
@@ -1235,7 +1260,7 @@ export default function ProductDetailPage() {
                   onClick={handleBuyNow}
                   className={`w-full py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-emerald-950/20 ${
                     isSelectedVariantOutOfStock
-                      ? 'opacity-40 cursor-not-allowed bg-slate-300 text-slate-500'
+                      ? 'opacity-40 cursor-not-allowed bg-slate-300 text-slate-500 dark:text-slate-400'
                       : 'bg-[#059669] hover:bg-emerald-700 text-white cursor-pointer'
                   }`}
                 >
@@ -1249,9 +1274,9 @@ export default function ProductDetailPage() {
                 <>
                   <div className="relative flex items-center justify-center my-4">
                     <div className="absolute inset-0 flex items-center">
-                      <div className="w-full border-t border-slate-200" />
+                      <div className="w-full border-t border-slate-200 dark:border-slate-800" />
                     </div>
-                    <span className="relative bg-white px-3 text-[11px] font-semibold text-slate-400">
+                    <span className="relative bg-white px-3 text-[11px] font-semibold text-slate-400 dark:bg-[#111827]">
                       Or order directly
                     </span>
                   </div>
@@ -1264,7 +1289,7 @@ export default function ProductDetailPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         title={vendorDisplayPhone ? `WhatsApp ${vendorDisplayPhone}` : 'Chat on WhatsApp'}
-                        className="py-2.5 px-3 rounded-xl border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="py-2.5 px-3 rounded-xl border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer dark:bg-emerald-950/60 dark:text-emerald-300"
                       >
                         <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
                         <span>WhatsApp</span>
@@ -1275,9 +1300,9 @@ export default function ProductDetailPage() {
                       <a
                         href={callStoreHref}
                         title={vendorDisplayPhone || 'Call Store'}
-                        className="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer dark:bg-slate-800/70 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-800"
                       >
-                        <Phone className="w-3.5 h-3.5 text-slate-500" />
+                        <Phone className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                         <span>{vendorDisplayPhone ? `Call ${vendorDisplayPhone}` : 'Call Store'}</span>
                       </a>
                     )}
@@ -1290,13 +1315,13 @@ export default function ProductDetailPage() {
                 DELIVERY & SERVICE CARD
                 Rounded-2xl white card with 2x2 Info Tile Grid
                ================================================================ */}
-            <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+            <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
               {/* Header Row */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="text-sm font-extrabold text-slate-900">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   Delivery & service
                 </h3>
-                <span className="text-xs font-bold text-[#059669] hover:underline cursor-pointer">
+                <span className="text-xs font-bold text-[#059669] dark:text-emerald-400 hover:underline cursor-pointer">
                   Shipping policy
                 </span>
               </div>
@@ -1304,64 +1329,64 @@ export default function ProductDetailPage() {
               {/* 2x2 Info Tile Grid */}
               <div className="grid grid-cols-2 gap-2.5">
                 {/* Tile 1: ESTIMATED DELIVERY */}
-                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between">
-                  <div className="flex items-center gap-1.5 text-slate-400 mb-1">
-                    <Truck className="w-3.5 h-3.5 text-[#059669]" />
+                <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 flex flex-col justify-between">
+                  <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-300 mb-1">
+                    <Truck className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
                     <span className="text-[10px] font-extrabold">Estimated Delivery</span>
                   </div>
                   <div>
-                    <p className="text-xs font-extrabold text-[#059669]">
+                    <p className="text-xs font-extrabold text-[#059669] dark:text-emerald-400">
                       {deliveryEstimateDate}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                       Kathmandu Valley
                     </p>
                   </div>
                 </div>
 
                 {/* Tile 2: PAYMENT */}
-                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between">
-                  <div className="flex items-center gap-1.5 text-slate-400 mb-1">
-                    <Wallet className="w-3.5 h-3.5 text-[#059669]" />
+                <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 flex flex-col justify-between">
+                  <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-300 mb-1">
+                    <Wallet className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
                     <span className="text-[10px] font-extrabold">Payment</span>
                   </div>
                   <div>
-                    <p className="text-xs font-extrabold text-[#059669]">
+                    <p className="text-xs font-extrabold text-[#059669] dark:text-emerald-400">
                       Cash • eSewa • Khalti
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                       Paid to the seller
                     </p>
                   </div>
                 </div>
 
                 {/* Tile 3: RETURNS */}
-                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between">
-                  <div className="flex items-center gap-1.5 text-slate-400 mb-1">
-                    <RotateCcw className="w-3.5 h-3.5 text-[#059669]" />
+                <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 flex flex-col justify-between">
+                  <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-300 mb-1">
+                    <RotateCcw className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
                     <span className="text-[10px] font-extrabold">Returns</span>
                   </div>
                   <div>
-                    <p className="text-xs font-extrabold text-[#059669]">
+                    <p className="text-xs font-extrabold text-[#059669] dark:text-emerald-400">
                       Within 7 days
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                       Returns policy
                     </p>
                   </div>
                 </div>
 
                 {/* Tile 4: DELIVERY CHARGE */}
-                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex flex-col justify-between">
-                  <div className="flex items-center gap-1.5 text-slate-400 mb-1">
-                    <Tag className="w-3.5 h-3.5 text-[#059669]" />
+                <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 flex flex-col justify-between">
+                  <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-300 mb-1">
+                    <Tag className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
                     <span className="text-[10px] font-extrabold">Delivery Charge</span>
                   </div>
                   <div>
-                    <p className="text-xs font-extrabold text-[#059669]">
+                    <p className="text-xs font-extrabold text-[#059669] dark:text-emerald-400">
                       Rs 150 • free over Rs 5,000
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                       OyoPasal standard delivery
                     </p>
                   </div>
@@ -1369,7 +1394,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Card Footer Note */}
-              <p className="text-[11px] text-slate-400 pt-1 leading-relaxed border-t border-slate-100">
+              <p className="text-[11px] text-slate-400 dark:text-slate-400 pt-1 leading-relaxed border-t border-slate-100 dark:border-slate-800">
                 Outside the Valley: 3–5 days to major cities, 5–10 days elsewhere in Nepal.
               </p>
             </div>
@@ -1378,13 +1403,13 @@ export default function ProductDetailPage() {
 
         {/* Similar Products Recommendation Grid */}
         {similarProducts.length > 0 && (
-          <div className="mt-16 pt-10 border-t border-slate-200">
+          <div className="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight dark:text-slate-100">
                   {t('pdp.similarTitle')}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5 dark:text-slate-400">
                   Customers who viewed this item also explored these products
                 </p>
               </div>

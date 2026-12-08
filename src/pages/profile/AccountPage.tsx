@@ -30,12 +30,12 @@ export default function AccountPage() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 pb-24">
-      <div className="pb-6 mb-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pb-6 mb-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 dark:border-slate-800">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
             {acc.t('account.title')}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{acc.t('account.subtitle')}</p>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 dark:text-slate-400">{acc.t('account.subtitle')}</p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -54,7 +54,7 @@ export default function AccountPage() {
             <button
               type="button"
               onClick={acc.logoutCustomer}
-              className="px-4 py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-bold text-sm flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-bold text-sm flex items-center gap-2 cursor-pointer dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/70"
             >
               <LogOut className="w-4 h-4" />
               <span>{acc.t('header.signOut')}</span>
@@ -65,7 +65,7 @@ export default function AccountPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="md:col-span-1 space-y-2">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs space-y-1">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-2xs space-y-1 dark:bg-[#111827] dark:border-slate-800">
             {[
               { id: 'profile', icon: User, label: acc.t('account.tabProfile') },
               { id: 'orders', icon: Package, label: acc.t('account.tabOrders') },
@@ -87,8 +87,8 @@ export default function AccountPage() {
                   onClick={() => acc.setTab(tab.id)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors text-left cursor-pointer border ${
                     acc.activeTab === tab.id
-                      ? 'bg-emerald-50 border-emerald-200 text-[#059669]'
-                      : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      ? 'bg-emerald-50 border-emerald-200 text-[#059669] dark:bg-emerald-950/60 dark:border-emerald-800/70'
+                      : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:hover:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export default function AccountPage() {
                       className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
                         acc.activeTab === tab.id
                           ? 'bg-[#059669] text-white'
-                          : 'bg-emerald-50 border border-emerald-200 text-[#059669]'
+                          : 'bg-emerald-50 border border-emerald-200 text-[#059669] dark:bg-emerald-950/60 dark:border-emerald-800/70'
                       }`}
                     >
                       {tab.badge}
@@ -111,10 +111,10 @@ export default function AccountPage() {
             })}
 
             {/* Legal & Privacy Policy Link */}
-            <div className="pt-3 mt-2 border-t border-slate-200 px-2">
+            <div className="pt-3 mt-2 border-t border-slate-200 px-2 dark:border-slate-800">
               <Link
                 to="/privacy-policy"
-                className="flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors py-1.5"
+                className="flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors py-1.5 dark:text-slate-400"
               >
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{acc.language === 'ne' ? 'गोपनीयता नीति' : 'Customer Privacy Policy'}</span>
@@ -133,6 +133,7 @@ export default function AccountPage() {
               savingProfile={acc.savingProfile}
               syncingGoogle={acc.syncingGoogle}
               addresses={acc.addresses}
+              theme={acc.theme}
               language={acc.language}
               t={acc.t}
               onOpenLogin={() => acc.setLoginModalOpen(true)}
@@ -142,6 +143,7 @@ export default function AccountPage() {
               onGoogleSignIn={acc.handleGoogleSignIn}
               onAddAddress={() => acc.setLocationModalOpen(true)}
               onSignOut={acc.logoutCustomer}
+              onToggleTheme={acc.toggleTheme}
               showToast={acc.showToast}
             />
           )}

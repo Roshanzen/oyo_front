@@ -11,7 +11,7 @@ interface AnnouncementBarProps {
 
 export default function AnnouncementBar({ t }: AnnouncementBarProps) {
   return (
-    <div className="hidden md:flex items-center justify-center min-h-[36px] bg-[#052e23] text-emerald-50 border-b border-emerald-200 px-4 sm:px-6 lg:px-10 py-1.5 select-none">
+    <div className="hidden md:flex items-center justify-center min-h-[36px] bg-[#052e23] text-emerald-50 border-b border-emerald-200 px-4 sm:px-6 lg:px-10 py-1.5 select-none dark:border-emerald-800/70">
       <div className="flex items-center gap-2.5 text-xs sm:text-[13px] font-medium text-emerald-100/95 tracking-wide">
         <span className="inline-flex items-center gap-1 font-bold text-white text-[11px] bg-emerald-700/80 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
           <Zap className="w-3 h-3 text-amber-700 fill-amber-300" />

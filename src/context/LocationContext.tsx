@@ -25,7 +25,15 @@ export interface LocationContextType {
     recipientFallback?: { full_name?: string; phone?: string }
   ) => void;
   getDistanceToVendor: (
-    vendorIdOrProduct: string | { id?: string; vendor?: { id: string } }
+    vendorIdOrProduct:
+      | string
+      | {
+          id?: string;
+          store_slug?: string;
+          store_latitude?: number | string | null;
+          store_longitude?: number | string | null;
+          vendor?: { id: string; slug?: string };
+        }
   ) => { distanceKm: number; distanceText: string; etaText: string };
   locationModalOpen: boolean;
   setLocationModalOpen: (open: boolean) => void;
@@ -87,7 +95,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
         vendorService.getVendors(),
         vendorService.getPublicSettings(),
       ]);
-      setVendors(vResp.results);
+      setVendors(Array.isArray(vResp?.results) ? vResp.results : []);
       setPublicSettings(settingsResp);
     } catch (err) {
       console.error('Failed to load vendors/settings:', err);
@@ -159,31 +167,58 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   );
 
   const getDistanceToVendor = useCallback(
-    (vendorIdOrProduct: string | { id?: string; vendor?: { id: string } }) => {
+    (
+      vendorIdOrProduct:
+        | string
+        | {
+            id?: string;
+            store_slug?: string;
+            store_latitude?: number | string | null;
+            store_longitude?: number | string | null;
+            vendor?: { id: string; slug?: string };
+          }
+    ) => {
       let vId = '';
+      let pStoreLat: number | null = null;
+      let pStoreLng: number | null = null;
       if (typeof vendorIdOrProduct === 'string') {
         vId = vendorIdOrProduct;
       } else if (vendorIdOrProduct && typeof vendorIdOrProduct === 'object') {
         if (vendorIdOrProduct.vendor && typeof vendorIdOrProduct.vendor === 'object') {
-          vId = vendorIdOrProduct.vendor.id || '';
+          vId = vendorIdOrProduct.vendor.slug || vendorIdOrProduct.vendor.id || '';
         }
         if (!vId && vendorIdOrProduct.id) {
           vId = vendorIdOrProduct.id;
         }
+        const parsedLat = Number(vendorIdOrProduct.store_latitude);
+        const parsedLng = Number(vendorIdOrProduct.store_longitude);
+        if (
+          vendorIdOrProduct.store_latitude != null &&
+          vendorIdOrProduct.store_longitude != null &&
+          Number.isFinite(parsedLat) &&
+          Number.isFinite(parsedLng)
+        ) {
+          pStoreLat = parsedLat;
+          pStoreLng = parsedLng;
+        }
       }
 
-      const vendorRow = vendors.find((v) => v.id === vId || v.slug === vId) || vendors[0];
-      const vLat = vendorRow?.lat ?? currentCoordinates.lat;
-      const vLng = vendorRow?.lng ?? currentCoordinates.lng;
+      const vendorRow = vendors.find((v) => v.id === vId || v.slug === vId);
+      const hasStoreCoords = pStoreLat !== null && pStoreLng !== null;
+      const vLat = hasStoreCoords ? pStoreLat! : vendorRow?.lat ?? 27.7033;
+      const vLng = hasStoreCoords ? pStoreLng! : vendorRow?.lng ?? 85.3120;
       const parsedMins = parseInt(String(vendorRow?.delivery_time_mins || ''), 10);
       const baseMins =
         !Number.isNaN(parsedMins) && parsedMins > 0
           ? parsedMins
           : publicSettings?.delivery_fees.defaultEtaMins ?? APP_CONFIG.DEFAULT_DELIVERY_DEFAULTS.defaultEtaMins;
 
-      const dist = vendorRow
-        ? calculateDistanceInKm(currentCoordinates.lat, currentCoordinates.lng, vLat, vLng)
-        : 1.0;
+      const dist = calculateDistanceInKm(
+        currentCoordinates.lat,
+        currentCoordinates.lng,
+        vLat,
+        vLng
+      );
       const roundedDist = Math.max(0.2, dist);
       const kmUnit = language === 'ne' ? 'कि.मि.' : 'km';
       const distanceText = `${roundedDist.toFixed(1)} ${kmUnit}`;

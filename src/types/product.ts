@@ -60,7 +60,21 @@ export interface Product {
   base_sku?: string;
   category: { id: string; name: string; slug: string };
   category_slug?: string;
-  vendor: { id: string; name: string; slug?: string; phone?: string; rating: number; delivery_time_mins: string };
+  vendor: {
+    id: string;
+    name: string;
+    slug?: string;
+    phone?: string;
+    rating: number;
+    delivery_time_mins: string;
+    verified?: boolean;
+    is_online?: boolean;
+    max_local_delivery_km?: number;
+  };
+  store_name?: string;
+  store_slug?: string;
+  store_latitude?: number | string | null;
+  store_longitude?: number | string | null;
   original_price: number;
   discounted_price: number;
   price?: number;
@@ -74,6 +88,7 @@ export interface Product {
   is_organic: boolean;
   rating: number;
   reviews_count: number;
+  order_count?: number;
   image_url: string;
   gallery: string[];
   gallery_items?: { id: number; image_url: string; alt_text?: string; sort_order: number; is_primary: boolean }[];

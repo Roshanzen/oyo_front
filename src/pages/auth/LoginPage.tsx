@@ -127,19 +127,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-full min-h-[calc(100vh-140px)] bg-[#FAF9F6] flex items-center justify-center p-4 sm:p-6 py-12 select-none">
+    <div className="w-full min-h-[calc(100vh-140px)] bg-[#FAF9F6] flex items-center justify-center p-4 sm:p-6 py-12 select-none dark:bg-[#0B1120]">
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-        className="relative w-full max-w-[410px] bg-white rounded-[26px] border border-slate-100 shadow-[0_16px_48px_rgba(0,0,0,0.06)] p-6 sm:p-8"
+        className="relative w-full max-w-[410px] bg-white rounded-[26px] border border-slate-100 shadow-[0_16px_48px_rgba(0,0,0,0.06)] p-6 sm:p-8 dark:bg-[#111827] dark:border-slate-800"
       >
         {/* Circular Close Button (X) at Top Right */}
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close"
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#F0F2F5] hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#F0F2F5] hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer dark:text-slate-400 dark:hover:text-slate-100"
         >
           <X className="w-4 h-4 stroke-[2.2]" />
         </button>
@@ -172,14 +172,14 @@ export default function LoginPage() {
           </div>
 
           {/* Tagline */}
-          <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] text-slate-800 mt-1 leading-tight">
+          <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.14em] text-slate-800 mt-1 leading-tight dark:text-slate-200">
             CROWDBUYING / MARKETPLACE
           </span>
           <span className="sr-only">LOCAL DELIVERY & MARKETPLACE</span>
         </div>
 
         {/* Sign In / Create Account Tabs */}
-        <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#EEF1F4] gap-1 mb-5">
+        <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#EEF1F4] gap-1 mb-5 dark:bg-slate-800">
           <button
             type="button"
             onClick={() => {
@@ -188,8 +188,8 @@ export default function LoginPage() {
             }}
             className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               mode === 'signin'
-                ? 'bg-white text-[#008B62] shadow-[0_2px_6px_rgba(0,0,0,0.05)]'
-                : 'text-slate-500 hover:text-slate-700 bg-transparent'
+                ? 'bg-white text-[#008B62] shadow-[0_2px_6px_rgba(0,0,0,0.05)] dark:bg-[#111827]'
+                : 'text-slate-500 hover:text-slate-700 bg-transparent dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             <LogIn className="w-4 h-4 stroke-[2.2]" />
@@ -203,8 +203,8 @@ export default function LoginPage() {
             }}
             className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               mode === 'create'
-                ? 'bg-white text-[#008B62] shadow-[0_2px_6px_rgba(0,0,0,0.05)]'
-                : 'text-slate-500 hover:text-slate-700 bg-transparent'
+                ? 'bg-white text-[#008B62] shadow-[0_2px_6px_rgba(0,0,0,0.05)] dark:bg-[#111827]'
+                : 'text-slate-500 hover:text-slate-700 bg-transparent dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             <UserPlus className="w-4 h-4 stroke-[2.2]" />
@@ -214,7 +214,7 @@ export default function LoginPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="flex items-start gap-2 p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+          <div className="flex items-start gap-2 p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/70">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
             <div className="flex-1 flex flex-col gap-1">
               <span>{error}</span>
@@ -241,7 +241,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="customer-register-fullname-page"
-                className="block text-[13px] font-semibold text-slate-700 mb-1.5"
+                className="block text-[13px] font-semibold text-slate-700 mb-1.5 dark:text-slate-200"
               >
                 Full Name
               </label>
@@ -255,7 +255,7 @@ export default function LoginPage() {
                   value={fullName ?? ''}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full h-12 pl-10 pr-4 rounded-xl bg-[#F4F6F8] border border-slate-200/80 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#008B62] focus:ring-2 focus:ring-[#008B62]/10 transition-all outline-none"
+                  className="w-full h-12 pl-10 pr-4 rounded-xl bg-[#F4F6F8] border border-slate-200/80 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#008B62] focus:ring-2 focus:ring-[#008B62]/10 transition-all outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:focus:bg-slate-900"
                 />
               </div>
             </div>
@@ -265,7 +265,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="customer-login-identifier-page"
-              className="block text-[13px] font-semibold text-slate-700 mb-1.5"
+              className="block text-[13px] font-semibold text-slate-700 mb-1.5 dark:text-slate-200"
             >
               Mobile Number or Email
             </label>
@@ -279,7 +279,7 @@ export default function LoginPage() {
                 value={emailOrPhone ?? ''}
                 onChange={(e) => setEmailOrPhone(e.target.value)}
                 placeholder="Enter your mobile number or email"
-                className="w-full h-12 pl-10 pr-4 rounded-xl bg-[#F4F6F8] border border-slate-200/80 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#008B62] focus:ring-2 focus:ring-[#008B62]/10 transition-all outline-none"
+                className="w-full h-12 pl-10 pr-4 rounded-xl bg-[#F4F6F8] border border-slate-200/80 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#008B62] focus:ring-2 focus:ring-[#008B62]/10 transition-all outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:focus:bg-slate-900"
               />
             </div>
           </div>
@@ -288,7 +288,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="customer-login-password-page"
-              className="block text-[13px] font-semibold text-slate-700 mb-1.5"
+              className="block text-[13px] font-semibold text-slate-700 mb-1.5 dark:text-slate-200"
             >
               Password
             </label>
@@ -302,19 +302,19 @@ export default function LoginPage() {
                 value={password ?? ''}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full h-12 pl-10 pr-10 rounded-xl bg-[#F4F6F8] border border-slate-200/80 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#008B62] focus:ring-2 focus:ring-[#008B62]/10 transition-all outline-none"
+                className="w-full h-12 pl-10 pr-10 rounded-xl bg-[#F4F6F8] border border-slate-200/80 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#008B62] focus:ring-2 focus:ring-[#008B62]/10 transition-all outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:focus:bg-slate-900"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1 dark:hover:text-slate-200"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4.5 h-4.5 stroke-[1.7]" /> : <Eye className="w-4.5 h-4.5 stroke-[1.7]" />}
               </button>
             </div>
             {mode === 'create' && (
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-[11px] text-slate-500 mt-1 dark:text-slate-400">
                 Must contain at least 8 characters.
               </p>
             )}
@@ -350,7 +350,7 @@ export default function LoginPage() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={googleLoading}
-              className="w-full h-10 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              className="w-full h-10 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs dark:bg-[#111827] dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-800"
             >
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -364,8 +364,8 @@ export default function LoginPage() {
         </form>
 
         {/* Seller Portal Footer */}
-        <div className="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-[13px]">
-          <span className="text-slate-500 font-medium">
+        <div className="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-[13px] dark:border-slate-800">
+          <span className="text-slate-500 font-medium dark:text-slate-400">
             Are you a store owner?
           </span>
           <button

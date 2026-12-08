@@ -66,61 +66,29 @@ export default function ProductSection({
       <div className="w-full px-4 sm:px-6 lg:px-10">
         
         {/* Section Header */}
-        <div className="flex items-end justify-between mb-4">
-          <div>
-            <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
+        <div className="flex items-center justify-between w-full gap-4 mb-4">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
               {title}
             </h2>
             {subtitle && (
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                 {subtitle}
               </p>
             )}
           </div>
 
-          <div className="flex items-center gap-3">
-            {viewAllLink && (
-              <motion.div whileHover={{ x: 2 }} whileTap={{ scale: 0.95 }}>
-                <Link
-                  to={viewAllLink}
-                  className="text-xs sm:text-sm font-semibold text-[#059669] hover:text-[#047857] hover:underline flex items-center gap-1 group pb-0.5 cursor-pointer shrink-0 whitespace-nowrap"
-                >
-                  <span>{t('common.seeAll')}</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </motion.div>
-            )}
-
-            {/* Desktop Navigation Arrows beside header */}
-            <div className="hidden sm:flex items-center gap-1.5 pl-2">
-              <button
-                type="button"
-                onClick={() => handleScroll('left')}
-                disabled={!canScrollLeft}
-                aria-label="Scroll left"
-                className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
-                  canScrollLeft
-                    ? 'border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-emerald-500 cursor-pointer shadow-xs'
-                    : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
-                }`}
+          {viewAllLink && (
+            <motion.div whileHover={{ x: 2 }} whileTap={{ scale: 0.95 }} className="shrink-0">
+              <Link
+                to={viewAllLink}
+                className="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline flex items-center gap-1 group cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleScroll('right')}
-                disabled={!canScrollRight}
-                aria-label="Scroll right"
-                className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
-                  canScrollRight
-                    ? 'border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-emerald-500 cursor-pointer shadow-xs'
-                    : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
-                }`}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+                <span>{t('common.seeAll')}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </motion.div>
+          )}
         </div>
 
         {/* Horizontal Carousel Track with Floating Navigation Arrows */}
@@ -131,7 +99,7 @@ export default function ProductSection({
               type="button"
               onClick={() => handleScroll('left')}
               aria-label="Scroll left"
-              className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-emerald-600 transition-all cursor-pointer"
+              className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -143,7 +111,7 @@ export default function ProductSection({
               type="button"
               onClick={() => handleScroll('right')}
               aria-label="Scroll right"
-              className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-emerald-600 transition-all cursor-pointer"
+              className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -160,10 +128,10 @@ export default function ProductSection({
                   key={i}
                   className="w-[170px] sm:w-[200px] md:w-[220px] lg:w-[230px] xl:w-[240px] shrink-0 snap-start flex flex-col"
                 >
-                  <div className="bg-white rounded-2xl border border-slate-100 p-3 h-72 animate-pulse space-y-3">
-                    <div className="w-full aspect-square bg-slate-100 rounded-xl" />
-                    <div className="h-3 bg-slate-100 rounded-sm w-3/4" />
-                    <div className="h-4 bg-slate-100 rounded-sm w-1/2" />
+                  <div className="bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-100 dark:border-slate-800 p-3 h-72 animate-pulse space-y-3">
+                    <div className="w-full aspect-square bg-slate-100 dark:bg-slate-800 rounded-xl" />
+                    <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded-sm w-3/4" />
+                    <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded-sm w-1/2" />
                   </div>
                 </div>
               ))

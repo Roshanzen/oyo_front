@@ -383,7 +383,7 @@ export default function LocationModal() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setLocationModalOpen(false)}
-            className="absolute inset-0 bg-white backdrop-blur-xs cursor-pointer"
+            className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/75 backdrop-blur-xs cursor-pointer"
           />
 
           {/* Modal Container with Spring Scale */}
@@ -392,26 +392,26 @@ export default function LocationModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: 'spring', damping: 28, stiffness: 350 }}
-            className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] overflow-hidden z-10"
+            className="customer-shell relative w-full max-w-2xl bg-white dark:bg-[#0F172A] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[92vh] overflow-hidden z-10"
           >
             {/* Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+            <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-[#0F172A] shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-emerald-600" />
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 font-display">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 font-display">
                     {t('loc.title')}
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                     {t('loc.subtitle')}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setLocationModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer transition-colors"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors"
                 aria-label="Close location modal"
               >
                 <X className="w-4 h-4" />
@@ -419,16 +419,16 @@ export default function LocationModal() {
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex border-b border-slate-100 px-4 pt-2 gap-2 bg-slate-50/60 shrink-0 overflow-x-auto no-scrollbar">
+            <div className="flex border-b border-slate-100 dark:border-slate-800 px-4 pt-2 gap-2 bg-slate-100 dark:bg-slate-800/90 shrink-0 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setActiveTab('map')}
                 className={`flex items-center gap-1.5 py-2.5 px-4 text-sm font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${activeTab === 'map'
-                  ? 'border-emerald-600 text-emerald-800 bg-white rounded-t-xl shadow-2xs'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'border-emerald-600 text-emerald-800 dark:text-emerald-300 bg-white dark:bg-[#0F172A] rounded-t-xl shadow-2xs'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 hover:dark:text-white dark:hover:text-slate-100'
                   }`}
               >
-                <Compass className="w-4 h-4 text-emerald-600" />
+                <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{t('loc.tabMap')}</span>
               </button>
 
@@ -436,11 +436,11 @@ export default function LocationModal() {
                 type="button"
                 onClick={() => setActiveTab('saved')}
                 className={`flex items-center gap-1.5 py-2.5 px-4 text-sm font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${activeTab === 'saved'
-                  ? 'border-emerald-600 text-emerald-800 bg-white rounded-t-xl shadow-2xs'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'border-emerald-600 text-emerald-800 dark:text-emerald-300 bg-white dark:bg-[#0F172A] rounded-t-xl shadow-2xs'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 hover:dark:text-white dark:hover:text-slate-100'
                   }`}
               >
-                <Home className="w-4 h-4 text-slate-600" />
+                <Home className="w-4 h-4 text-slate-600 dark:text-slate-300" />
                 <span>{t('loc.tabSaved', { count: safeAddresses.length })}</span>
               </button>
 
@@ -448,11 +448,11 @@ export default function LocationModal() {
                 type="button"
                 onClick={() => setActiveTab('manual')}
                 className={`flex items-center gap-1.5 py-2.5 px-4 text-sm font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${activeTab === 'manual'
-                  ? 'border-emerald-600 text-emerald-800 bg-white rounded-t-xl shadow-2xs'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'border-emerald-600 text-emerald-800 dark:text-emerald-300 bg-white dark:bg-[#0F172A] rounded-t-xl shadow-2xs'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 hover:dark:text-white dark:hover:text-slate-100'
                   }`}
               >
-                <Plus className="w-4 h-4 text-slate-600" />
+                <Plus className="w-4 h-4 text-slate-600 dark:text-slate-300" />
                 <span>{t('loc.tabManual')}</span>
               </button>
             </div>
@@ -464,7 +464,7 @@ export default function LocationModal() {
                 <div className="flex flex-col">
                   {/* GPS Permission / Service Warning Banner */}
                   {gpsError && (
-                    <div className="px-4 py-2.5 bg-amber-50 border-b border-amber-200 flex items-start justify-between gap-3 text-xs text-amber-800">
+                    <div className="px-4 py-2.5 bg-amber-50 border-b border-amber-200 flex items-start justify-between gap-3 text-xs text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70">
                       <div className="flex items-start gap-2">
                         <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                         <div>
@@ -485,8 +485,8 @@ export default function LocationModal() {
                   )}
 
                   {/* Map Action Toolbar */}
-                  <div className="p-3 bg-white flex items-center justify-between gap-2 border-b border-slate-100">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 min-w-0">
+                  <div className="p-3 bg-white flex items-center justify-between gap-2 border-b border-slate-100 dark:bg-[#111827] dark:border-slate-800">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 min-w-0 dark:text-slate-200">
                       <span className={`w-2 h-2 rounded-full ${isGeocoding ? 'bg-amber-500 animate-ping' : 'bg-emerald-500 animate-pulse'}`} />
                       <span className="truncate max-w-[200px] sm:max-w-xs font-bold">
                         {isGeocoding ? 'Detecting address...' : pickedAreaName}
@@ -497,7 +497,7 @@ export default function LocationModal() {
                       type="button"
                       onClick={handleUseGPS}
                       disabled={gpsLoading}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors cursor-pointer shrink-0 disabled:opacity-50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70"
                       title="Detect location using device GPS"
                     >
                       {gpsLoading ? (
@@ -510,7 +510,7 @@ export default function LocationModal() {
                   </div>
 
                   {/* Address Search & Suggestion Bar */}
-                  <div className="relative p-2.5 bg-slate-50 border-b border-slate-100 z-30">
+                  <div className="relative p-2.5 bg-slate-50 border-b border-slate-100 z-30 dark:bg-slate-800/70 dark:border-slate-800">
                     <div className="relative">
                       <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                       <input
@@ -521,7 +521,7 @@ export default function LocationModal() {
                           if (searchResults.length > 0) setShowSuggestions(true);
                         }}
                         placeholder="Search area, neighborhood, tole, or landmark..."
-                        className="w-full pl-9 pr-8 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full pl-9 pr-8 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-[#111827] dark:focus:bg-slate-900"
                       />
                       {isSearching ? (
                         <Loader2 className="w-3.5 h-3.5 text-emerald-600 animate-spin absolute right-2.5 top-2.5" />
@@ -534,7 +534,7 @@ export default function LocationModal() {
                             setShowSuggestions(false);
                             setHasSearched(false);
                           }}
-                          className="w-4 h-4 text-slate-400 hover:text-slate-600 absolute right-2.5 top-2.5 cursor-pointer"
+                          className="w-4 h-4 text-slate-400 hover:text-slate-600 absolute right-2.5 top-2.5 cursor-pointer dark:hover:text-slate-200"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -543,24 +543,24 @@ export default function LocationModal() {
 
                     {/* Suggestions Dropdown */}
                     {showSuggestions && (
-                      <div className="absolute left-2.5 right-2.5 top-full mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-52 overflow-y-auto z-50 divide-y divide-slate-100">
+                      <div className="absolute left-2.5 right-2.5 top-full mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-52 overflow-y-auto z-50 divide-y divide-slate-100 dark:bg-[#111827] dark:border-slate-800 dark:divide-slate-800">
                         {searchResults.length > 0 ? (
                           searchResults.map((item) => (
                             <button
                               key={item.id}
                               type="button"
                               onClick={() => handleSelectSearchResult(item)}
-                              className="w-full px-3 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2 cursor-pointer"
+                              className="w-full px-3 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2 cursor-pointer dark:hover:bg-slate-800"
                             >
                               <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                               <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-slate-900 truncate">{item.name}</p>
-                                <p className="text-[11px] text-slate-500 truncate">{item.formattedAddress}</p>
+                                <p className="text-xs font-bold text-slate-900 truncate dark:text-slate-100">{item.name}</p>
+                                <p className="text-[11px] text-slate-500 truncate dark:text-slate-400">{item.formattedAddress}</p>
                               </div>
                             </button>
                           ))
                         ) : hasSearched && !isSearching ? (
-                          <div className="p-3 text-center text-xs text-slate-500">
+                          <div className="p-3 text-center text-xs text-slate-500 dark:text-slate-400">
                             No address suggestions found. Tap anywhere on the map to pin your location.
                           </div>
                         ) : null}
@@ -569,7 +569,7 @@ export default function LocationModal() {
                   </div>
 
                   {/* Interactive Leaflet OpenStreetMap Container */}
-                  <div className="h-64 sm:h-80 w-full relative bg-slate-100">
+                  <div className="h-64 sm:h-80 w-full relative bg-slate-100 dark:bg-slate-800">
                     <LeafletLocationPicker
                       coords={pickedCoords}
                       onChangeCoords={handleCoordsChange}
@@ -579,22 +579,22 @@ export default function LocationModal() {
                     />
 
                     {/* Drag Hint Overlay */}
-                    <div className="absolute top-2.5 left-2.5 z-400 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-200 shadow-xs text-xs font-medium text-slate-600 pointer-events-none flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                    <div className="absolute top-2.5 left-2.5 z-400 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-xs text-xs font-medium text-slate-600 dark:text-slate-200 pointer-events-none flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>{t('loc.dragHint')}</span>
                     </div>
                   </div>
 
                   {/* Reverse-Geocoded Address Details Card */}
-                  <div className="p-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div className="p-3.5 bg-slate-50 dark:bg-slate-900/95 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <span className="text-[11px] font-bold text-slate-500 block">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
                         Selected Delivery Location
                       </span>
-                      <p className="text-xs font-semibold text-slate-900 truncate mt-0.5">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5">
                         {geocodedAddress?.formattedAddress || pickedAreaName}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         Coords: {formatCoordinates(pickedCoords)}
                         {geocodedAddress?.postalCode ? ` · Postcode: ${geocodedAddress.postalCode}` : ''}
                       </p>
@@ -602,7 +602,7 @@ export default function LocationModal() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('manual')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100/60 border border-emerald-300 cursor-pointer shrink-0 transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/60 dark:hover:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 cursor-pointer shrink-0 transition-colors"
                       title="Edit street, house number, or landmark"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -611,12 +611,12 @@ export default function LocationModal() {
                   </div>
 
                   {/* Real-time Distance preview to nearest local marts */}
-                  <div className="p-4 bg-slate-50/60 border-t border-slate-100 space-y-3">
+                  <div className="p-4 bg-slate-50 dark:bg-slate-900/95 border-t border-slate-100 dark:border-slate-800 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-slate-800">
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                         {t('loc.calcDistance')}
                       </span>
-                      <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded">
+                      <span className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded">
                         {t('loc.expressAvail')}
                       </span>
                     </div>
@@ -632,18 +632,18 @@ export default function LocationModal() {
                         return (
                           <div
                             key={vendor.id}
-                            className="p-2.5 rounded-xl bg-white border border-slate-200 flex flex-col justify-between"
+                            className="p-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col justify-between"
                           >
-                            <span className="font-bold text-xs text-slate-800 truncate" title={vendor.name}>
+                            <span className="font-bold text-xs text-slate-800 dark:text-slate-100 truncate" title={vendor.name}>
                               {vendor.name}
                             </span>
-                            <div className="flex items-center justify-between mt-1 pt-1 border-t border-slate-200/60 text-xs">
-                              <span className="font-extrabold text-emerald-700">
+                            <div className="flex items-center justify-between mt-1 pt-1 border-t border-slate-200/60 dark:border-slate-800 text-xs">
+                              <span className="font-extrabold text-emerald-700 dark:text-emerald-400">
                                 {dist != null && Number.isFinite(dist)
                                   ? `${dist.toFixed(1)} ${language === 'ne' ? 'कि.मि.' : 'km'}`
                                   : '—'}
                               </span>
-                              <span className="text-slate-400">
+                              <span className="text-slate-400 dark:text-slate-400">
                                 {dist != null && Number.isFinite(dist)
                                   ? `~${Math.round(baseMins + dist * 2)}${language === 'ne' ? 'मि' : 'm'}`
                                   : '—'}
@@ -675,10 +675,10 @@ export default function LocationModal() {
                   </span>
 
                   {safeAddresses.length === 0 ? (
-                    <div className="py-12 text-center bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-2">
+                    <div className="py-12 text-center bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-2 dark:bg-slate-800/70 dark:border-slate-800">
                       <Home className="w-8 h-8 text-slate-400 mx-auto" />
-                      <p className="text-sm font-bold text-slate-700">No saved addresses yet</p>
-                      <p className="text-xs text-slate-500">Save your home, office, or favorite delivery locations for quick 1-click checkout.</p>
+                      <p className="text-sm font-bold text-slate-700 dark:text-slate-200">No saved addresses yet</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Save your home, office, or favorite delivery locations for quick 1-click checkout.</p>
                       <button
                         type="button"
                         onClick={() => setActiveTab('map')}
@@ -698,31 +698,31 @@ export default function LocationModal() {
                           key={addr.id}
                           onClick={() => handleSelectSavedAddress(addr)}
                           className={`group flex items-start justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${isSelected
-                            ? 'bg-emerald-50/70 border-emerald-500 shadow-2xs'
-                            : 'bg-white border-slate-200 hover:border-slate-300'
+                            ? 'bg-emerald-50/70 border-emerald-500 shadow-2xs dark:bg-emerald-950/60'
+                            : 'bg-white border-slate-200 hover:border-slate-300 dark:bg-[#111827] dark:border-slate-800'
                             }`}
                         >
                           <div className="flex items-start gap-3 min-w-0 flex-1">
                             <div
                               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isSelected
                                 ? 'bg-emerald-600 text-white'
-                                : 'bg-slate-100 text-slate-600'
+                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                                 }`}
                             >
                               <IconComp className="w-4 h-4" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-bold text-base text-slate-900">
+                                <span className="font-bold text-base text-slate-900 dark:text-slate-100">
                                   {addr.title}
                                 </span>
                                 {addr.is_default && (
-                                  <span className="text-xs bg-slate-200/80 text-slate-700 px-2 py-0.5 rounded font-semibold">
+                                  <span className="text-xs bg-slate-200/80 text-slate-700 px-2 py-0.5 rounded font-semibold dark:bg-slate-700 dark:text-slate-200">
                                     {t('common.default')}
                                   </span>
                                 )}
                               </div>
-                              <p className="text-sm text-slate-600 mt-0.5 truncate">
+                              <p className="text-sm text-slate-600 mt-0.5 truncate dark:text-slate-400">
                                 {addr.street}, {addr.area}, {addr.city}
                               </p>
                               {addr.landmark && (
@@ -746,7 +746,7 @@ export default function LocationModal() {
                               type="button"
                               onClick={(e) => handleDeleteAddress(e, addr.id)}
                               disabled={deletingId === addr.id}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer dark:hover:bg-rose-950/50"
                               title="Delete address"
                               aria-label="Delete address"
                             >
@@ -765,7 +765,7 @@ export default function LocationModal() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('map')}
-                    className="w-full mt-3 py-2.5 px-4 rounded-xl border border-dashed border-emerald-500 bg-emerald-50/40 text-emerald-700 font-bold text-xs hover:bg-emerald-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full mt-3 py-2.5 px-4 rounded-xl border border-dashed border-emerald-500 bg-emerald-50/40 text-emerald-700 font-bold text-xs hover:bg-emerald-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer dark:bg-emerald-950/60 dark:hover:bg-emerald-950/50 dark:text-emerald-400"
                   >
                     <Compass className="w-4 h-4" />
                     <span>{t('loc.pickNewOnMap')}</span>
@@ -778,7 +778,7 @@ export default function LocationModal() {
                 <form onSubmit={handleSaveManualAddress} className="p-5 space-y-4">
                   {/* Address Label Buttons */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-600 block mb-1.5">
+                    <label className="text-xs font-semibold text-slate-600 block mb-1.5 dark:text-slate-400">
                       {t('loc.addressLabel')}
                     </label>
                     <div className="flex gap-2">
@@ -792,8 +792,8 @@ export default function LocationModal() {
                           type="button"
                           onClick={() => setTitle(item.value as 'Home' | 'Office' | 'Other')}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${title === item.value
-                            ? 'bg-white text-slate-900'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            ? 'bg-white text-slate-900 dark:bg-[#111827] dark:text-slate-100'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
                             }`}
                         >
                           {item.label}
@@ -805,7 +805,7 @@ export default function LocationModal() {
                   {/* Recipient Details */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-600 block mb-1">
+                      <label className="text-xs font-semibold text-slate-600 block mb-1 dark:text-slate-400">
                         Recipient Name
                       </label>
                       <input
@@ -814,11 +814,11 @@ export default function LocationModal() {
                         value={recipientName ?? ''}
                         onChange={(e) => setRecipientName(e.target.value)}
                         placeholder="e.g. Ram Bahadur"
-                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-slate-600 block mb-1">
+                      <label className="text-xs font-semibold text-slate-600 block mb-1 dark:text-slate-400">
                         Mobile Number <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -827,14 +827,14 @@ export default function LocationModal() {
                         value={recipientPhone ?? ''}
                         onChange={(e) => setRecipientPhone(e.target.value)}
                         placeholder="e.g. 9801234567"
-                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
                       />
                     </div>
                   </div>
 
                   {/* Street & Area */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-600 block mb-1">
+                    <label className="text-xs font-semibold text-slate-600 block mb-1 dark:text-slate-400">
                       {t('loc.streetLabel')}
                     </label>
                     <input
@@ -843,13 +843,13 @@ export default function LocationModal() {
                       value={street ?? ''}
                       onChange={(e) => setStreet(e.target.value)}
                       placeholder="e.g. House #28, Maitidevi Road"
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-600 block mb-1">
+                      <label className="text-xs font-semibold text-slate-600 block mb-1 dark:text-slate-400">
                         {t('loc.areaLabel')}
                       </label>
                       <input
@@ -858,12 +858,12 @@ export default function LocationModal() {
                         value={area ?? ''}
                         onChange={(e) => setArea(e.target.value)}
                         placeholder="e.g. New Baneshwor"
-                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs font-semibold text-slate-600 block mb-1">
+                      <label className="text-xs font-semibold text-slate-600 block mb-1 dark:text-slate-400">
                         City / Municipality
                       </label>
                       <input
@@ -872,14 +872,14 @@ export default function LocationModal() {
                         value={city ?? ''}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="e.g. Kathmandu"
-                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                        className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
                       />
                     </div>
                   </div>
 
                   {/* Landmark */}
                   <div>
-                    <label className="text-xs font-semibold text-slate-600 block mb-1">
+                    <label className="text-xs font-semibold text-slate-600 block mb-1 dark:text-slate-400">
                       {t('loc.landmarkInputLabel')}
                     </label>
                     <input
@@ -887,12 +887,12 @@ export default function LocationModal() {
                       value={landmark ?? ''}
                       onChange={(e) => setLandmark(e.target.value)}
                       placeholder="e.g. Opposite Standard Chartered Bank, near Seto Pul"
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
                     />
                   </div>
 
                   {/* Coordinates Reference */}
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs text-slate-600">
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs text-slate-600 dark:bg-slate-800/70 dark:text-slate-400 dark:border-slate-800">
                     <div className="flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                       <span>
@@ -902,7 +902,7 @@ export default function LocationModal() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('map')}
-                      className="text-emerald-700 font-bold hover:underline cursor-pointer"
+                      className="text-emerald-700 font-bold hover:underline cursor-pointer dark:text-emerald-400"
                     >
                       Adjust on map
                     </button>
@@ -913,7 +913,7 @@ export default function LocationModal() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('map')}
-                      className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 cursor-pointer transition-colors"
+                      className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 cursor-pointer transition-colors dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-800"
                     >
                       {t('common.cancel')}
                     </button>

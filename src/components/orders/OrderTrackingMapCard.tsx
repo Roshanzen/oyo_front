@@ -362,8 +362,8 @@ export default function OrderTrackingMapCard({
   }, [fitTrigger]);
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm">
-      <div className="p-4 sm:px-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+    <div className="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div className="p-4 sm:px-5 border-b border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/90">
         <div className="flex items-center gap-2.5">
           <div
             className={`w-2.5 h-2.5 rounded-full ${
@@ -371,10 +371,10 @@ export default function OrderTrackingMapCard({
             }`}
           />
           <div>
-            <span className="text-sm sm:text-base font-extrabold text-slate-900 block">
+            <span className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 block">
               {t('track.mapHeader')}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {t('track.mapSub', {
                 title: targetSavedAddress?.title || 'Saved Address',
                 coords: `${destinationCoords.lat.toFixed(4)}, ${destinationCoords.lng.toFixed(4)}`,
@@ -391,7 +391,7 @@ export default function OrderTrackingMapCard({
               className={`px-3 py-1.5 rounded-xl text-sm font-bold border flex items-center gap-1.5 transition-colors cursor-pointer ${
                 followRider
                   ? 'bg-sky-600 text-white border-sky-500'
-                  : 'bg-white text-slate-700 border-slate-200'
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
               }`}
             >
               <Crosshair className="w-4 h-4" />
@@ -402,17 +402,17 @@ export default function OrderTrackingMapCard({
           <button
             type="button"
             onClick={onFitFullRoute}
-            className="px-3 py-1.5 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Maximize2 className="w-4 h-4 text-emerald-600" />
+            <Maximize2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>{t('track.fitFullRoute')}</span>
           </button>
         </div>
       </div>
 
       {!assignment && !isCancelled && !isDelivered && (
-        <div className="px-4 py-2.5 bg-sky-50 border-b border-sky-200 text-sky-200 text-xs sm:text-sm flex items-center gap-2">
-          <Clock className="w-4 h-4 text-sky-700 shrink-0" />
+        <div className="px-4 py-2.5 bg-sky-50 dark:bg-sky-950/50 border-b border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 text-xs sm:text-sm flex items-center gap-2">
+          <Clock className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
           <span>
             {language === 'ne'
               ? 'पसलले अर्डर प्याक गर्दैछ। एडमिन/राइडरले पिकअप स्वीकार गरेपछि राइडरको लाइभ GPS यहाँ देखिनेछ।'
@@ -422,11 +422,11 @@ export default function OrderTrackingMapCard({
       )}
 
       {/* Leaflet OpenStreetMap Container */}
-      <div className="h-[380px] sm:h-[460px] w-full relative bg-white">
+      <div className="h-[380px] sm:h-[460px] w-full relative bg-white dark:bg-slate-900">
         <div ref={mapContainerRef} className="w-full h-full z-0" />
 
         {/* Legend Overlay */}
-        <div className="absolute top-3 left-3 z-400 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200/90 shadow-lg flex flex-wrap items-center gap-3 text-sm font-semibold text-slate-800 pointer-events-none">
+        <div className="absolute top-3 left-3 z-400 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-slate-200/90 dark:border-slate-700 shadow-lg flex flex-wrap items-center gap-3 text-sm font-semibold text-slate-800 dark:text-slate-100 pointer-events-none">
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-1 rounded-full bg-emerald-500 inline-block" />
             <span>{t('track.covered')}</span>
@@ -439,39 +439,39 @@ export default function OrderTrackingMapCard({
       </div>
 
       {/* Live DB Telemetry Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 border-t border-slate-100 bg-slate-50/70">
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90">
         <div className="p-3.5">
-          <span className="text-xs font-bold text-slate-500 block">
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
             {t('track.liveEta')}
           </span>
-          <span className="text-base sm:text-lg font-extrabold text-emerald-800 block mt-0.5">
+          <span className="text-base sm:text-lg font-extrabold text-emerald-800 dark:text-emerald-400 block mt-0.5">
             {isDelivered ? 'Delivered' : isCancelled ? 'Cancelled' : etaDisplay}
           </span>
         </div>
 
         <div className="p-3.5">
-          <span className="text-xs font-bold text-slate-500 block">
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
             {t('track.awayFromAddress')}
           </span>
-          <span className="text-base sm:text-lg font-extrabold text-slate-900 block mt-0.5 tabular-nums">
+          <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 block mt-0.5 tabular-nums">
             {remainingDistanceKm.toFixed(2)} km
           </span>
         </div>
 
         <div className="p-3.5">
-          <span className="text-xs font-bold text-slate-500 block">
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
             {t('track.courierSpeed')}
           </span>
-          <span className="text-base sm:text-lg font-extrabold text-slate-900 block mt-0.5 tabular-nums">
+          <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 block mt-0.5 tabular-nums">
             {speedKmh > 0 ? `${speedKmh.toFixed(0)} km/h` : '18 km/h'}
           </span>
         </div>
 
         <div className="p-3.5">
-          <span className="text-xs font-bold text-slate-500 block">
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block">
             {language === 'ne' ? 'डेलिभरी सवारी' : 'Delivery Vehicle'}
           </span>
-          <span className="text-base sm:text-lg font-extrabold text-slate-900 block mt-0.5 truncate">
+          <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 block mt-0.5 truncate">
             {assignment?.agent?.vehicle_number || assignment?.agent?.vehicle_type || 'Super Soco CPx'}
           </span>
         </div>

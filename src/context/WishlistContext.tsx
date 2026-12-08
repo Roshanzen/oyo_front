@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { wishlistService } from '../services';
+import { extractResultsArray, toSafeArray } from '../utils/safeArray';
 import { useLanguageContext } from './LanguageContext';
 import { useToastContext } from './ToastContext';
 
@@ -20,7 +21,11 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const refreshWishlist = useCallback(async () => {
     try {
       const resp = await wishlistService.getWishlist();
-      setWishlistIds(resp.results.map((p) => p.id));
+      setWishlistIds(
+        extractResultsArray<{ id?: string }>(resp)
+          .map((p) => p?.id)
+          .filter((id): id is string => Boolean(id))
+      );
     } catch {
       // ignore unauthenticated wishlist failures
     }
@@ -34,7 +39,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     async (productId: string) => {
       try {
         const res = await wishlistService.toggleWishlist(productId);
-        setWishlistIds(res.wishlist_ids);
+        setWishlistIds(toSafeArray<string>(res?.wishlist_ids));
         if (res.is_wishlisted) {
           showToast(t('toast.savedWishlist'), 'success');
         } else {
@@ -49,7 +54,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   );
 
   const isWishlisted = useCallback(
-    (productId: string) => wishlistIds.includes(productId),
+    (productId: string) => toSafeArray<string>(wishlistIds).includes(productId),
     [wishlistIds]
   );
 

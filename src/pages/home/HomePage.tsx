@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Advertisement } from '../../types';
 import { useApp } from '../../context';
@@ -28,7 +28,16 @@ import { translateCategoryName, translateCategoryDescription } from '../../i18n'
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { setBecomeSellerModalOpen, getDistanceToVendor, currentAddress, publicSettings, t, language } = useApp();
+  const {
+    setBecomeSellerModalOpen,
+    getDistanceToVendor,
+    currentAddress,
+    currentCoordinates,
+    setLocationModalOpen,
+    publicSettings,
+    t,
+    language,
+  } = useApp();
   const {
     products,
     vendors,
@@ -69,6 +78,103 @@ export default function HomePage() {
     setCanVendorScrollRight(scrollLeft + clientWidth < scrollWidth - 6);
   }, []);
 
+  const nearbyStores = useMemo(() => {
+    return [...vendors]
+      .filter((v) => {
+        const statusUpper = String(v.status || v.approval_status || '').toUpperCase();
+        const approved =
+          v.verified === true ||
+          v.is_verified === true ||
+          v.is_approved === true ||
+          statusUpper === 'APPROVED';
+        const isOnline = v.is_online !== false;
+        return approved && isOnline;
+      })
+      .map((v) => {
+        const vDist = getDistanceToVendor(v.id);
+        const distanceKm =
+          typeof vDist?.distanceKm === 'number' && Number.isFinite(vDist.distanceKm)
+            ? vDist.distanceKm
+            : Number.isFinite(Number(v.distance_km))
+            ? Number(v.distance_km)
+            : 9999;
+        return { vendor: v, vDist, distanceKm };
+      })
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+  }, [vendors, getDistanceToVendor, currentCoordinates]);
+
+  const approvedStoreLookup = useMemo(() => {
+    const map = new Map<string, (typeof nearbyStores)[number]['vendor']>();
+    nearbyStores.forEach(({ vendor }) => {
+      if (vendor.id) map.set(String(vendor.id), vendor);
+      if (vendor.slug) map.set(String(vendor.slug), vendor);
+      if (vendor.name) map.set(vendor.name.toLowerCase(), vendor);
+    });
+    return map;
+  }, [nearbyStores]);
+
+  const nearbyProducts = useMemo(() => {
+    return products
+      .filter((p) => {
+        if (!p || p.in_stock === false || (p.stock !== undefined && p.stock <= 0)) {
+          return false;
+        }
+        const vKeyId = String(p.vendor?.slug || p.vendor?.id || '');
+        const vKeyName = String(p.vendor?.name || '').toLowerCase();
+        const storeNameKey = String(p.store_name || '').toLowerCase();
+        const matchedVendor =
+          approvedStoreLookup.get(vKeyId) ||
+          (vKeyName ? approvedStoreLookup.get(vKeyName) : undefined) ||
+          (storeNameKey ? approvedStoreLookup.get(storeNameKey) : undefined);
+
+        if (vendors.length > 0 && !matchedVendor) {
+          return false;
+        }
+        if (p.vendor?.is_online === false || p.vendor?.verified === false) {
+          return false;
+        }
+
+        const dist = getDistanceToVendor(p);
+        const maxRadius =
+          matchedVendor?.max_local_delivery_km ??
+          p.vendor?.max_local_delivery_km ??
+          15.0;
+        return dist.distanceKm <= maxRadius;
+      })
+      .map((p) => ({
+        product: p,
+        distanceKm: getDistanceToVendor(p).distanceKm,
+      }))
+      .sort((a, b) => {
+        const distDiff = a.distanceKm - b.distanceKm;
+        if (distDiff !== 0) return distDiff;
+        return (b.product.order_count ?? 0) - (a.product.order_count ?? 0);
+      })
+      .map((item) => item.product);
+  }, [products, vendors, approvedStoreLookup, getDistanceToVendor, currentCoordinates]);
+
+  const trendingProducts = useMemo(() => {
+    return sections.trending.filter((p) => {
+      if (!p || p.in_stock === false || (p.stock !== undefined && p.stock <= 0)) {
+        return false;
+      }
+      if (p.vendor?.is_online === false || p.vendor?.verified === false) {
+        return false;
+      }
+      if (vendors.length > 0) {
+        const vKeyId = String(p.vendor?.slug || p.vendor?.id || '');
+        const vKeyName = String(p.vendor?.name || '').toLowerCase();
+        const storeNameKey = String(p.store_name || '').toLowerCase();
+        return Boolean(
+          approvedStoreLookup.get(vKeyId) ||
+            (vKeyName ? approvedStoreLookup.get(vKeyName) : undefined) ||
+            (storeNameKey ? approvedStoreLookup.get(storeNameKey) : undefined)
+        );
+      }
+      return true;
+    });
+  }, [sections.trending, vendors, approvedStoreLookup]);
+
   useEffect(() => {
     checkVendorScroll();
     const el = vendorScrollRef.current;
@@ -81,7 +187,7 @@ export default function HomePage() {
       el.removeEventListener('scroll', checkVendorScroll);
       window.removeEventListener('resize', checkVendorScroll);
     };
-  }, [checkVendorScroll, vendors]);
+  }, [checkVendorScroll, nearbyStores]);
 
   const handleVendorScroll = (direction: 'left' | 'right') => {
     const el = vendorScrollRef.current;
@@ -104,14 +210,7 @@ export default function HomePage() {
     }
   };
 
-  const {
-    bestSellers,
-    trending,
-    freshArrivals,
-    recommended,
-    dailyEssentials,
-    topDeals,
-  } = sections;
+  const { trending } = sections;
 
   const supportInfo = publicSettings?.store_support;
 
@@ -135,37 +234,62 @@ export default function HomePage() {
       {/* Empty Catalog State */}
       {!loading && !error && products.length === 0 && (
         <div className="w-full px-4 sm:px-6 lg:px-10 py-10">
-          <div className="p-8 rounded-2xl bg-white border border-slate-200/80 shadow-2xs text-center space-y-2">
-            <h3 className="text-base font-extrabold text-slate-900 tracking-tight">No active products available</h3>
-            <p className="text-xs sm:text-sm text-slate-500">
+          <div className="p-8 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 shadow-2xs text-center space-y-2">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">No active products available</h3>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Check back shortly or browse active categories once sellers publish items.
             </p>
           </div>
         </div>
       )}
 
-      {/* 1. Best Sellers Section */}
+      {/* 1. Nearby Products Section */}
       <ProductSection
-        title={t('home.bestSellersTitle')}
-        subtitle={t('home.bestSellersSub')}
-        products={bestSellers}
+        title={t('home.nearbyProductsTitle')}
+        subtitle={t('home.nearbyProductsSub')}
+        products={nearbyProducts}
         loading={loading}
-        viewAllLink="/search?section=best_sellers"
+        viewAllLink="/search"
       />
 
-      {/* 2. Trending Products Section */}
-      <ProductSection
-        title={t('home.trendingTitle')}
-        subtitle={t('home.trendingSub')}
-        products={trending}
-        loading={loading}
-        viewAllLink="/search?section=trending"
-      />
+      {!loading && !error && products.length > 0 && nearbyProducts.length === 0 && (
+        <section className="py-5 sm:py-6">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                  {t('home.nearbyProductsTitle')}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  No active stores currently deliver to this pinned area. Update your delivery location to see nearby products.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-[#059669] border border-emerald-200 dark:border-emerald-800 text-[#059669] dark:text-emerald-400 hover:text-white text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Change Delivery Location</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
-      {/* 7. Shop by Category (Visual Grid) */}
+      {/* 2. Popular Categories Section (Middle Section) */}
       <ShopByCategorySection
         initialCategories={categories}
         initialLoading={loading}
+      />
+
+      {/* 3. Trending Products Section */}
+      <ProductSection
+        title={t('home.trendingTitle')}
+        subtitle={t('home.trendingSub')}
+        products={trendingProducts}
+        loading={loading}
+        viewAllLink="/search?ordering=popularity"
       />
 
       {/* Mid-page Dynamic Advertisements — Ezeyhostel Hero Emerald Card Hierarchy */}
@@ -202,7 +326,7 @@ export default function HomePage() {
                     <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">{titleText}</h3>
                     {subText && <p className="text-xs sm:text-sm text-emerald-50/90 mt-1 line-clamp-2">{subText}</p>}
                   </div>
-                  <span className="relative z-10 hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-sm shrink-0">
+                  <span className="relative z-10 hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-sm shrink-0 dark:bg-[#111827]">
                     <span>Explore Offer</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -212,42 +336,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
-      {/* 3. Fresh Arrivals Section */}
-      <ProductSection
-        title={t('home.freshArrivalsTitle')}
-        subtitle={t('home.freshArrivalsSub')}
-        products={freshArrivals}
-        loading={loading}
-        viewAllLink="/search?section=fresh_arrivals"
-      />
-
-      {/* 4. Recommended for You Section */}
-      <ProductSection
-        title={t('home.recommendedTitle')}
-        subtitle={t('home.recommendedSub')}
-        products={recommended}
-        loading={loading}
-        viewAllLink="/search?section=recommended"
-      />
-
-      {/* 5. Daily Essentials Section */}
-      <ProductSection
-        title={t('home.dailyEssentialsTitle')}
-        subtitle={t('home.dailyEssentialsSub')}
-        products={dailyEssentials}
-        loading={loading}
-        viewAllLink="/search?section=daily_essentials"
-      />
-
-      {/* 6. Top Deals Section */}
-      <ProductSection
-        title={t('home.topDealsTitle')}
-        subtitle={t('home.topDealsSub')}
-        products={topDeals}
-        loading={loading}
-        viewAllLink="/search?section=top_deals"
-      />
 
       {/* Bottom Dynamic Advertisements */}
       {bottomAds.length > 0 && (
@@ -282,7 +370,7 @@ export default function HomePage() {
                     <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">{titleText}</h3>
                     {subText && <p className="text-xs sm:text-sm text-emerald-50/90 mt-1">{subText}</p>}
                   </div>
-                  <div className="relative z-10 hidden sm:flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-sm shrink-0">
+                  <div className="relative z-10 hidden sm:flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#047857] font-bold text-xs shadow-sm shrink-0 dark:bg-[#111827]">
                     <span>Shop Now</span>
                     <ArrowRight className="w-4 h-4" />
                   </div>
@@ -293,181 +381,188 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 8. Popular Nearby Vendors */}
-      <section className="py-6 sm:py-8 bg-[#F8FAFC] border-t border-slate-200/80 transition-colors duration-200 select-none">
-        <div className="w-full px-4 sm:px-6 lg:px-10">
-          <div className="flex items-end justify-between mb-4 sm:mb-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold mb-1.5">
-                <Store className="w-3.5 h-3.5" />
-                <span>{t('home.hyperlocalBadge')}</span>
-              </span>
-              <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
-                {t('home.nearbyVendorsTitle')}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                {t('home.nearbyVendorsSub')}
-              </p>
-            </div>
+      {/* Dedicated Store Discovery: Nearby Stores */}
+      {(loading || nearbyStores.length > 0) && (
+        <section className="py-6 sm:py-8 bg-[#F8FAFC] dark:bg-[#0B1120] border-t border-slate-200/80 dark:border-slate-800 transition-colors duration-200 select-none">
+          <div className="w-full px-4 sm:px-6 lg:px-10">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between w-full mb-4 sm:mb-5">
+              <div className="w-full sm:w-auto min-w-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 text-[11px] font-semibold mb-1.5 whitespace-nowrap">
+                  <Store className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t('home.hyperlocalBadge')}</span>
+                </span>
+                <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                  {t('home.nearbyVendorsTitle')}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  {t('home.nearbyVendorsSub')}
+                </p>
+              </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => setVendorMapOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:border-emerald-300 text-[#059669] border border-slate-200/80 transition-colors cursor-pointer shadow-2xs whitespace-nowrap"
+                className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 hover:border-emerald-300 dark:hover:border-emerald-500/70 text-[#059669] dark:text-emerald-400 border border-slate-200/80 dark:border-slate-700 transition-colors cursor-pointer shadow-2xs whitespace-nowrap w-full sm:w-auto shrink-0"
               >
-                <MapPin className="w-4 h-4 text-[#059669]" />
+                <MapPin className="w-4 h-4 text-[#059669] dark:text-emerald-400 shrink-0" />
                 <span>{t('home.exploreMaps')}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </motion.button>
+            </div>
 
-              {/* Desktop Navigation Arrows */}
-              <div className="hidden sm:flex items-center gap-1.5 pl-1">
+            {/* Horizontal Slidable Store Row with Floating Controls */}
+            <div className="relative group/vendor-carousel">
+              {/* Floating Left Arrow */}
+              {canVendorScrollLeft && (
                 <button
                   type="button"
                   onClick={() => handleVendorScroll('left')}
-                  disabled={!canVendorScrollLeft}
                   aria-label="Scroll vendors left"
-                  className={`w-8 h-8 rounded-full border bg-white flex items-center justify-center transition-all ${
-                    canVendorScrollLeft
-                      ? 'border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-emerald-300 cursor-pointer shadow-2xs'
-                      : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
-                  }`}
+                  className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#059669] dark:hover:text-emerald-400 transition-all cursor-pointer"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-5 h-5" />
                 </button>
+              )}
+
+              {/* Floating Right Arrow */}
+              {canVendorScrollRight && (
                 <button
                   type="button"
                   onClick={() => handleVendorScroll('right')}
-                  disabled={!canVendorScrollRight}
                   aria-label="Scroll vendors right"
-                  className={`w-8 h-8 rounded-full border bg-white flex items-center justify-center transition-all ${
-                    canVendorScrollRight
-                      ? 'border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-emerald-300 cursor-pointer shadow-2xs'
-                      : 'border-slate-200 text-slate-300 cursor-not-allowed opacity-40'
-                  }`}
+                  className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#059669] dark:hover:text-emerald-400 transition-all cursor-pointer"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-5 h-5" />
                 </button>
+              )}
+
+              <div
+                ref={vendorScrollRef}
+                className="flex items-stretch gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-3 pt-1 px-1 -mx-1"
+              >
+                {loading && nearbyStores.length === 0
+                  ? Array.from({ length: 4 }).map((_, idx) => (
+                      <div
+                        key={`store-skeleton-${idx}`}
+                        className="w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px] shrink-0 snap-start p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 animate-pulse space-y-3"
+                      >
+                        <div className="h-32 rounded-xl bg-slate-100 dark:bg-slate-800" />
+                        <div className="flex items-center gap-3">
+                          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0" />
+                          <div className="flex-1 space-y-2">
+                            <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded w-3/4" />
+                            <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded w-1/2" />
+                          </div>
+                        </div>
+                        <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded w-2/3" />
+                      </div>
+                    ))
+                  : nearbyStores.map(({ vendor, vDist }) => {
+                      const vImgKey = `vendor-${vendor.id}`;
+                      const vLogoKey = `vendor-logo-${vendor.id}`;
+                      const coverSrc = resolveOptionalMediaUrl(
+                        vendor.cover_image_url || vendor.image || vendor.logo_url
+                      );
+                      const logoSrc = resolveOptionalMediaUrl(vendor.logo_url || vendor.image);
+                      const etaDisplay = vendor.delivery_time_mins || vDist.etaText || '10-15 mins';
+
+                      return (
+                        <motion.div
+                          key={vendor.id}
+                          whileHover={{ y: -3, transition: { duration: 0.18 } }}
+                          whileTap={{ scale: 0.985 }}
+                          onClick={() => navigate(`/stores/${vendor.slug || vendor.id}`)}
+                          className="w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px] shrink-0 snap-start p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-emerald-300/80 dark:hover:border-emerald-500/70 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="relative h-32 rounded-xl overflow-hidden mb-3 bg-[#F8FAFC] dark:bg-slate-800 border border-slate-100 dark:border-slate-700/70">
+                              {coverSrc && !brokenImages[vImgKey] ? (
+                                <img
+                                  src={coverSrc}
+                                  alt={vendor.name}
+                                  referrerPolicy="no-referrer"
+                                  onError={() => markBrokenImage(vImgKey)}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center">
+                                  <Store className="w-8 h-8 text-[#059669] dark:text-emerald-400" />
+                                </div>
+                              )}
+                              <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border border-emerald-200 dark:border-emerald-700/80 text-[#059669] dark:text-emerald-400 text-[11px] font-bold shadow-2xs">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#059669] dark:bg-emerald-400" />
+                                <span>Online</span>
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-3 mb-2.5">
+                              {logoSrc && !brokenImages[vLogoKey] ? (
+                                <img
+                                  src={logoSrc}
+                                  alt={vendor.name}
+                                  referrerPolicy="no-referrer"
+                                  onError={() => markBrokenImage(vLogoKey)}
+                                  className="w-11 h-11 rounded-xl object-cover border border-slate-200/80 dark:border-slate-700 shrink-0 bg-white dark:bg-slate-800"
+                                />
+                              ) : (
+                                <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 font-bold flex items-center justify-center shrink-0 text-sm">
+                                  {(vendor.name || 'S').charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#059669] dark:group-hover:text-emerald-400 transition-colors truncate tracking-tight">
+                                  {vendor.name}
+                                </h3>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                  {vendor.location || vendor.area}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center flex-wrap gap-1.5 mb-2.5">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-700 dark:text-amber-300 text-[11px] font-semibold tabular-nums">
+                                <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                                <span>{vendor.rating ?? 4.8}</span>
+                              </span>
+                              {vendor.verified && (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 text-[11px] font-semibold">
+                                  <CheckCircle className="w-3 h-3" />
+                                  <span>Verified</span>
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                              <MapPin className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
+                              <span className="truncate">
+                                {vDist.distanceText} · {etaDisplay}
+                              </span>
+                            </div>
+                          </div>
+
+                          {vendor.tags && vendor.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                              {vendor.tags.slice(0, 3).map((tag, idx) => (
+                                <span
+                                  key={idx}
+                                  className="px-2.5 py-0.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </motion.div>
+                      );
+                    })}
               </div>
             </div>
           </div>
+        </section>
+      )}
 
-          {/* Horizontal Slidable Vendor Row with Floating Controls */}
-          <div className="relative group/vendor-carousel">
-            {/* Floating Left Arrow */}
-            {canVendorScrollLeft && (
-              <button
-                type="button"
-                onClick={() => handleVendorScroll('left')}
-                aria-label="Scroll vendors left"
-                className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-[#059669] transition-all cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            )}
-
-            {/* Floating Right Arrow */}
-            {canVendorScrollRight && (
-              <button
-                type="button"
-                onClick={() => handleVendorScroll('right')}
-                aria-label="Scroll vendors right"
-                className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-700 hover:bg-slate-50 hover:text-[#059669] transition-all cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            )}
-
-            <div
-              ref={vendorScrollRef}
-              className="flex items-stretch gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-3 pt-1 px-1 -mx-1"
-            >
-              {vendors.map((vendor) => {
-                const vDist = getDistanceToVendor(vendor.id);
-                const vImgKey = `vendor-${vendor.id}`;
-                return (
-                  <motion.div
-                    key={vendor.id}
-                    whileHover={{ y: -3, transition: { duration: 0.18 } }}
-                    whileTap={{ scale: 0.985 }}
-                    onClick={() => navigate(`/stores/${vendor.slug || vendor.id}`)}
-                    className="w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px] shrink-0 snap-start p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="relative h-32 rounded-xl overflow-hidden mb-3 bg-[#F8FAFC] border border-slate-100">
-                        {resolveOptionalMediaUrl(vendor.image) && !brokenImages[vImgKey] ? (
-                          <img
-                            src={resolveOptionalMediaUrl(vendor.image)!}
-                            alt={vendor.name}
-                            referrerPolicy="no-referrer"
-                            onError={() => markBrokenImage(vImgKey)}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-emerald-50 flex items-center justify-center">
-                            <Store className="w-8 h-8 text-[#059669]" />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-3 mb-2.5">
-                        <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] font-bold flex items-center justify-center shrink-0 text-sm">
-                          {(vendor.name || 'S').charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#059669] transition-colors truncate tracking-tight">
-                            {vendor.name}
-                          </h3>
-                          <p className="text-xs text-slate-500 truncate">
-                            {vendor.location || vendor.area}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center flex-wrap gap-1.5 mb-2.5">
-                        {vendor.verified && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold">
-                            <CheckCircle className="w-3 h-3" />
-                            <span>Verified Store</span>
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold tabular-nums">
-                          <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                          <span>{vendor.rating}</span>
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium tabular-nums mb-2.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-                        <span className="truncate">
-                          {vDist.distanceText} · {vDist.etaText}
-                        </span>
-                      </div>
-                    </div>
-
-                    {vendor.tags && vendor.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-auto pt-2 border-t border-slate-100">
-                        {vendor.tags.slice(0, 3).map((tag, idx) => (
-                          <span
-                            key={idx}
-                            className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 
+      {/*
         Official Support & Footer Details (Rendered site-wide via shared CustomerLayout / Footer):
         Helpline: +977 9818638565 (tel:+9779818638565)
         Helpdesk Email: oyopasal@gmail.com (mailto:oyopasal@gmail.com)
@@ -479,7 +574,7 @@ export default function HomePage() {
       <VendorMapModal
         isOpen={vendorMapOpen}
         onClose={() => setVendorMapOpen(false)}
-        vendors={vendors}
+        vendors={nearbyStores.map((item) => item.vendor)}
         onSelectVendor={(vId) => {
           const v = vendors.find((vend) => vend.id === vId);
           navigate(`/stores/${v?.slug || vId}`);

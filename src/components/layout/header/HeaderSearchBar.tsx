@@ -95,7 +95,7 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
     <div ref={searchContainerRef} className="order-4 md:order-3 w-full md:w-auto md:flex-1 min-w-0 relative">
       <form onSubmit={handleSearchSubmit} className="relative" role="search">
         <div className="relative flex items-center">
-          <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 pointer-events-none stroke-[2]" />
+          <Search className="w-4 h-4 text-[#6B7280] dark:text-slate-400 absolute left-3.5 pointer-events-none stroke-[2]" />
           <input
             ref={inputRef}
             type="text"
@@ -107,7 +107,7 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
             onFocus={() => setShowDropdown(true)}
             aria-label="Search fresh veggies, tech accessories, books..."
             placeholder="Search fresh veggies, tech accessories, books..."
-            className="w-full pl-10 pr-12 py-2.5 h-11 rounded-[12px] bg-[#F3F4F6] hover:bg-slate-200/60 focus:bg-white text-sm text-[#111827] border border-transparent focus:border-[#00875A] focus:ring-2 focus:ring-[#00875A]/20 focus:outline-none transition-all placeholder:text-[#6B7280] font-medium"
+            className="w-full pl-10 pr-12 py-2.5 h-11 rounded-[12px] bg-[#F3F4F6] dark:bg-slate-800 hover:bg-slate-200/60 dark:hover:bg-slate-800/90 focus:bg-white dark:focus:bg-slate-900 text-sm text-[#111827] dark:text-slate-100 border border-transparent dark:border-slate-700 focus:border-[#00875A] focus:ring-2 focus:ring-[#00875A]/20 focus:outline-none transition-all placeholder:text-[#6B7280] dark:placeholder:text-slate-400 font-medium dark:placeholder-slate-400"
           />
           {searchInput ? (
             <button
@@ -123,7 +123,7 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
             </button>
           ) : (
             <div className="absolute right-3 hidden sm:flex items-center pointer-events-none select-none">
-              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[5px] bg-white text-[10px] font-semibold text-[#6B7280] border border-slate-200 shadow-2xs">
+              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[5px] bg-white dark:bg-slate-700 text-[10px] font-semibold text-[#6B7280] dark:text-slate-300 border border-slate-200 dark:border-slate-600 shadow-2xs">
                 <span className="text-[11px]">⌘</span>K
               </kbd>
             </div>
@@ -132,10 +132,10 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
       </form>
 
       {showDropdown && (searchInput.trim().length > 0 || suggestions.length > 0) && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 z-50">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-[#0F172A] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-3 z-50">
           {categoriesFound.length > 0 && (
-            <div className="mb-3 pb-2.5 border-b border-slate-100">
-              <span className="text-xs font-bold text-slate-500 px-2">
+            <div className="mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 px-2">
                 {t('header.categories')}
               </span>
               <div className="mt-1.5 flex flex-wrap gap-1.5 px-1">
@@ -144,7 +144,7 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
                     key={cat.id}
                     type="button"
                     onClick={() => handleSelectCategory(cat.slug)}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
                   >
                     {translateCategoryName(cat.slug, cat.name, language)}
                   </button>
@@ -155,7 +155,7 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
 
           {suggestions.length > 0 ? (
             <div>
-              <span className="text-xs font-bold text-slate-500 px-2">
+              <span className="text-xs font-bold text-slate-500 px-2 dark:text-slate-400">
                 {t('header.matchingProducts')}
               </span>
               <div className="mt-1 space-y-1 max-h-80 overflow-y-auto">
@@ -164,7 +164,7 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectSuggestion(item.name)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 transition-colors text-left group cursor-pointer"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left group cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <img
@@ -172,18 +172,18 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
                         alt={item.name}
                         referrerPolicy="no-referrer"
                         onError={handleMediaImageError}
-                        className="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0"
+                        className="w-10 h-10 rounded-lg object-cover bg-slate-100 dark:bg-slate-800 shrink-0"
                       />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 group-hover:text-emerald-600 transition-colors truncate">
+                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
                           {item.name}
                         </p>
-                        <p className="text-xs text-slate-500 truncate">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                           {item.unit} · {translateCategoryName(item.category || '', item.category || '', language)}
                         </p>
                       </div>
                     </div>
-                    <span className="text-sm font-bold text-slate-900 tabular-nums shrink-0 ml-3">
+                    <span className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums shrink-0 ml-3">
                       {formatPrice(item.price)}
                     </span>
                   </button>
@@ -192,7 +192,7 @@ export default function HeaderSearchBar({ language, formatPrice, t }: HeaderSear
             </div>
           ) : searchInput.trim().length > 1 ? (
             <div className="py-5 text-center">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {t('header.noMatches', { query: searchInput })}
               </p>
               <button

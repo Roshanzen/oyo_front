@@ -107,11 +107,11 @@ export default function SellerPortalPage() {
     setSyncCount((c) => c + 1);
     await s.syncAllSellerData();
     messagingService
-      .getUnreadCount()
+      .getUnreadCount('vendor')
       .then((res) => {
-        setVendorUnreadCount(res.vendor_unread || 0);
+        setVendorUnreadCount(res?.vendor_unread ?? 0);
       })
-      .catch(() => { });
+      .catch(() => {});
   };
 
   const navItems: {
@@ -454,7 +454,7 @@ export default function SellerPortalPage() {
           {s.activeTab === 'add' && (
             <SellerAddProductTab
               effectiveVendor={effectiveVendor}
-              categories={s.categories}
+              categories={Array.isArray(s.categories) ? s.categories : []}
               loadingCategories={s.loadingCategories}
               lastAddedProduct={s.lastAddedProduct}
               productName={s.productName}
@@ -473,19 +473,19 @@ export default function SellerPortalPage() {
               setIsOrganic={s.setIsOrganic}
               hasVariants={s.hasVariants}
               setHasVariants={s.setHasVariants}
-              variantsList={s.variantsList}
+              variantsList={Array.isArray(s.variantsList) ? s.variantsList : []}
               setVariantsList={s.setVariantsList}
               description={s.description}
               setDescription={s.setDescription}
               customImageUrl={s.customImageUrl}
               setCustomImageUrl={s.setCustomImageUrl}
               uploadingPrimaryImg={s.uploadingPrimaryImg}
-              galleryUrls={s.galleryUrls}
+              galleryUrls={Array.isArray(s.galleryUrls) ? s.galleryUrls : []}
               setGalleryUrls={s.setGalleryUrls}
               galleryUrlInput={s.galleryUrlInput}
               setGalleryUrlInput={s.setGalleryUrlInput}
               uploadingGalleryImg={s.uploadingGalleryImg}
-              selectedSections={s.selectedSections}
+              selectedSections={Array.isArray(s.selectedSections) ? s.selectedSections : []}
               toggleSection={s.toggleSection}
               submittingProduct={s.submittingProduct}
               language={s.language}
@@ -500,7 +500,7 @@ export default function SellerPortalPage() {
 
           {s.activeTab === 'products' && (
             <SellerCatalogTab
-              sellerProducts={s.sellerProducts}
+              sellerProducts={safeProducts}
               lowStockItems={lowStockItems}
               healthyItems={healthyItems}
               searchCatalogQuery={s.searchCatalogQuery}
@@ -526,7 +526,7 @@ export default function SellerPortalPage() {
           {s.activeTab === 'orders' && (
             <SellerOrdersTab
               vendorName={effectiveVendor.name}
-              sellerOrders={s.sellerOrders}
+              sellerOrders={safeOrders}
               loadingOrders={s.loadingOrders}
               ordersError={s.ordersError}
               orderStatusFilter={s.orderStatusFilter}
@@ -554,7 +554,7 @@ export default function SellerPortalPage() {
 
           {s.activeTab === 'reviews' && (
             <SellerReviewsTab
-              sellerReviews={s.sellerReviews}
+              sellerReviews={safeReviews}
               reviewsAvg={s.reviewsAvg}
               reviewsLoading={s.reviewsLoading}
               reviewsError={s.reviewsError}
@@ -566,7 +566,7 @@ export default function SellerPortalPage() {
 
           {s.activeTab === 'ledger' && (
             <SellerLedgerTab
-              movements={s.movements}
+              movements={Array.isArray(s.movements) ? s.movements : []}
               language={s.language}
               onRefresh={s.loadMovementsAndStore}
             />
@@ -580,7 +580,7 @@ export default function SellerPortalPage() {
             <SellerSettingsTab
               effectiveVendor={effectiveVendor}
               dashboardStats={s.dashboardStats}
-              settlements={s.settlements}
+              settlements={Array.isArray(s.settlements) ? s.settlements : []}
               storeOnline={s.storeOnline}
               setStoreOnline={s.setStoreOnline}
               openTime={s.openTime}

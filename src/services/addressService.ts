@@ -1,9 +1,11 @@
 import { Address, DeliveryZoneItem } from '../types';
+import { normalizePaginatedResponse } from '../utils/safeArray';
 import { httpClient } from './httpClient';
 
 export const addressService = {
-  getAddresses(): Promise<{ count: number; results: Address[] }> {
-    return httpClient.request('/account/addresses/');
+  async getAddresses(): Promise<{ count: number; results: Address[] }> {
+    const res = await httpClient.request<unknown>('/account/addresses/');
+    return normalizePaginatedResponse<Address>(res);
   },
 
   createAddress(address: Partial<Address>): Promise<Address> {
@@ -33,7 +35,8 @@ export const addressService = {
     });
   },
 
-  getZones(): Promise<{ count: number; results: DeliveryZoneItem[] }> {
-    return httpClient.request('/zones/');
+  async getZones(): Promise<{ count: number; results: DeliveryZoneItem[] }> {
+    const res = await httpClient.request<unknown>('/zones/');
+    return normalizePaginatedResponse<DeliveryZoneItem>(res);
   },
 };

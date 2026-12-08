@@ -1,6 +1,7 @@
 import React from 'react';
 import { Store } from 'lucide-react';
 import { useAuth, useSeller } from '../hooks';
+import { httpClient } from '../services';
 import { isUserVendor } from '../utils';
 
 interface SellerRouteProps {
@@ -12,7 +13,8 @@ export function SellerRoute({ children, strict = true }: SellerRouteProps) {
   const { currentSeller, setSellerLoginModalOpen } = useSeller();
   const { user } = useAuth();
 
-  const hasVendorAuth = isUserVendor(user, currentSeller);
+  const hasExplicitSellerAuth = Boolean(httpClient.getSellerToken() && currentSeller && currentSeller.id);
+  const hasVendorAuth = hasExplicitSellerAuth || isUserVendor(user, currentSeller);
 
   if (strict && !hasVendorAuth) {
     return (

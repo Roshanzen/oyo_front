@@ -3,7 +3,7 @@ import { APP_CONFIG } from '../config';
 import { useApp } from '../context';
 import { adminService, categoryService, sellerService } from '../services';
 import { ApiRequestError, isAbortError } from '../services/httpClient';
-import { safeStorage } from '../utils';
+import { isEdibleCategorySlugInTree, safeStorage } from '../utils';
 import {
   Category,
   InventoryMovementItem,
@@ -99,18 +99,18 @@ export function useSellerPortal() {
   // New Product form state
   const [productName, setProductName] = useState('');
   const [categorySlug, setCategorySlug] = useState('fruits-vegetables');
-  const [unit, setUnit] = useState('500g');
+  const [unit, setUnit] = useState('');
   const [originalPrice, setOriginalPrice] = useState<number | ''>(120);
   const [discountedPrice, setDiscountedPrice] = useState<number | ''>(95);
   const [stockCount, setStockCount] = useState<number | ''>(30);
-  const [isOrganic, setIsOrganic] = useState(true);
+  const [isOrganic, setIsOrganic] = useState(false);
   const [description, setDescription] = useState('');
   const [customImageUrl, setCustomImageUrl] = useState('');
   const [uploadingPrimaryImg, setUploadingPrimaryImg] = useState(false);
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [galleryUrlInput, setGalleryUrlInput] = useState('');
   const [uploadingGalleryImg, setUploadingGalleryImg] = useState(false);
-  const [selectedSections, setSelectedSections] = useState<string[]>(['fresh_arrivals', 'best_sellers']);
+  const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [hasVariants, setHasVariants] = useState(false);
   const [variantsList, setVariantsList] = useState<Array<{
     id?: string;
@@ -172,6 +172,12 @@ export function useSellerPortal() {
       window.removeEventListener('categories:updated', handleCategoriesUpdated);
     };
   }, [refreshCategories]);
+
+  useEffect(() => {
+    if (!isEdibleCategorySlugInTree(categorySlug, categories)) {
+      setIsOrganic(false);
+    }
+  }, [categorySlug, categories]);
 
   const inFlightDashboardRef = useRef(false);
   const inFlightOrdersRef = useRef(false);
@@ -531,10 +537,6 @@ export function useSellerPortal() {
       showToast(language === 'ne' ? 'कृपया मान्य बिक्री मूल्य राख्नुहोस्' : 'Please specify a valid selling price', 'error');
       return;
     }
-    if (!unit.trim()) {
-      showToast(language === 'ne' ? 'कृपया सामानको परिमाण राख्नुहोस्' : 'Please specify the product unit', 'error');
-      return;
-    }
     const isValidImageUrl = (url: string) => {
       if (!url || typeof url !== 'string') return false;
       const t = url.trim();
@@ -571,13 +573,14 @@ export function useSellerPortal() {
         original_price: Number(originalPrice) || Number(discountedPrice),
         discounted_price: Number(discountedPrice),
         stock: Number(stockCount) || 25,
-        is_organic: isOrganic,
+        is_organic: Boolean(isOrganic) && isEdibleCategorySlugInTree(categorySlug, categories),
         description:
           description.trim() || `${productName.trim()} sourced fresh by ${currentSeller?.name || 'Local Merchant'}.`,
         image_url: finalImage,
         gallery_urls: sanitizedGallery.length > 0 ? sanitizedGallery : undefined,
         images: allImages,
-        sections: selectedSections.length > 0 ? selectedSections : ['fresh_arrivals', 'best_sellers'],
+        sections: [],
+        showcase_sections: [],
         variants: hasVariants && variantsList.length > 0 ? variantsList : undefined,
       });
 
@@ -592,6 +595,7 @@ export function useSellerPortal() {
         await loadSellerDashboard();
         await loadMovementsAndStore();
         setProductName('');
+        setUnit('');
         setDescription('');
         setCustomImageUrl('');
         setGalleryUrls([]);

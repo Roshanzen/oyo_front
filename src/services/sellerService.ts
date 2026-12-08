@@ -45,6 +45,7 @@ export const sellerService = {
     gallery_urls?: string[];
     images?: string[];
     sections?: string[];
+    showcase_sections?: string[];
     variants?: any[];
   }): Promise<{ success: boolean; message: string; product: Product }> {
     return httpClient.request(

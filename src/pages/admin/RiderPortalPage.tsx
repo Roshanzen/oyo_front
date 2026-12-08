@@ -598,31 +598,47 @@ export default function RiderPortalPage() {
   };
 
   const SidebarNav = (
-    <div className="space-y-1">
-      {RIDER_TABS.map((tItem) => {
-        const Icon = tItem.icon;
-        const active = activeTab === tItem.id;
-        return (
-          <button
-            key={tItem.id}
-            type="button"
-            onClick={() => switchTab(tItem.id)}
-            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-              active ? 'bg-[#059669] text-white' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-            }`}
-          >
-            <span className="flex items-center gap-2.5">
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{tItem.label}</span>
-            </span>
-            {tItem.id === 'notifications' && (stats?.unread_notifications || 0) > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">
-                {stats.unread_notifications}
+    <div className="flex flex-col justify-between h-full">
+      <div className="space-y-1 overflow-y-auto pr-0.5">
+        {RIDER_TABS.map((tItem) => {
+          const Icon = tItem.icon;
+          const active = activeTab === tItem.id;
+          return (
+            <button
+              key={tItem.id}
+              type="button"
+              onClick={() => switchTab(tItem.id)}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                active ? 'bg-[#059669] text-white' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{tItem.label}</span>
               </span>
-            )}
-          </button>
-        );
-      })}
+              {tItem.id === 'notifications' && (stats?.unread_notifications || 0) > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">
+                  {stats.unread_notifications}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-slate-200/80 shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileMenuOpen(false);
+            logoutCustomer();
+          }}
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition-colors cursor-pointer"
+        >
+          <LogOut className="w-4 h-4 shrink-0" />
+          <span>Sign Out</span>
+        </button>
+      </div>
     </div>
   );
 
@@ -672,32 +688,24 @@ export default function RiderPortalPage() {
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Sync</span>
           </button>
-          <button
-            type="button"
-            onClick={logoutCustomer}
-            className="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
         </div>
       </header>
 
       <div className="flex-1 flex relative">
-        <aside className="hidden lg:block w-60 shrink-0 bg-white border-r border-slate-200/80 p-4">
+        <aside className="hidden lg:flex flex-col w-60 shrink-0 sticky top-[65px] h-[calc(100vh-65px)] bg-white border-r border-slate-200/80 p-4">
           {SidebarNav}
         </aside>
 
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-40 lg:hidden flex">
-            <div className="w-60 bg-white border-r border-slate-200/80 p-4">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
+            <div className="w-60 bg-white border-r border-slate-200/80 p-4 flex flex-col h-full">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80 shrink-0">
                 <span className="font-bold text-sm">Rider Menu</span>
                 <button type="button" onClick={() => setMobileMenuOpen(false)}>
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              {SidebarNav}
+              <div className="flex-1 min-h-0">{SidebarNav}</div>
             </div>
             <div className="flex-1 bg-black/60" onClick={() => setMobileMenuOpen(false)} />
           </div>
@@ -1036,7 +1044,9 @@ export default function RiderPortalPage() {
                   <div key={s.id} className="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between text-xs">
                     <div>
                       <span className="tabular-nums font-bold text-sky-700">{s.settlement_reference}</span>
-                      <p className="text-slate-500">{new Date(s.submitted_at).toLocaleString()} · {s.items.length} delivery(s)</p>
+                      <p className="text-slate-500">
+                        {new Date(s.submitted_at).toLocaleString()} · {Array.isArray(s.items) ? s.items.length : 0} delivery(s)
+                      </p>
                     </div>
                     <div className="text-right">
                       <span className="font-extrabold text-[#059669] block">{formatPrice(Number(s.total_cod_amount))}</span>

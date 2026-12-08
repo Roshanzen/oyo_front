@@ -129,7 +129,7 @@ export default function CategoryBar() {
           className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
             currentPath === '/'
               ? 'bg-[#059669] text-white shadow-xs'
-              : 'bg-slate-100/90 text-slate-700 hover:border-emerald-300 hover:text-slate-900'
+              : 'bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-500/60 hover:text-slate-900 dark:hover:text-white'
           }`}
           aria-current={currentPath === '/' ? 'page' : undefined}
         >
@@ -145,7 +145,7 @@ export default function CategoryBar() {
           Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-9 w-24 sm:w-28 bg-slate-200/70 rounded-full animate-pulse shrink-0"
+              className="h-9 w-24 sm:w-28 bg-slate-200/70 rounded-full animate-pulse shrink-0 dark:bg-slate-700"
             />
           ))
         ) : (
@@ -164,7 +164,7 @@ export default function CategoryBar() {
                 className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
                   isActive
                     ? 'bg-[#059669] text-white shadow-xs'
-                    : 'bg-slate-100/90 text-slate-700 hover:border-emerald-300 hover:text-slate-900'
+                    : 'bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-500/60 hover:text-slate-900 dark:hover:text-white'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
               >

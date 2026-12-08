@@ -8,8 +8,8 @@ interface ErrorAlertProps {
 
 export function ErrorAlert({ message, onRetry }: ErrorAlertProps) {
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5 text-rose-700">
+    <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 dark:bg-rose-950/50 dark:border-rose-800/70">
+      <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-300">
         <AlertCircle className="w-5 h-5 shrink-0" />
         <span className="text-sm font-semibold">{message}</span>
       </div>

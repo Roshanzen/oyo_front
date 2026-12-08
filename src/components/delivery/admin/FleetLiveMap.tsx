@@ -65,10 +65,12 @@ export default function FleetLiveMap({
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
 
-  const ridersWithCoords = riders.filter(
+  const safeRiders = Array.isArray(riders) ? riders : [];
+  const ridersWithCoords = safeRiders.filter(
     (r) => r.current_lat !== null && r.current_lng !== null && r.location_sharing_enabled
   );
-  const selectedRider = riders.find((r) => r.id === selectedRiderId) || ridersWithCoords[0] || riders[0] || null;
+  const selectedRider =
+    safeRiders.find((r) => r.id === selectedRiderId) || ridersWithCoords[0] || safeRiders[0] || null;
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -129,7 +131,7 @@ export default function FleetLiveMap({
           }).addTo(lg);
           bounds.push([dLat, dLng]);
         }
-        if (r.route_trail.length > 1) {
+        if (Array.isArray(r.route_trail) && r.route_trail.length > 1) {
           const trailCoords = r.route_trail.map((pt) => [pt.lat, pt.lng] as [number, number]);
           L.polyline(trailCoords, { color: '#38bdf8', weight: 3.5, opacity: 0.85 }).addTo(lg);
         } else if (asg.pickup_lat && asg.pickup_lng && asg.dropoff_lat && asg.dropoff_lng) {

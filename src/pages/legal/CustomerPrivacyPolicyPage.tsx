@@ -28,16 +28,16 @@ export default function CustomerPrivacyPolicyPage() {
       number: 1,
       title: 'Overview & Privacy Guarantee',
       content: (
-        <div className="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base dark:text-slate-200">
           <p>
             Welcome to <strong>OyoPasal</strong>, operated by <strong>OyoPasal Marketplace Pvt. Ltd.</strong> in Kathmandu, Nepal. We provide a hyper-local multi-vendor e-commerce platform connecting neighborhood customers with local grocery stores, bakeries, and fresh produce vendors across the Kathmandu Valley and Nepal.
           </p>
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-emerald-800">
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm space-y-1.5 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70">
+            <div className="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
               <span>Core Privacy Guarantee</span>
             </div>
-            <p className="text-xs sm:text-sm text-emerald-800">
+            <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300">
               We collect customer data solely to coordinate and deliver neighborhood orders quickly and safely. We <strong>never sell, rent, or trade personal data</strong> to third-party ad networks or data brokers under the <strong>Nepal Individual Privacy Act, 2075</strong>.
             </p>
           </div>
@@ -49,7 +49,7 @@ export default function CustomerPrivacyPolicyPage() {
       number: 2,
       title: 'Information We Collect',
       content: (
-        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base dark:text-slate-200">
           <p>
             To deliver your groceries within 10–15 minutes, we collect only essential information:
           </p>
@@ -79,7 +79,7 @@ export default function CustomerPrivacyPolicyPage() {
       number: 3,
       title: 'How We Use & Share Information',
       content: (
-        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base dark:text-slate-200">
           <p>
             Customer details are processed exclusively for order dispatch, rider navigation, order status notifications, and customer support.
           </p>
@@ -94,7 +94,7 @@ export default function CustomerPrivacyPolicyPage() {
       number: 4,
       title: 'Payments & Data Security',
       content: (
-        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base dark:text-slate-200">
           <p>
             OyoPasal operates primarily on <strong>Cash on Delivery (COD)</strong> and <strong>Store Pickup</strong>, along with secure digital settlements. OyoPasal <strong>never collects, processes, or stores credit/debit card numbers, CVVs, or digital wallet MPINs</strong> on our servers.
           </p>
@@ -109,7 +109,7 @@ export default function CustomerPrivacyPolicyPage() {
       number: 5,
       title: 'Data Retention & Your Rights',
       content: (
-        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-3 text-slate-700 leading-relaxed text-sm sm:text-base dark:text-slate-200">
           <p>
             You maintain full control of your personal information. You can edit your name, phone number, and saved delivery addresses anytime directly within <Link to="/account" className="text-emerald-600 font-semibold underline">My Account</Link>.
           </p>
@@ -124,11 +124,11 @@ export default function CustomerPrivacyPolicyPage() {
       number: 6,
       title: 'Contact Us',
       content: (
-        <div className="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
+        <div className="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base dark:text-slate-200">
           <p>
             If you have questions regarding this Privacy Policy or wish to exercise your statutory rights under Nepalese law, our Privacy & Grievance team is ready to assist:
           </p>
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm dark:bg-slate-800/70 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>Email: <a href="mailto:privacy@oyopasal.com" className="text-emerald-600 font-bold underline">privacy@oyopasal.com</a></span>
@@ -148,9 +148,9 @@ export default function CustomerPrivacyPolicyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors duration-200 pb-16 font-sans antialiased">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors duration-200 pb-16 font-sans antialiased dark:bg-slate-800/70 dark:text-slate-100">
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-b from-emerald-900 via-[#1B4332] to-[#123324] text-white pt-10 pb-12 px-4 sm:px-6 lg:px-8 border-b border-emerald-200 shadow-md">
+      <div className="bg-gradient-to-b from-emerald-900 via-[#1B4332] to-[#123324] text-white pt-10 pb-12 px-4 sm:px-6 lg:px-8 border-b border-emerald-200 shadow-md dark:border-emerald-800/70">
         <div className="max-w-5xl mx-auto space-y-4">
           {/* Breadcrumb & Audience Link */}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
@@ -183,22 +183,22 @@ export default function CustomerPrivacyPolicyPage() {
 
       {/* 2. Main Full-Width Single-Column Content Container */}
       <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="w-full bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 space-y-8">
+        <div className="w-full bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 space-y-8 dark:bg-[#111827] dark:border-slate-800">
           {sections.map((sec, index) => (
             <section
               key={sec.id}
               id={sec.id}
               className={`space-y-4 ${
                 index < sections.length - 1
-                  ? 'pb-8 border-b border-slate-100'
+                  ? 'pb-8 border-b border-slate-100 dark:border-slate-800'
                   : ''
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0 dark:bg-emerald-950/60 dark:text-emerald-300">
                   {sec.number}
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
                   {sec.title}
                 </h2>
               </div>

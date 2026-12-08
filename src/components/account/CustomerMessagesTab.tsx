@@ -120,19 +120,19 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
   };
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-3xl shadow-2xs overflow-hidden flex flex-col md:flex-row h-[700px] max-h-[82vh]">
+    <div className="bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 rounded-3xl shadow-2xs overflow-hidden flex flex-col md:flex-row h-[700px] max-h-[82vh]">
       {/* Left Pane: Conversation List */}
       <div
-        className={`w-full md:w-[340px] lg:w-[380px] border-r border-slate-200 flex flex-col shrink-0 bg-slate-50/50 ${
+        className={`w-full md:w-[340px] lg:w-[380px] border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 bg-slate-50 dark:bg-[#0F172A] ${
           selectedConvId ? 'hidden md:flex' : 'flex'
         }`}
       >
         {/* Header & Search */}
-        <div className="p-4 border-b border-slate-200 space-y-3 shrink-0">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-emerald-600" />
-              <h2 className="font-extrabold text-base text-slate-900">
+              <MessageSquare className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="font-extrabold text-base text-slate-900 dark:text-slate-100">
                 Store Messages
               </h2>
             </div>
@@ -140,7 +140,7 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
               type="button"
               onClick={() => loadConversations(false)}
               disabled={loading || refreshing}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer"
               title="Refresh"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
@@ -154,25 +154,25 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search conversations..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900"
+              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder-slate-400"
             />
           </div>
         </div>
 
         {/* List of Conversations */}
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+        <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
           {loading ? (
             <div className="flex flex-col items-center justify-center h-48 text-slate-400">
               <Loader2 className="w-5 h-5 animate-spin text-emerald-600 mb-2" />
               <p className="text-xs">Loading conversations...</p>
             </div>
           ) : conversations.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
-              <Store className="w-10 h-10 mx-auto text-slate-300 mb-2" />
-              <p className="text-sm font-bold text-slate-700">
+            <div className="p-8 text-center text-slate-500 dark:text-slate-400">
+              <Store className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
                 No conversations yet
               </p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 dark:text-slate-400 mt-1">
                 When you click "Message" on any store or vendor page, your direct chats will appear here.
               </p>
             </div>
@@ -190,8 +190,8 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
                   onClick={() => handleSelectConversation(conv)}
                   className={`w-full p-3.5 text-left transition-colors flex items-start gap-3 cursor-pointer ${
                     isSelected
-                      ? 'bg-emerald-50/80 border-l-4 border-emerald-600'
-                      : 'hover:bg-slate-100/70'
+                      ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-l-4 border-emerald-600'
+                      : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <div className="relative shrink-0 mt-0.5">
@@ -199,10 +199,10 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
                       <img
                         src={storeLogo}
                         alt={storeName}
-                        className="w-11 h-11 rounded-full object-cover border border-slate-200 bg-white"
+                        className="w-11 h-11 rounded-full object-cover border border-slate-200 bg-white dark:bg-[#111827] dark:border-slate-800"
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                      <div className="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm dark:bg-emerald-950/60 dark:text-emerald-400">
                         <Store className="w-5 h-5" />
                       </div>
                     )}
@@ -218,8 +218,8 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
                       <h4
                         className={`text-sm truncate ${
                           hasUnread
-                            ? 'font-extrabold text-slate-900'
-                            : 'font-semibold text-slate-800'
+                            ? 'font-extrabold text-slate-900 dark:text-slate-100'
+                            : 'font-semibold text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         {storeName}
@@ -232,8 +232,8 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
                     <p
                       className={`text-xs truncate ${
                         hasUnread
-                          ? 'font-bold text-slate-900'
-                          : 'text-slate-500'
+                          ? 'font-bold text-slate-900 dark:text-slate-100'
+                          : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {conv.last_message_preview || 'No messages yet'}
@@ -255,18 +255,18 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
 
       {/* Right Pane: Chat Window or Placeholder */}
       <div
-        className={`flex-1 flex flex-col h-full bg-white ${
+        className={`flex-1 flex flex-col h-full bg-white dark:bg-[#111827] ${
           !selectedConvId ? 'hidden md:flex' : 'flex'
         }`}
       >
         {selectedConvId ? (
           <div className="flex-1 flex flex-col h-full">
             {/* Mobile Back Button Bar */}
-            <div className="md:hidden px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center gap-2">
+            <div className="md:hidden px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center gap-2 dark:bg-slate-800 dark:border-slate-800">
               <button
                 type="button"
                 onClick={handleBackToList}
-                className="text-xs font-bold text-slate-700 flex items-center gap-1.5 p-1 rounded-lg hover:bg-slate-200 cursor-pointer"
+                className="text-xs font-bold text-slate-700 flex items-center gap-1.5 p-1 rounded-lg hover:bg-slate-200 cursor-pointer dark:text-slate-200"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>All Conversations</span>
@@ -296,13 +296,13 @@ export const CustomerMessagesTab: React.FC<CustomerMessagesTabProps> = ({ onOpen
           </div>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
-            <div className="w-16 h-16 rounded-3xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
+            <div className="w-16 h-16 rounded-3xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4 dark:bg-slate-800">
               <MessageSquare className="w-8 h-8" />
             </div>
-            <h3 className="text-base font-bold text-slate-800 mb-1">
+            <h3 className="text-base font-bold text-slate-800 mb-1 dark:text-slate-200">
               Select a store conversation
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm leading-relaxed">
+            <p className="text-xs text-slate-500 max-w-sm leading-relaxed dark:text-slate-400">
               Choose a store from the list on the left to review your chat history or send a direct message.
             </p>
           </div>

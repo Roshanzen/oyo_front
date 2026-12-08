@@ -12,6 +12,7 @@ import {
   wishlistService,
 } from '../services';
 import { DbStatusResponse, NotificationItem, Order, Product, SupportTicket } from '../types';
+import { extractResultsArray } from '../utils/safeArray';
 import {
   auth,
   getFirebaseAuthErrorMessage,
@@ -94,7 +95,7 @@ export function useAccountPortal() {
       setLoadingOrders(true);
       const res = await orderService.getOrders({ signal: controller.signal });
       if (!controller.signal.aborted) {
-        setOrders(res.results || []);
+        setOrders(extractResultsArray<Order>(res));
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') return;
@@ -111,7 +112,7 @@ export function useAccountPortal() {
     if (!user) return;
     try {
       const res = await supportService.getSupportTickets();
-      setTickets(res.results || []);
+      setTickets(extractResultsArray<SupportTicket>(res));
     } catch (err) {
       console.error(err);
     }
@@ -138,7 +139,7 @@ export function useAccountPortal() {
         try {
           setLoadingWishlist(true);
           const res = await wishlistService.getWishlist();
-          setWishlistProducts(res.results || []);
+          setWishlistProducts(extractResultsArray<Product>(res));
         } catch (err) {
           console.error(err);
         } finally {
@@ -154,7 +155,7 @@ export function useAccountPortal() {
       async function loadNotifs() {
         try {
           const res = await notificationService.getNotifications();
-          setNotifications(res.results || []);
+          setNotifications(extractResultsArray<NotificationItem>(res));
         } catch (err) {
           console.error(err);
         }

@@ -28,9 +28,9 @@ const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
 
 function PageFallback() {
   return (
-    <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-slate-500">
+    <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
       <div className="w-8 h-8 border-3 border-[#009640] border-t-[#EA2825] rounded-full animate-spin" />
-      <span className="text-xs font-semibold text-slate-500">
+      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
         Loading <span className="text-[#EA2825] font-extrabold">Oyo</span><span className="text-[#009640] font-extrabold">Pasal</span>...
       </span>
     </div>

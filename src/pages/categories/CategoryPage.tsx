@@ -75,7 +75,7 @@ export default function CategoryPage() {
 
   // Filter & Sort Products
   const finalFilteredProducts = useMemo(() => {
-    let list = [...products];
+    let list = Array.isArray(products) ? [...products] : [];
 
     // 1. Subcategory filtering
     if (activeSubcategorySlug) {
@@ -141,10 +141,10 @@ export default function CategoryPage() {
     return (
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20">
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display dark:text-slate-100">
             {t('cat.allTitle')}
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 mt-1 dark:text-slate-400">
             {t('cat.allSub')}
           </p>
         </div>
@@ -158,7 +158,7 @@ export default function CategoryPage() {
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-44 rounded-2xl bg-slate-200 animate-pulse" />
+              <div key={i} className="h-44 rounded-2xl bg-slate-200 animate-pulse dark:bg-slate-700" />
             ))}
           </div>
         ) : (
@@ -170,10 +170,10 @@ export default function CategoryPage() {
                 <div
                   key={cat.id}
                   onClick={() => navigate(`/category/${cat.slug}`)}
-                  className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+                  className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs hover:border-emerald-300/80 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between dark:bg-[#111827] dark:border-slate-800"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center font-bold mb-3 overflow-hidden group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center font-bold mb-3 overflow-hidden group-hover:scale-105 transition-transform dark:bg-emerald-950/60 dark:border-emerald-800/70">
                       {hasImg ? (
                         <img
                           src={imgSrc!}
@@ -189,15 +189,15 @@ export default function CategoryPage() {
                         <Package className="w-6 h-6 text-[#059669]" />
                       )}
                     </div>
-                    <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight group-hover:text-[#059669] transition-colors">
+                    <h3 className="font-bold text-sm sm:text-base text-slate-900 tracking-tight group-hover:text-[#059669] transition-colors dark:text-slate-100">
                       {translateCategoryName(cat.slug, cat.name, language)}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-1 line-clamp-2">
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1 line-clamp-2 dark:text-slate-400">
                       {translateCategoryDescription(cat.slug, cat.description, language)}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold tabular-nums">
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold tabular-nums dark:bg-emerald-950/60 dark:border-emerald-800/70">
                       {t('cat.itemsAvailable', { count: cat.item_count })}
                     </span>
                   </div>
@@ -214,19 +214,19 @@ export default function CategoryPage() {
     <div className="w-full">
       {/* 1. SOFT-MINT CATEGORY HEADER & SUBCATEGORY CAROUSEL STRIP */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-2xs">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-2xs dark:bg-[#111827] dark:border-slate-800">
           {/* Left Column (Category Title & Breadcrumb) */}
           <div className={`${hasSubcategories ? 'lg:w-[30%]' : 'w-full'} shrink-0`}>
             <Link
               to="/categories"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
             >
               ← {t('cat.allDepartments') || 'All Departments'} / {categoryTitle}
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 font-display tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 font-display tracking-tight dark:text-slate-100">
               {categoryTitle}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed line-clamp-2">
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed line-clamp-2 dark:text-slate-400">
               {categoryDesc}
             </p>
           </div>
@@ -238,15 +238,15 @@ export default function CategoryPage() {
               <button
                 type="button"
                 onClick={() => setActiveSubcategorySlug(null)}
-                className={`min-w-[130px] max-w-[145px] bg-white rounded-xl p-2.5 border transition-all cursor-pointer flex flex-col items-start shadow-xs shrink-0 select-none text-left ${activeSubcategorySlug === null
+                className={`min-w-[130px] max-w-[145px] bg-white rounded-xl p-2.5 border transition-all cursor-pointer flex flex-col items-start shadow-xs shrink-0 select-none text-left dark:bg-[#111827] ${activeSubcategorySlug === null
                     ? 'border-2 border-[#059669] ring-2 ring-emerald-500/20'
-                    : 'border-slate-200 hover:border-[#059669]'
+                    : 'border-slate-200 hover:border-[#059669] dark:border-slate-800'
                   }`}
               >
-                <div className="w-full h-[84px] rounded-lg bg-emerald-50 overflow-hidden mb-2 flex items-center justify-center">
+                <div className="w-full h-[84px] rounded-lg bg-emerald-50 overflow-hidden mb-2 flex items-center justify-center dark:bg-emerald-950/60">
                   <Sparkles className="w-6 h-6 text-[#059669]" />
                 </div>
-                <span className="text-xs font-bold text-slate-800 line-clamp-2 leading-tight">
+                <span className="text-xs font-bold text-slate-800 line-clamp-2 leading-tight dark:text-slate-200">
                   All {categoryTitle}
                 </span>
               </button>
@@ -263,12 +263,12 @@ export default function CategoryPage() {
                     onClick={() => {
                       setActiveSubcategorySlug(isSelected ? null : sub.slug);
                     }}
-                    className={`min-w-[130px] max-w-[145px] bg-white rounded-xl p-2.5 border transition-all cursor-pointer flex flex-col items-start shadow-xs shrink-0 select-none text-left ${isSelected
+                    className={`min-w-[130px] max-w-[145px] bg-white rounded-xl p-2.5 border transition-all cursor-pointer flex flex-col items-start shadow-xs shrink-0 select-none text-left dark:bg-[#111827] ${isSelected
                         ? 'border-2 border-[#059669] ring-2 ring-emerald-500/20'
-                        : 'border-slate-200 hover:border-[#059669]'
+                        : 'border-slate-200 hover:border-[#059669] dark:border-slate-800'
                       }`}
                   >
-                    <div className="w-full h-[84px] rounded-lg bg-slate-50 overflow-hidden mb-2 flex items-center justify-center">
+                    <div className="w-full h-[84px] rounded-lg bg-slate-50 overflow-hidden mb-2 flex items-center justify-center dark:bg-slate-800/70">
                       {hasImg ? (
                         <img
                           src={subImgSrc!}
@@ -281,12 +281,12 @@ export default function CategoryPage() {
                           className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-emerald-50 text-emerald-600">
+                        <div className="w-full h-full flex items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60">
                           <Folder className="w-6 h-6 text-[#059669]" />
                         </div>
                       )}
                     </div>
-                    <span className="text-xs font-bold text-slate-800 line-clamp-2 leading-tight">
+                    <span className="text-xs font-bold text-slate-800 line-clamp-2 leading-tight dark:text-slate-200">
                       {translateCategoryName(sub.slug, sub.name, language)}
                     </span>
                   </button>
@@ -300,14 +300,14 @@ export default function CategoryPage() {
       {/* 2. SECTION TOOLBAR & PRODUCT GRID BELOW */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-6 pb-20">
         {/* Header Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/70 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/70 mb-6 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+            <h2 className="text-lg font-bold text-slate-900 tracking-tight dark:text-slate-100">
               {activeSubcategory
                 ? translateCategoryName(activeSubcategory.slug, activeSubcategory.name, language)
                 : `All ${categoryTitle} Products`}
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] font-semibold tabular-nums dark:bg-slate-800/80">
               {finalFilteredProducts.length} {finalFilteredProducts.length === 1 ? 'item' : 'items'}
             </span>
           </div>
@@ -315,14 +315,14 @@ export default function CategoryPage() {
           <div className="flex items-center gap-3 flex-wrap">
             {/* Filter by: Price */}
             <div className="flex items-center gap-1.5 text-xs">
-              <label htmlFor="filter-by-price" className="text-slate-500 font-medium hidden sm:inline">
+              <label htmlFor="filter-by-price" className="text-slate-500 font-medium hidden sm:inline dark:text-slate-400">
                 Filter by:
               </label>
               <select
                 id="filter-by-price"
                 value={priceFilter}
                 onChange={(e) => setPriceFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium focus:outline-none focus:border-[#059669] cursor-pointer shadow-2xs"
+                className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium focus:outline-none focus:border-[#059669] cursor-pointer shadow-2xs dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:bg-[#111827]"
               >
                 <option value="all">All Prices</option>
                 <option value="under_500">Under NPR 500</option>
@@ -334,14 +334,14 @@ export default function CategoryPage() {
 
             {/* Sort by */}
             <div className="flex items-center gap-1.5 text-xs">
-              <label htmlFor="sort-by-filter" className="text-slate-500 font-medium hidden sm:inline">
+              <label htmlFor="sort-by-filter" className="text-slate-500 font-medium hidden sm:inline dark:text-slate-400">
                 Sort by:
               </label>
               <select
                 id="sort-by-filter"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium focus:outline-none focus:border-[#059669] cursor-pointer shadow-2xs"
+                className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-medium focus:outline-none focus:border-[#059669] cursor-pointer shadow-2xs dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:bg-[#111827]"
               >
                 <option value="best_match">Best Match</option>
                 <option value="newest">Newest</option>
@@ -373,7 +373,7 @@ export default function CategoryPage() {
             ))}
           </div>
         ) : (
-          <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl py-12 px-6 text-center text-sm text-slate-500">
+          <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl py-12 px-6 text-center text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400 dark:border-slate-800">
             <p className="font-medium">
               No products available in this subcategory yet — check back soon.
             </p>
@@ -381,7 +381,7 @@ export default function CategoryPage() {
               <button
                 type="button"
                 onClick={() => setActiveSubcategorySlug(null)}
-                className="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-600 text-xs font-semibold text-emerald-700 transition-colors cursor-pointer"
+                className="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-600 text-xs font-semibold text-emerald-700 transition-colors cursor-pointer dark:bg-[#111827] dark:border-slate-800 dark:text-emerald-400"
               >
                 View all {categoryTitle} products
               </button>

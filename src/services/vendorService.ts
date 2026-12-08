@@ -1,4 +1,5 @@
 import { Advertisement, DRFPaginatedResponse, HeroBanner, Promotion, PublicSettings, StoreDetail, Vendor } from '../types';
+import { extractResultsArray, normalizePaginatedResponse } from '../utils/safeArray';
 import { httpClient, RequestOptions } from './httpClient';
 
 export const vendorService = {
@@ -9,18 +10,20 @@ export const vendorService = {
     });
   },
 
-  getHeroBanners(options?: RequestOptions): Promise<HeroBanner[]> {
-    return httpClient.request<HeroBanner[]>('/hero-banners/', {
+  async getHeroBanners(options?: RequestOptions): Promise<HeroBanner[]> {
+    const res = await httpClient.request<unknown>('/hero-banners/', {
       cacheTtlMs: 2000,
       bypassCache: true,
       ...options,
     });
+    return extractResultsArray<HeroBanner>(res);
   },
-  getVendors(options?: RequestOptions): Promise<DRFPaginatedResponse<Vendor>> {
-    return httpClient.request<DRFPaginatedResponse<Vendor>>('/vendors/', {
+  async getVendors(options?: RequestOptions): Promise<DRFPaginatedResponse<Vendor>> {
+    const res = await httpClient.request<unknown>('/vendors/', {
       cacheTtlMs: 30000,
       ...options,
     });
+    return normalizePaginatedResponse<Vendor>(res);
   },
 
   registerVendor(data: {
@@ -47,20 +50,22 @@ export const vendorService = {
     });
   },
 
-  getPromotions(placement?: string, options?: RequestOptions): Promise<DRFPaginatedResponse<Promotion>> {
+  async getPromotions(placement?: string, options?: RequestOptions): Promise<DRFPaginatedResponse<Promotion>> {
     const qs = placement ? `?placement=${encodeURIComponent(placement)}` : '';
-    return httpClient.request<DRFPaginatedResponse<Promotion>>(`/promotions/${qs}`, {
+    const res = await httpClient.request<unknown>(`/promotions/${qs}`, {
       cacheTtlMs: 20000,
       ...options,
     });
+    return normalizePaginatedResponse<Promotion>(res);
   },
 
-  getAdvertisements(placement?: string, options?: RequestOptions): Promise<{ count: number; results: Advertisement[] }> {
+  async getAdvertisements(placement?: string, options?: RequestOptions): Promise<{ count: number; results: Advertisement[] }> {
     const qs = placement ? `?placement=${encodeURIComponent(placement)}` : '';
-    return httpClient.request(`/advertisements/${qs}`, {
+    const res = await httpClient.request<unknown>(`/advertisements/${qs}`, {
       cacheTtlMs: 20000,
       ...options,
     });
+    return normalizePaginatedResponse<Advertisement>(res);
   },
 
   trackAdvertisementClick(id: string | number): Promise<{ success: boolean }> {

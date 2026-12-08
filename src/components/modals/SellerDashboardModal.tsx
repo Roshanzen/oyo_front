@@ -75,7 +75,8 @@ export default function SellerDashboardModal() {
       }
 
       if (ordersRes.status === 'fulfilled') {
-        setAllOrders(ordersRes.value.results || []);
+        const val = ordersRes.value;
+        setAllOrders(Array.isArray(val?.results) ? val.results : Array.isArray(val) ? (val as any) : []);
       }
 
       if (dataRes.status === 'rejected' && ordersRes.status === 'rejected') {
@@ -139,10 +140,12 @@ export default function SellerDashboardModal() {
 
   if (!sellerDashboardModalOpen || !currentSeller) return null;
 
-  const activeOrders = allOrders.filter((o) =>
-    ['ORDER_PLACED', 'CONFIRMED_BY_VENDOR', 'CONFIRMED', 'PENDING', 'PROCESSING'].includes(o.status)
+  const safeOrders = Array.isArray(allOrders) ? allOrders : [];
+  const activeOrders = safeOrders.filter((o) =>
+    o && ['ORDER_PLACED', 'CONFIRMED_BY_VENDOR', 'CONFIRMED', 'PENDING', 'PROCESSING'].includes(o.status)
   );
-  const displayedOrders = orderTab === 'active' ? activeOrders : allOrders;
+  const displayedOrders = orderTab === 'active' ? activeOrders : safeOrders;
+  const safeDashboardProducts = Array.isArray(dashboardData?.products) ? dashboardData.products : [];
 
   const handleMarkPacked = async (fulfillment: SellerFulfillmentItem) => {
     setPackingId(fulfillment.fulfillment_id);
@@ -322,7 +325,7 @@ export default function SellerDashboardModal() {
                           : 'text-slate-500'
                       }`}
                     >
-                      All ({allOrders.length})
+                      All ({safeOrders.length})
                     </button>
                     <button
                       type="button"
@@ -361,7 +364,7 @@ export default function SellerDashboardModal() {
                     Retry
                   </button>
                 </div>
-              ) : loading && allOrders.length === 0 ? (
+              ) : loading && safeOrders.length === 0 ? (
                 <div className="py-6 text-center text-sm text-slate-400">{t('common.loading')}</div>
               ) : displayedOrders.length > 0 ? (
                 <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
@@ -384,12 +387,16 @@ export default function SellerDashboardModal() {
                         </div>
 
                         <div className="text-sm text-slate-700 font-medium">
-                          <strong>{ord.items.map(i => `${i.quantity}x ${i.product_name}`).join(', ')}</strong>
+                          <strong>
+                            {Array.isArray(ord.items)
+                              ? ord.items.map((i) => `${i.quantity}x ${i.product_name}`).join(', ')
+                              : ''}
+                          </strong>
                         </div>
 
                         <p className="text-xs text-emerald-800 flex items-center gap-1 font-semibold">
                           <Truck className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>{formatPrice(ord.subtotal)} ({ord.payment_method.replace(/_/g, ' ')})</span>
+                          <span>{formatPrice(ord.subtotal)} ({String(ord.payment_method || 'COD').replace(/_/g, ' ')})</span>
                         </p>
                       </div>
 
@@ -428,7 +435,7 @@ export default function SellerDashboardModal() {
             <div className="pt-4 border-t border-slate-100">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-bold text-slate-800">
-                  {t('sdash.catalogCount', { count: dashboardData?.products?.length || 0 })}
+                  {t('sdash.catalogCount', { count: safeDashboardProducts.length })}
                 </h3>
                 <span className="text-xs text-emerald-700 font-bold">
                   {t('sdash.autoSync')}
@@ -436,8 +443,8 @@ export default function SellerDashboardModal() {
               </div>
 
               <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-                {dashboardData?.products && dashboardData.products.length > 0 ? (
-                  dashboardData.products.map((item: Product) => (
+                {safeDashboardProducts.length > 0 ? (
+                  safeDashboardProducts.map((item: Product) => (
                     <div
                       key={item.id}
                       className="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-sm bg-white"

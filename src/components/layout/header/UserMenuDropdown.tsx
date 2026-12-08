@@ -79,57 +79,57 @@ export default function UserMenuDropdown({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         title={user.full_name}
-        className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] hover:bg-slate-200/80 border border-transparent text-[#111827] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+        className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-transparent text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
       >
-        <User className="w-5 h-5 text-[#111827] stroke-[1.8]" />
+        <User className="w-5 h-5 text-[#111827] dark:text-slate-100 stroke-[1.8]" />
         {/* Subtle active status indicator dot */}
-        <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#00875A] ring-2 ring-white" />
+        <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#00875A] ring-2 ring-white dark:ring-[#0F172A]" />
       </motion.button>
 
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-2.5 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50"
+          className="absolute right-0 mt-2.5 w-72 bg-white dark:bg-[#0F172A] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-2 z-50"
         >
-          <div className="px-4 py-2.5 border-b border-slate-100">
-            <p className="text-sm font-bold text-slate-900">{user.full_name}</p>
-            <p className="text-xs text-slate-500 truncate">{user.phone || user.email}</p>
+          <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
+            <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{user.full_name}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{user.phone || user.email}</p>
           </div>
           <div className="py-1">
             <button
               type="button"
               onClick={onToggleTheme}
-              className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 {theme === 'dark' ? (
-                  <Sun className="w-4 h-4 text-amber-700" />
+                  <Sun className="w-4 h-4 text-amber-400" />
                 ) : (
-                  <Moon className="w-4 h-4 text-slate-500" />
+                  <Moon className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                 )}
                 <span>{theme === 'dark' ? t('header.lightTheme') : t('header.darkTheme')}</span>
               </div>
-              <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded tabular-nums">
+              <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded tabular-nums">
                 {theme}
               </span>
             </button>
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <Languages className="w-4 h-4 text-emerald-500" />
                 <span>{t('header.languageLabel')}</span>
               </div>
-              <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold">
+              <span className="text-xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded font-bold">
                 {language === 'en' ? 'English' : 'नेपाली'}
               </span>
             </button>
             <Link
               to="/account?tab=orders"
               onClick={onClose}
-              className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium"
+              className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium"
             >
               <Package className="w-4 h-4 text-slate-400" />
               <span>{t('header.myOrdersTracking')}</span>
@@ -137,7 +137,7 @@ export default function UserMenuDropdown({
             <Link
               to="/account?tab=messages"
               onClick={onClose}
-              className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium"
+              className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium"
             >
               <span className="flex items-center gap-2.5">
                 <MessageSquare className="w-4 h-4 text-slate-400" />
@@ -152,7 +152,7 @@ export default function UserMenuDropdown({
             <Link
               to="/account?tab=addresses"
               onClick={onClose}
-              className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium"
+              className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium"
             >
               <MapPin className="w-4 h-4 text-slate-400" />
               <span>{t('header.deliveryAddresses')}</span>
@@ -160,14 +160,14 @@ export default function UserMenuDropdown({
             <Link
               to="/account?tab=wishlist"
               onClick={onClose}
-              className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium"
+              className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium"
             >
               <span className="flex items-center gap-2.5">
                 <Heart className="w-4 h-4 text-slate-400" />
                 <span>{t('header.savedWishlist')}</span>
               </span>
               {wishlistCount > 0 && (
-                <span className="text-xs font-bold text-emerald-600 tabular-nums">
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   {wishlistCount}
                 </span>
               )}
@@ -175,14 +175,14 @@ export default function UserMenuDropdown({
             <Link
               to="/account?tab=notifications"
               onClick={onClose}
-              className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium"
+              className="flex items-center justify-between px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium"
             >
               <span className="flex items-center gap-2.5">
                 <Bell className="w-4 h-4 text-slate-400" />
                 <span>{t('header.notifications')}</span>
               </span>
               {unreadCount > 0 && (
-                <span className="text-xs font-bold bg-amber-400/20 text-amber-600 px-2 py-0.5 rounded-full tabular-nums">
+                <span className="text-xs font-bold bg-amber-400/20 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full tabular-nums">
                   {t('header.newCount', { count: unreadCount })}
                 </span>
               )}
@@ -190,20 +190,20 @@ export default function UserMenuDropdown({
             <Link
               to="/account?tab=profile"
               onClick={onClose}
-              className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 font-medium"
+              className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80 font-medium"
             >
               <User className="w-4 h-4 text-slate-400" />
               <span>{t('header.accountSettings')}</span>
             </Link>
 
-            <div className="border-t border-slate-100 mt-1.5 pt-1.5 px-2">
+            <div className="border-t border-slate-100 dark:border-slate-800 mt-1.5 pt-1.5 px-2">
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   onLogout();
                 }}
-                className="w-full flex items-center gap-2.5 px-2 py-2 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2 py-2 rounded-xl text-sm font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>{t('header.signOut')}</span>

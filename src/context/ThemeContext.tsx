@@ -11,23 +11,37 @@ export interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const DEFAULT_THEME_CONTEXT: ThemeContextType = {
+  theme: 'light',
+  toggleTheme: () => {},
+  setTheme: () => {},
+};
+
+function getInitialTheme(): ThemeMode {
+  const saved = safeStorage.get(APP_CONFIG.STORAGE_KEYS.THEME);
+  if (saved === 'dark' || saved === 'light') {
+    return saved;
+  }
+  return 'light';
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Unified Ezeyhostel Light Mode across all portals and storefront surfaces
-  const [theme, setThemeState] = useState<ThemeMode>('light');
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.documentElement.style.colorScheme = theme;
     }
-    safeStorage.set(APP_CONFIG.STORAGE_KEYS.THEME, 'light');
+    safeStorage.set(APP_CONFIG.STORAGE_KEYS.THEME, theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setThemeState('light');
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const setTheme = useCallback((_newTheme: ThemeMode) => {
-    setThemeState('light');
+  const setTheme = useCallback((newTheme: ThemeMode) => {
+    setThemeState(newTheme === 'dark' ? 'dark' : 'light');
   }, []);
 
   return (
@@ -38,7 +52,5 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useThemeContext(): ThemeContextType {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error('useThemeContext must be used within a ThemeProvider');
-  return ctx;
+  return useContext(ThemeContext) ?? DEFAULT_THEME_CONTEXT;
 }

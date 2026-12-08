@@ -111,14 +111,22 @@ export function SellerProvider({ children }: { children: React.ReactNode }) {
     async (payload: SellerLoginPayload) => {
       try {
         const res = await authService.loginAsSeller(payload);
-        if (res.token) {
-          httpClient.setSellerToken(res.token);
+        const token = res?.token || (res as any)?.access || (res as any)?.tokens?.access;
+        if (token) {
+          httpClient.setSellerToken(token);
         }
-        setCurrentSeller(res.vendor);
-        safeStorage.setJson(APP_CONFIG.STORAGE_KEYS.SELLER_SESSION, res.vendor);
+        const vendor = res?.vendor || (res as any)?.user?.vendor || null;
+        if (!vendor || !vendor.id) {
+          throw new Error('Vendor store profile not found for this account.');
+        }
+        setCurrentSeller(vendor);
+        safeStorage.setJson(APP_CONFIG.STORAGE_KEYS.SELLER_SESSION, vendor);
         setSellerLoginModalOpen(false);
         setSellerDashboardModalOpen(false);
-        showToast(t('toast.welcomeSeller', { name: res.vendor.name }), 'success');
+        showToast(
+          t('toast.welcomeSeller', { name: vendor.name || (vendor as any).business_name || 'Merchant' }),
+          'success'
+        );
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Seller login failed';
         showToast(msg, 'error');

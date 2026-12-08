@@ -6,6 +6,7 @@ import {
   Product,
   ReviewItem,
 } from '../types';
+import { normalizePaginatedResponse, toSafeArray } from '../utils/safeArray';
 import { httpClient, RequestOptions } from './httpClient';
 
 export interface ProductQueryParams {
@@ -26,7 +27,7 @@ export const productService = {
     return httpClient.request<DbStatusResponse>('/db/status/', options);
   },
 
-  getProducts(params?: ProductQueryParams, options?: RequestOptions): Promise<DRFPaginatedResponse<Product>> {
+  async getProducts(params?: ProductQueryParams, options?: RequestOptions): Promise<DRFPaginatedResponse<Product>> {
     const query = new URLSearchParams();
     if (params) {
       Object.entries(params).forEach(([key, val]) => {
@@ -36,19 +37,29 @@ export const productService = {
       });
     }
     const qs = query.toString() ? `?${query.toString()}` : '';
-    return httpClient.request<DRFPaginatedResponse<Product>>(`/products/${qs}`, options);
+    const res = await httpClient.request<unknown>(`/products/${qs}`, options);
+    return normalizePaginatedResponse<Product>(res);
   },
 
   getProductById(id: string, options?: RequestOptions): Promise<Product> {
     return httpClient.request<Product>(`/products/${id}/`, options);
   },
 
-  getSimilarProducts(id: string, options?: RequestOptions): Promise<DRFPaginatedResponse<Product>> {
-    return httpClient.request<DRFPaginatedResponse<Product>>(`/products/${id}/similar/`, options);
+  async getSimilarProducts(id: string, options?: RequestOptions): Promise<DRFPaginatedResponse<Product>> {
+    const res = await httpClient.request<unknown>(`/products/${id}/similar/`, options);
+    return normalizePaginatedResponse<Product>(res);
   },
 
-  getProductReviews(id: string, options?: RequestOptions): Promise<{ count: number; average_rating: number; results: ReviewItem[] }> {
-    return httpClient.request(`/products/${id}/reviews/`, options);
+  async getProductReviews(id: string, options?: RequestOptions): Promise<{ count: number; average_rating: number; results: ReviewItem[] }> {
+    const res = await httpClient.request<{ average_rating?: number } & Record<string, unknown>>(
+      `/products/${id}/reviews/`,
+      options
+    );
+    const normalized = normalizePaginatedResponse<ReviewItem>(res);
+    return {
+      ...normalized,
+      average_rating: typeof res?.average_rating === 'number' ? res.average_rating : 0,
+    };
   },
 
   submitProductReview(
@@ -61,10 +72,16 @@ export const productService = {
     });
   },
 
-  getAutocomplete(query: string): Promise<{
+  async getAutocomplete(query: string): Promise<{
     suggestions: AutocompleteSuggestion[];
     categories: AutocompleteCategory[];
   }> {
-    return httpClient.request(`/products/autocomplete/?q=${encodeURIComponent(query)}`);
+    const res = await httpClient.request<{ suggestions?: unknown; categories?: unknown }>(
+      `/products/autocomplete/?q=${encodeURIComponent(query)}`
+    );
+    return {
+      suggestions: toSafeArray<AutocompleteSuggestion>(res?.suggestions),
+      categories: toSafeArray<AutocompleteCategory>(res?.categories),
+    };
   },
 };

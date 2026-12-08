@@ -31,7 +31,7 @@ export default function ShopByCategorySection({
       if (!isInitial) setLoading(true);
       setError(null);
       const res = await categoryService.getCategories({ bypassCache: !isInitial });
-      const rawResults = res.results || [];
+      const rawResults = Array.isArray(res?.results) ? res.results : Array.isArray(res) ? res : [];
       // Filter active parent categories, sorted by ordering
       const activeCats = rawResults
         .filter((cat) => (cat.parent_id == null && cat.parent == null) && (cat as any).is_active !== false)
@@ -91,13 +91,13 @@ export default function ShopByCategorySection({
     >
       <div className="w-full px-4 sm:px-6 lg:px-10">
         {/* Section Header: Left Title + Right Link */}
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
+        <div className="flex items-center justify-between w-full gap-4 mb-4">
+          <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
             Popular Categories
           </h2>
           <Link
             to="/categories"
-            className="text-xs sm:text-sm font-semibold text-[#059669] hover:text-[#047857] hover:underline inline-flex items-center gap-1 transition-colors"
+            className="text-xs sm:text-sm font-semibold text-[#059669] dark:text-emerald-400 hover:text-[#047857] dark:hover:text-emerald-300 hover:underline inline-flex items-center gap-1 transition-colors shrink-0 whitespace-nowrap"
             title="Explore All Categories"
           >
             <span>Explore All Categories</span>
@@ -110,8 +110,8 @@ export default function ShopByCategorySection({
           <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3.5">
             {Array.from({ length: 10 }).map((_, idx) => (
               <div key={`cat-skeleton-${idx}`} className="flex flex-col items-center">
-                <div className="w-full aspect-square rounded-2xl bg-slate-200 animate-pulse" />
-                <div className="w-16 h-3.5 bg-slate-200 rounded-md mt-2 animate-pulse" />
+                <div className="w-full aspect-square rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                <div className="w-16 h-3.5 bg-slate-200 dark:bg-slate-800 rounded-md mt-2 animate-pulse" />
               </div>
             ))}
           </div>
@@ -119,7 +119,7 @@ export default function ShopByCategorySection({
 
         {/* Error State with Graceful Fallback & Retry */}
         {!loading && error && (
-          <div className="p-6 rounded-2xl bg-white border border-rose-200 text-center flex flex-col items-center justify-center gap-2">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-rose-200 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-2">
             <div className="flex items-center gap-2 text-rose-600 font-semibold text-sm">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
@@ -127,7 +127,7 @@ export default function ShopByCategorySection({
             <button
               type="button"
               onClick={() => fetchCategories(false)}
-              className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200 transition-colors cursor-pointer"
+              className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200 transition-colors cursor-pointer dark:bg-emerald-950/60 dark:border-emerald-800/70 dark:text-emerald-400"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Try Again</span>
@@ -137,9 +137,9 @@ export default function ShopByCategorySection({
 
         {/* Empty State */}
         {!loading && !error && categories.length === 0 && (
-          <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center">
+          <div className="p-8 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-center">
             <Folder className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <p className="text-sm font-bold text-slate-700">No categories found</p>
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-200">No categories found</p>
             <p className="text-xs text-slate-400 mt-0.5">Active categories will appear here once configured.</p>
           </div>
         )}
@@ -173,11 +173,12 @@ export default function ShopByCategorySection({
                   className="group flex flex-col items-center text-center cursor-pointer select-none"
                 >
                   {/* Square Image Tile */}
-                  <div className="w-full aspect-square rounded-2xl bg-[#F3F4F6] p-3 flex items-center justify-center overflow-hidden border border-slate-200/80 shadow-2xs group-hover:border-emerald-300/80 group-hover:bg-emerald-50/40 transition-all">
+                  <div className="w-full aspect-square rounded-2xl bg-[#F3F4F6] dark:bg-slate-800/90 p-3 flex items-center justify-center overflow-hidden border border-slate-200/80 dark:border-slate-700/80 shadow-2xs group-hover:border-emerald-300/80 dark:group-hover:border-emerald-500/70 group-hover:bg-emerald-50/40 dark:group-hover:bg-emerald-950/40 transition-all">
                     {hasValidImage ? (
                       <img
                         src={uploadedSrc!}
                         alt={displayName || cat.name || 'Category'}
+                        referrerPolicy="no-referrer"
                         loading="lazy"
                         onError={() => {
                           setFailedImages((prev) => ({
@@ -188,18 +189,18 @@ export default function ShopByCategorySection({
                         className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-400">
-                        <Package className="w-8 h-8 sm:w-10 sm:h-10 text-slate-400 stroke-[1.5]" />
+                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-emerald-50/80 via-white to-slate-100 dark:from-emerald-950/50 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-[#059669]/70">
+                        <Package className="w-8 h-8 sm:w-10 sm:h-10 text-slate-400 dark:text-slate-500 stroke-[1.5]" />
                       </div>
                     )}
                   </div>
 
                   {/* Centered Category Title & Live Item Count */}
-                  <span className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-[#059669] leading-snug line-clamp-2 max-w-[115px] tracking-tight">
+                  <span className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#059669] dark:group-hover:text-emerald-400 leading-snug line-clamp-2 max-w-[115px] tracking-tight">
                     {displayName}
                   </span>
                   {typeof (cat as any).product_count === 'number' && (cat as any).product_count > 0 && (
-                    <span className="text-[11px] font-medium text-slate-400 tabular-nums mt-0.5">
+                    <span className="text-[11px] font-medium text-slate-400 dark:text-slate-400 tabular-nums mt-0.5">
                       {(cat as any).product_count} items
                     </span>
                   )}

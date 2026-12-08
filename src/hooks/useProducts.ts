@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { categoryService, productService, ProductQueryParams, vendorService } from '../services';
 import { Category, Product, ReviewItem, Vendor } from '../types';
+import { extractResultsArray } from '../utils/safeArray';
 
 export function useProductDetail(id?: string) {
   const [product, setProduct] = useState<Product | null>(null);
@@ -40,11 +41,11 @@ export function useProductDetail(id?: string) {
         setProduct(prod);
 
         if (simRes.status === 'fulfilled') {
-          setSimilarProducts(simRes.value.results || []);
+          setSimilarProducts(extractResultsArray<Product>(simRes.value));
         }
 
         if (revRes.status === 'fulfilled') {
-          setReviews(revRes.value.results || []);
+          setReviews(extractResultsArray<ReviewItem>(revRes.value));
           setAvgRating(revRes.value.average_rating || prod.rating || 5);
         } else {
           setReviewsError('Unable to load customer reviews right now.');
@@ -110,7 +111,7 @@ export function useCategoryCatalog(slug?: string) {
       setLoading(true);
       setError(null);
       const catRes = await categoryService.getCategories();
-      const catList = catRes?.results ?? (Array.isArray(catRes) ? catRes : []);
+      const catList = extractResultsArray<Category>(catRes);
       setCategories(catList);
 
       if (slug) {
@@ -135,7 +136,7 @@ export function useCategoryCatalog(slug?: string) {
 
         // Fetch products for category
         const prodRes = await productService.getProducts({ category: slug, page_size: 60 });
-        setProducts(prodRes?.results ?? (Array.isArray(prodRes) ? prodRes : []));
+        setProducts(extractResultsArray<Product>(prodRes));
       } else {
         setCurrentCategory(null);
         setParentCategory(null);
@@ -176,8 +177,8 @@ export function useProductSearch(params: ProductQueryParams) {
   useEffect(() => {
     Promise.all([categoryService.getCategories(), vendorService.getVendors()])
       .then(([catRes, vendorRes]) => {
-        setCategories(catRes.results || []);
-        setVendors(vendorRes.results || []);
+        setCategories(extractResultsArray<Category>(catRes));
+        setVendors(extractResultsArray<Vendor>(vendorRes));
       })
       .catch((err) => console.error('Meta load error', err));
   }, []);
@@ -187,7 +188,7 @@ export function useProductSearch(params: ProductQueryParams) {
       setLoading(true);
       setError(null);
       const res = await productService.getProducts(params);
-      setProducts(res.results || []);
+      setProducts(extractResultsArray<Product>(res));
       setTotalCount(res.count || 0);
       setHasNext(Boolean(res.next));
       setHasPrevious(Boolean(res.previous));

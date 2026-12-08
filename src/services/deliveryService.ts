@@ -9,6 +9,7 @@ import {
   RiderApplicationItem,
   RiderEarningRecord,
 } from '../types';
+import { normalizePaginatedResponse, toSafeArray } from '../utils/safeArray';
 import { httpClient } from './httpClient';
 
 export interface PaginatedResponse<T> {
@@ -93,8 +94,15 @@ export const deliveryService = {
   },
 
   // Admin Fleet Console APIs
-  getAdminDashboard(): Promise<{ success: boolean; data: FleetDashboardData }> {
-    return httpClient.request('/delivery/admin/dashboard/', { bypassCache: true });
+  async getAdminDashboard(): Promise<{ success: boolean; data: FleetDashboardData }> {
+    const res = await httpClient.request<{ success: boolean; data: FleetDashboardData }>('/delivery/admin/dashboard/', {
+      bypassCache: true,
+    });
+    if (res?.data) {
+      res.data.alerts = toSafeArray(res.data.alerts);
+      res.data.recent_activity = toSafeArray(res.data.recent_activity);
+    }
+    return res;
   },
 
   getAdminSettings(): Promise<{ success: boolean; settings: DeliverySettingsData }> {
@@ -108,13 +116,14 @@ export const deliveryService = {
     });
   },
 
-  getAdminApplications(params?: { status?: string; search?: string; page?: number }): Promise<PaginatedResponse<RiderApplicationItem>> {
+  async getAdminApplications(params?: { status?: string; search?: string; page?: number }): Promise<PaginatedResponse<RiderApplicationItem>> {
     const qs = new URLSearchParams();
     if (params?.status) qs.set('status', params.status);
     if (params?.search) qs.set('search', params.search);
     if (params?.page) qs.set('page', String(params.page));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return httpClient.request(`/delivery/admin/applications/${suffix}`, { bypassCache: true });
+    const res = await httpClient.request<unknown>(`/delivery/admin/applications/${suffix}`, { bypassCache: true });
+    return normalizePaginatedResponse<RiderApplicationItem>(res) as PaginatedResponse<RiderApplicationItem>;
   },
 
   getAdminApplicationDetail(id: string): Promise<RiderApplicationItem> {
@@ -142,16 +151,17 @@ export const deliveryService = {
     });
   },
 
-  getAdminRiders(params?: { status?: string; search?: string; page?: number }): Promise<PaginatedResponse<FleetRider>> {
+  async getAdminRiders(params?: { status?: string; search?: string; page?: number }): Promise<PaginatedResponse<FleetRider>> {
     const qs = new URLSearchParams();
     if (params?.status) qs.set('status', params.status);
     if (params?.search) qs.set('search', params.search);
     if (params?.page) qs.set('page', String(params.page));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return httpClient.request(`/delivery/admin/riders/${suffix}`, { bypassCache: true });
+    const res = await httpClient.request<unknown>(`/delivery/admin/riders/${suffix}`, { bypassCache: true });
+    return normalizePaginatedResponse<FleetRider>(res) as PaginatedResponse<FleetRider>;
   },
 
-  getAdminRiderDetail(id: string): Promise<{
+  async getAdminRiderDetail(id: string): Promise<{
     success: boolean;
     rider: FleetRider;
     performance: { total_assigned: number; completed_deliveries: number; failed_deliveries: number; completion_rate: number };
@@ -159,7 +169,13 @@ export const deliveryService = {
     delivery_history: FleetAssignment[];
     earnings_history: RiderEarningRecord[];
   }> {
-    return httpClient.request(`/delivery/admin/riders/${id}/`, { bypassCache: true });
+    const res = await httpClient.request<any>(`/delivery/admin/riders/${id}/`, { bypassCache: true });
+    return {
+      ...res,
+      active_assignments: toSafeArray<FleetAssignment>(res?.active_assignments),
+      delivery_history: toSafeArray<FleetAssignment>(res?.delivery_history),
+      earnings_history: toSafeArray<RiderEarningRecord>(res?.earnings_history),
+    };
   },
 
   performRiderAction(id: string, action: 'approve' | 'reject' | 'suspend' | 'activate' | 'deactivate', reason = ''): Promise<{ success: boolean; rider: FleetRider }> {
@@ -169,7 +185,7 @@ export const deliveryService = {
     });
   },
 
-  getDispatchQueue(): Promise<{
+  async getDispatchQueue(): Promise<{
     success: boolean;
     queue: FleetAssignment[];
     preparing_suborders: Array<{
@@ -184,25 +200,36 @@ export const deliveryService = {
     }>;
     eligible_riders: FleetRider[];
   }> {
-    return httpClient.request('/delivery/admin/dispatch-queue/', { bypassCache: true });
+    const res = await httpClient.request<any>('/delivery/admin/dispatch-queue/', { bypassCache: true });
+    return {
+      ...res,
+      queue: toSafeArray<FleetAssignment>(res?.queue),
+      preparing_suborders: toSafeArray(res?.preparing_suborders),
+      eligible_riders: toSafeArray<FleetRider>(res?.eligible_riders),
+    };
   },
 
-  getAdminAssignments(params?: { status?: string; search?: string; rider_id?: string; page?: number }): Promise<PaginatedResponse<FleetAssignment>> {
+  async getAdminAssignments(params?: { status?: string; search?: string; rider_id?: string; page?: number }): Promise<PaginatedResponse<FleetAssignment>> {
     const qs = new URLSearchParams();
     if (params?.status) qs.set('status', params.status);
     if (params?.search) qs.set('search', params.search);
     if (params?.rider_id) qs.set('rider_id', params.rider_id);
     if (params?.page) qs.set('page', String(params.page));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return httpClient.request(`/delivery/admin/assignments/${suffix}`, { bypassCache: true });
+    const res = await httpClient.request<unknown>(`/delivery/admin/assignments/${suffix}`, { bypassCache: true });
+    return normalizePaginatedResponse<FleetAssignment>(res) as PaginatedResponse<FleetAssignment>;
   },
 
-  getAdminAssignmentDetail(id: string): Promise<{
+  async getAdminAssignmentDetail(id: string): Promise<{
     success: boolean;
     assignment: FleetAssignment;
     eligible_riders: FleetRider[];
   }> {
-    return httpClient.request(`/delivery/admin/assignments/${id}/`, { bypassCache: true });
+    const res = await httpClient.request<any>(`/delivery/admin/assignments/${id}/`, { bypassCache: true });
+    return {
+      ...res,
+      eligible_riders: toSafeArray<FleetRider>(res?.eligible_riders),
+    };
   },
 
   assignRider(payload: { assignment_id?: string; sub_order_id?: string; rider_id: string; remarks?: string }): Promise<{ success: boolean; assignment: FleetAssignment }> {
@@ -233,22 +260,30 @@ export const deliveryService = {
     });
   },
 
-  getAdminLiveLocations(): Promise<{
+  async getAdminLiveLocations(): Promise<{
     success: boolean;
     gps_update_interval_seconds: number;
     gps_stale_threshold_seconds: number;
     riders: FleetLiveLocationItem[];
   }> {
-    return httpClient.request('/delivery/admin/locations/', { bypassCache: true });
+    const res = await httpClient.request<any>('/delivery/admin/locations/', { bypassCache: true });
+    return {
+      ...res,
+      riders: toSafeArray<FleetLiveLocationItem>(res?.riders).map((r) => ({
+        ...r,
+        route_trail: toSafeArray(r?.route_trail),
+      })),
+    };
   },
 
-  getAdminEarnings(params?: { status?: string; rider_id?: string; page?: number }): Promise<PaginatedResponse<RiderEarningRecord>> {
+  async getAdminEarnings(params?: { status?: string; rider_id?: string; page?: number }): Promise<PaginatedResponse<RiderEarningRecord>> {
     const qs = new URLSearchParams();
     if (params?.status) qs.set('status', params.status);
     if (params?.rider_id) qs.set('rider_id', params.rider_id);
     if (params?.page) qs.set('page', String(params.page));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return httpClient.request(`/delivery/admin/earnings/${suffix}`, { bypassCache: true });
+    const res = await httpClient.request<unknown>(`/delivery/admin/earnings/${suffix}`, { bypassCache: true });
+    return normalizePaginatedResponse<RiderEarningRecord>(res) as PaginatedResponse<RiderEarningRecord>;
   },
 
   markEarningPaid(earningId: string, payout_reference = '', remarks = ''): Promise<{ success: boolean; earning: RiderEarningRecord }> {
@@ -258,13 +293,16 @@ export const deliveryService = {
     });
   },
 
-  getAdminCODSettlements(params?: { status?: string; rider_id?: string; page?: number }): Promise<PaginatedResponse<CODSettlementRecord>> {
+  async getAdminCODSettlements(params?: { status?: string; rider_id?: string; page?: number }): Promise<PaginatedResponse<CODSettlementRecord>> {
     const qs = new URLSearchParams();
     if (params?.status) qs.set('status', params.status);
     if (params?.rider_id) qs.set('rider_id', params.rider_id);
     if (params?.page) qs.set('page', String(params.page));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return httpClient.request(`/delivery/admin/cod-settlements/${suffix}`, { bypassCache: true });
+    const res = await httpClient.request<unknown>(`/delivery/admin/cod-settlements/${suffix}`, { bypassCache: true });
+    const normalized = normalizePaginatedResponse<CODSettlementRecord>(res) as PaginatedResponse<CODSettlementRecord>;
+    normalized.results = normalized.results.map((s) => ({ ...s, items: toSafeArray(s?.items) }));
+    return normalized;
   },
 
   verifyCODSettlement(settlementId: string, approve: boolean, remarks = ''): Promise<{ success: boolean; settlement: CODSettlementRecord }> {
@@ -275,7 +313,7 @@ export const deliveryService = {
     });
   },
 
-  getAdminReports(params?: { from?: string; to?: string; rider_id?: string; status?: string }): Promise<{
+  async getAdminReports(params?: { from?: string; to?: string; rider_id?: string; status?: string }): Promise<{
     success: boolean;
     summary: Record<string, number>;
     rider_performance: Array<{
@@ -300,7 +338,12 @@ export const deliveryService = {
     if (params?.rider_id) qs.set('rider_id', params.rider_id);
     if (params?.status) qs.set('status', params.status);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return httpClient.request(`/delivery/admin/reports/${suffix}`, { bypassCache: true });
+    const res = await httpClient.request<any>(`/delivery/admin/reports/${suffix}`, { bypassCache: true });
+    return {
+      ...res,
+      rider_performance: toSafeArray(res?.rider_performance),
+      recent_deliveries: toSafeArray<FleetAssignment>(res?.recent_deliveries),
+    };
   },
 
   async downloadReportsCsv(params?: { from?: string; to?: string; rider_id?: string; status?: string }) {
@@ -325,7 +368,7 @@ export const deliveryService = {
   },
 
   // Rider Portal APIs
-  getRiderDashboard(): Promise<{
+  async getRiderDashboard(): Promise<{
     success: boolean;
     rider: FleetRider;
     stats: {
@@ -341,7 +384,11 @@ export const deliveryService = {
     gps_update_interval_seconds: number;
     active_assignments: FleetAssignment[];
   }> {
-    return httpClient.request('/delivery/rider/dashboard/', { bypassCache: true });
+    const res = await httpClient.request<any>('/delivery/rider/dashboard/', { bypassCache: true });
+    return {
+      ...res,
+      active_assignments: toSafeArray<FleetAssignment>(res?.active_assignments),
+    };
   },
 
   getRiderProfile(): Promise<{ success: boolean; rider: FleetRider }> {
@@ -380,13 +427,14 @@ export const deliveryService = {
     });
   },
 
-  getRiderAssignments(params?: { scope?: 'pending' | 'active' | 'history'; status?: string; page?: number }): Promise<PaginatedResponse<FleetAssignment>> {
+  async getRiderAssignments(params?: { scope?: 'pending' | 'active' | 'history'; status?: string; page?: number }): Promise<PaginatedResponse<FleetAssignment>> {
     const qs = new URLSearchParams();
     if (params?.scope) qs.set('scope', params.scope);
     if (params?.status) qs.set('status', params.status);
     if (params?.page) qs.set('page', String(params.page));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return httpClient.request(`/delivery/rider/assignments/${suffix}`, { bypassCache: true });
+    const res = await httpClient.request<unknown>(`/delivery/rider/assignments/${suffix}`, { bypassCache: true });
+    return normalizePaginatedResponse<FleetAssignment>(res) as PaginatedResponse<FleetAssignment>;
   },
 
   getRiderAssignmentDetail(id: string): Promise<{ success: boolean; assignment: FleetAssignment }> {
@@ -487,21 +535,33 @@ export const deliveryService = {
     });
   },
 
-  getRiderEarnings(): Promise<{
+  async getRiderEarnings(): Promise<{
     success: boolean;
     summary: { completed_deliveries: number; daily: number; weekly: number; monthly: number; pending: number; paid: number };
     results: RiderEarningRecord[];
   }> {
-    return httpClient.request('/delivery/rider/earnings/', { bypassCache: true });
+    const res = await httpClient.request<any>('/delivery/rider/earnings/', { bypassCache: true });
+    return {
+      ...res,
+      results: toSafeArray<RiderEarningRecord>(res?.results),
+    };
   },
 
-  getRiderCODSummary(): Promise<{
+  async getRiderCODSummary(): Promise<{
     success: boolean;
     summary: { total_cod_collected: number; unsettled_cod: number; pending_verification: number; verified_settled: number };
     unsettled_assignments: FleetAssignment[];
     settlements: CODSettlementRecord[];
   }> {
-    return httpClient.request('/delivery/rider/cod-settlements/', { bypassCache: true });
+    const res = await httpClient.request<any>('/delivery/rider/cod-settlements/', { bypassCache: true });
+    return {
+      ...res,
+      unsettled_assignments: toSafeArray<FleetAssignment>(res?.unsettled_assignments),
+      settlements: toSafeArray<CODSettlementRecord>(res?.settlements).map((s) => ({
+        ...s,
+        items: toSafeArray(s?.items),
+      })),
+    };
   },
 
   submitRiderCODSettlement(assignment_ids: string[], remarks = ''): Promise<{

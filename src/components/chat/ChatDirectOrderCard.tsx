@@ -24,13 +24,13 @@ export default function ChatDirectOrderCard({
   onConfirmPurchase,
 }: ChatDirectOrderCardProps) {
   return (
-    <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs space-y-2.5">
+    <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs space-y-2.5 dark:bg-[#111827] dark:border-emerald-800/70">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-bold text-[#059669]">
           <Zap className="w-4 h-4 text-amber-500" />
           <span>{language === 'ne' ? 'तुरुन्तै अर्डर सारांश' : 'Direct Purchase to Assigned Address'}</span>
         </div>
-        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] tabular-nums">
+        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] tabular-nums dark:bg-emerald-950/60 dark:border-emerald-800/70">
           ~{preview.estimated_mins} mins
         </span>
       </div>
@@ -39,11 +39,11 @@ export default function ChatDirectOrderCard({
         {preview.items.map((item) => (
           <div
             key={item.product_id}
-            className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70"
+            className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70 dark:bg-[#111827] dark:border-slate-800"
           >
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-slate-900 truncate">{item.name}</div>
-              <div className="text-[11px] text-slate-500 truncate">
+              <div className="text-xs font-bold text-slate-900 truncate dark:text-slate-100">{item.name}</div>
+              <div className="text-[11px] text-slate-500 truncate dark:text-slate-400">
                 {item.vendor_name} · {formatPrice(item.unit_price)}
               </div>
             </div>
@@ -64,7 +64,7 @@ export default function ChatDirectOrderCard({
                     ),
                   }))
                 }
-                className="w-6 h-6 rounded bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
+                className="w-6 h-6 rounded bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer dark:bg-slate-800 dark:text-slate-200"
               >
                 <Minus className="w-3 h-3" />
               </button>
@@ -85,7 +85,7 @@ export default function ChatDirectOrderCard({
                     ),
                   }))
                 }
-                className="w-6 h-6 rounded bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
+                className="w-6 h-6 rounded bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer dark:bg-slate-800 dark:text-slate-200"
               >
                 <Plus className="w-3 h-3" />
               </button>
@@ -105,7 +105,7 @@ export default function ChatDirectOrderCard({
               className={`py-1.5 px-2 rounded-lg font-bold border transition-colors cursor-pointer ${
                 active
                   ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-white text-slate-700 border-slate-200'
+                  : 'bg-white text-slate-700 border-slate-200 dark:bg-[#111827] dark:text-slate-200 dark:border-slate-800'
               }`}
             >
               {pm === 'CASH_ON_DELIVERY' ? 'COD' : pm === 'ESEWA' ? 'eSewa' : 'Khalti'}
@@ -114,28 +114,28 @@ export default function ChatDirectOrderCard({
         })}
       </div>
 
-      <div className="text-xs space-y-1 pt-1 border-t border-emerald-200/70">
-        <div className="flex justify-between text-slate-600">
+      <div className="text-xs space-y-1 pt-1 border-t border-emerald-200/70 dark:border-emerald-800/70">
+        <div className="flex justify-between text-slate-600 dark:text-slate-400">
           <span>{language === 'ne' ? 'डेलिभरी ठेगाना' : 'Assigned Delivery'}</span>
-          <span className="font-semibold text-slate-900 truncate max-w-[180px]">
+          <span className="font-semibold text-slate-900 truncate max-w-[180px] dark:text-slate-100">
             {assignedLocationLabel}
           </span>
         </div>
-        <div className="flex justify-between text-slate-600">
+        <div className="flex justify-between text-slate-600 dark:text-slate-400">
           <span>{language === 'ne' ? 'डेलिभरी शुल्क' : 'Delivery Fee'}</span>
           <span className="font-semibold">
             {preview.delivery_fee === 0 ? 'FREE' : formatPrice(preview.delivery_fee)}
           </span>
         </div>
         {preview.discount > 0 && (
-          <div className="flex justify-between text-emerald-700 font-semibold">
+          <div className="flex justify-between text-emerald-700 font-semibold dark:text-emerald-400">
             <span>Coupon ({preview.coupon_code})</span>
             <span>-{formatPrice(preview.discount)}</span>
           </div>
         )}
-        <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-1">
+        <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-1 dark:text-slate-100">
           <span>{language === 'ne' ? 'कुल जम्मा' : 'Total Payable'}</span>
-          <span className="text-emerald-700">{formatPrice(preview.total_amount)}</span>
+          <span className="text-emerald-700 dark:text-emerald-400">{formatPrice(preview.total_amount)}</span>
         </div>
       </div>
 

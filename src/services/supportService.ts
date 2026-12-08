@@ -1,9 +1,11 @@
 import { SupportTicket } from '../types';
+import { normalizePaginatedResponse } from '../utils/safeArray';
 import { httpClient } from './httpClient';
 
 export const supportService = {
-  getSupportTickets(): Promise<{ count: number; results: SupportTicket[] }> {
-    return httpClient.request('/support/tickets/');
+  async getSupportTickets(): Promise<{ count: number; results: SupportTicket[] }> {
+    const res = await httpClient.request<unknown>('/support/tickets/');
+    return normalizePaginatedResponse<SupportTicket>(res);
   },
 
   createSupportTicket(payload: {

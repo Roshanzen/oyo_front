@@ -56,14 +56,14 @@ export default function OrderTrackingTimeline({
 
   return (
     <>
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-2xs">
+      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-2xs dark:bg-[#111827] dark:border-slate-800">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
-            <h3 className="font-extrabold text-base text-slate-900 tracking-wide">
+            <h3 className="font-extrabold text-base text-slate-900 tracking-wide dark:text-slate-100">
               {t('track.milestonesTitle')}
             </h3>
             {hasMultipleVendors && (
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5 dark:text-slate-400">
                 Multi-vendor delivery: each store fulfills and dispatches independently.
               </p>
             )}
@@ -83,7 +83,7 @@ export default function OrderTrackingTimeline({
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
                       isSelected
                         ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-300'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-300 dark:bg-slate-800/70 dark:text-slate-200 dark:border-slate-800'
                     }`}
                   >
                     <Package className="w-3.5 h-3.5" />
@@ -92,7 +92,7 @@ export default function OrderTrackingTimeline({
                       className={`text-[10px] px-1.5 py-0.2 rounded-md ${
                         isSelected
                           ? 'bg-white/20 text-white'
-                          : 'bg-slate-200 text-slate-600'
+                          : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-400'
                       }`}
                     >
                       {vStatus?.replace(/_/g, ' ')}
@@ -120,7 +120,7 @@ export default function OrderTrackingTimeline({
                       ? isCurrent
                         ? 'bg-emerald-600 text-white ring-4 ring-emerald-500/25 shadow-sm animate-pulse'
                         : 'bg-emerald-600 text-white'
-                      : 'bg-slate-200 text-slate-400'
+                      : 'bg-slate-200 text-slate-400 dark:bg-slate-700'
                   }`}
                 >
                   {step.done ? (
@@ -134,26 +134,26 @@ export default function OrderTrackingTimeline({
                     <h4
                       className={`text-sm font-bold ${
                         isCurrent
-                          ? 'text-emerald-700'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : step.done
-                          ? 'text-slate-900'
+                          ? 'text-slate-900 dark:text-slate-100'
                           : 'text-slate-400'
                       }`}
                     >
                       {step.title}
                       {isCurrent && (
-                        <span className="ml-2 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                        <span className="ml-2 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                           Active
                         </span>
                       )}
                     </h4>
                     {step.timestamp && (
-                      <span className="text-xs text-slate-500 font-medium tabular-nums">
+                      <span className="text-xs text-slate-500 font-medium tabular-nums dark:text-slate-400">
                         {step.timestamp}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-500 mt-0.5">{step.description}</p>
+                  <p className="text-sm text-slate-500 mt-0.5 dark:text-slate-400">{step.description}</p>
                 </div>
               </div>
             );
@@ -162,21 +162,21 @@ export default function OrderTrackingTimeline({
       </div>
 
       {assignment?.agent && !isCancelled && (
-        <div className="p-5 rounded-3xl bg-white border border-slate-200/90 flex items-center justify-between gap-4">
+        <div className="p-5 rounded-3xl bg-white border border-slate-200/90 flex items-center justify-between gap-4 dark:bg-[#111827] dark:border-slate-800">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-base flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-base flex items-center justify-center shrink-0 dark:bg-emerald-950/60 dark:text-emerald-300">
               {assignment.agent.full_name.slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <h4 className="text-base font-bold text-slate-900">{assignment.agent.full_name}</h4>
-              <p className="text-sm text-slate-500">
+              <h4 className="text-base font-bold text-slate-900 dark:text-slate-100">{assignment.agent.full_name}</h4>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {assignment.agent.vehicle_type} · {assignment.agent.vehicle_number} · ★ {assignment.agent.rating}
               </p>
             </div>
           </div>
           <a
             href={`tel:${assignment.agent.phone || assignment.agent.phone_number}`}
-            className="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center gap-1.5 border border-emerald-200"
+            className="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center gap-1.5 border border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800/70 dark:text-emerald-400"
           >
             <Phone className="w-4 h-4" />
             <span>{assignment.agent.phone || assignment.agent.phone_number}</span>

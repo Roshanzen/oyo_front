@@ -525,9 +525,14 @@ class HttpClient {
           throw new ApiRequestError(response.status, errorDetail, parsedCode, errJson, retryAfterSeconds);
         }
 
+        if (response.status === 204 || response.headers.get('content-length') === '0') {
+          return { success: true } as T;
+        }
+
         let data: T;
         try {
-          data = (await response.json()) as T;
+          const rawText = await response.text();
+          data = (rawText ? JSON.parse(rawText) : { success: true }) as T;
         } catch {
           throw new ApiRequestError(
             response.status,

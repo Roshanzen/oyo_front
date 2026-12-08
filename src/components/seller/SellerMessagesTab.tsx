@@ -87,7 +87,8 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
     );
   };
 
-  const selectedConversation = conversations.find((c) => c.id === selectedConvId);
+  const safeConversations = Array.isArray(conversations) ? conversations : [];
+  const selectedConversation = safeConversations.find((c) => c.id === selectedConvId);
 
   const formatLastTime = (dateStr: string) => {
     try {
@@ -156,7 +157,7 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
               <Loader2 className="w-5 h-5 animate-spin text-[#059669] mb-2" />
               <p className="text-xs font-medium">Loading inquiries...</p>
             </div>
-          ) : conversations.length === 0 ? (
+          ) : safeConversations.length === 0 ? (
             <div className="p-8 text-center text-slate-500">
               <User className="w-10 h-10 mx-auto text-slate-300 mb-2" />
               <p className="text-sm font-bold text-slate-700">
@@ -167,7 +168,7 @@ export const SellerMessagesTab: React.FC<SellerMessagesTabProps> = ({ vendorName
               </p>
             </div>
           ) : (
-            conversations.map((conv) => {
+            safeConversations.map((conv) => {
               const isSelected = conv.id === selectedConvId;
               const hasUnread = conv.unread_count > 0;
               const customerName = conv.customer_name || 'Customer';

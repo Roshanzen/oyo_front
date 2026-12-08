@@ -143,6 +143,8 @@ export const TRANSLATIONS = {
     'home.trustFreeSub': 'On all orders above Rs. 499',
     'home.bestSellersTitle': 'Best Sellers',
     'home.bestSellersSub': 'Most ordered fresh items in your neighborhood today',
+    'home.nearbyProductsTitle': 'Nearby Products',
+    'home.nearbyProductsSub': 'In-stock picks from approved active stores in your delivery area',
     'home.trendingTitle': 'Trending Products',
     'home.trendingSub': 'Hot picks with high demand right now',
     'home.shopByCatTitle': 'Shop by Category',
@@ -158,8 +160,8 @@ export const TRANSLATIONS = {
     'home.topDealsTitle': 'Top Deals & Mega Discounts',
     'home.topDealsSub': 'Save big with instant price drops',
     'home.hyperlocalBadge': 'Hyperlocal Fulfilment',
-    'home.nearbyVendorsTitle': 'Popular Nearby Vendors',
-    'home.nearbyVendorsSub': 'Authentic local bakeries, organic farms, and dairies near you',
+    'home.nearbyVendorsTitle': 'Nearby Stores',
+    'home.nearbyVendorsSub': 'Active partner stores sorted by distance from your location',
     'home.exploreMaps': 'Explore on Google Maps',
     'home.distanceAwayFrom': '{dist} away from {area}',
     'home.you': 'you',
@@ -431,8 +433,11 @@ export const TRANSLATIONS = {
     'slogin.selectStore': 'Select Your Active Storefront',
     'slogin.mobileEmail': 'Registered Mobile / Email *',
     'slogin.pinPassword': 'Merchant Security PIN / Password',
+    'slogin.passLabel': 'Password',
     'slogin.authenticating': 'Authenticating Store...',
     'slogin.submit': 'Login to Merchant Portal',
+    'slogin.signIn': 'Sign In',
+    'slogin.signin': 'Sign In',
     'slogin.noAccount': "Don't have a seller account yet?",
 
     'sdash.hub': 'Merchant Partner Hub',
@@ -717,6 +722,8 @@ export const TRANSLATIONS = {
     'home.trustFreeSub': 'रु. ४९९ माथिका सबै अर्डरमा',
     'home.bestSellersTitle': 'सर्वाधिक बिक्री हुने',
     'home.bestSellersSub': 'तपाईंको टोलमा आज सबैभन्दा धेरै मगाइएका ताजा सामानहरू',
+    'home.nearbyProductsTitle': 'नजिकैका सामानहरू',
+    'home.nearbyProductsSub': 'तपाईंको डेलिभरी क्षेत्रभित्रका सक्रिय पसलहरूबाट उपलब्ध सामान',
     'home.trendingTitle': 'लोकप्रिय सामानहरू',
     'home.trendingSub': 'अहिले अत्यधिक माग भएका सामानहरू',
     'home.shopByCatTitle': 'वर्ग अनुसार किनमेल गर्नुहोस्',
@@ -732,8 +739,8 @@ export const TRANSLATIONS = {
     'home.topDealsTitle': 'विशेष छुट र अफरहरू',
     'home.topDealsSub': 'ठूलो छुटमा तुरुन्तै बचत गर्नुहोस्',
     'home.hyperlocalBadge': 'स्थानीय छिटो सेवा',
-    'home.nearbyVendorsTitle': 'नजिकैका लोकप्रिय पसलहरू',
-    'home.nearbyVendorsSub': 'तपाईंको नजिकैका भरपर्दा बेकरी, अर्गानिक फार्म र डेरीहरू',
+    'home.nearbyVendorsTitle': 'नजिकैका पसलहरू',
+    'home.nearbyVendorsSub': 'तपाईंको स्थानबाट दूरी अनुसार सक्रिय पार्टनर पसलहरू',
     'home.exploreMaps': 'Google Maps मा हेर्नुहोस्',
     'home.distanceAwayFrom': '{area} बाट {dist} टाढा',
     'home.you': 'तपाईं',
@@ -1005,8 +1012,11 @@ export const TRANSLATIONS = {
     'slogin.selectStore': 'आफ्नो सक्रिय पसल छान्नुहोस्',
     'slogin.mobileEmail': 'दर्ता भएको मोबाइल / इमेल *',
     'slogin.pinPassword': 'मर्चेन्ट पिन / पासवर्ड',
+    'slogin.passLabel': 'पासवर्ड',
     'slogin.authenticating': 'प्रमाणीकरण हुँदैछ...',
     'slogin.submit': 'मर्चेन्ट पोर्टलमा लगइन गर्नुहोस्',
+    'slogin.signIn': 'लगइन गर्नुहोस्',
+    'slogin.signin': 'लगइन गर्नुहोस्',
     'slogin.noAccount': 'अहिलेसम्म बिक्रेता खाता छैन?',
 
     'sdash.hub': 'मर्चेन्ट पार्टनर हब',
@@ -1203,12 +1213,14 @@ const CATEGORY_DESC_NE: Record<string, string> = {
   'health-wellness': 'भिटामिन, हर्बल बाम, प्राथमिक उपचार र मास्क'
 };
 
-export function translateCategoryName(slugOrName: string, fallbackName: string, lang: Language): string {
-  if (lang === 'en') return fallbackName;
-  const key = slugOrName.toLowerCase();
+export function translateCategoryName(slugOrName: string | undefined | null, fallbackName: string | undefined | null, lang: Language): string {
+  const safeFallback = String(fallbackName || slugOrName || '');
+  const safeSlugOrName = String(slugOrName || fallbackName || '');
+  if (lang === 'en') return safeFallback;
+  const key = safeSlugOrName.toLowerCase();
   if (CATEGORY_MAP_NE[key]) return CATEGORY_MAP_NE[key];
   // Match by fallback name
-  const lower = fallbackName.toLowerCase();
+  const lower = safeFallback.toLowerCase();
   if (lower.includes('fruit') || lower.includes('veg')) return CATEGORY_MAP_NE['fruits-vegetables'];
   if (lower.includes('dairy') || lower.includes('bakery')) return CATEGORY_MAP_NE['dairy-bakery'];
   if (lower.includes('grocery') || lower.includes('staple')) return CATEGORY_MAP_NE['grocery'];
@@ -1220,7 +1232,7 @@ export function translateCategoryName(slugOrName: string, fallbackName: string, 
   if (lower.includes('fashion')) return CATEGORY_MAP_NE['fashion'];
   if (lower.includes('health')) return CATEGORY_MAP_NE['health-wellness'];
   if (lower.includes('organic')) return CATEGORY_MAP_NE['organic-gourmet'];
-  return fallbackName;
+  return safeFallback;
 }
 
 export function translateCategoryDescription(slug: string, fallbackDesc: string, lang: Language): string {

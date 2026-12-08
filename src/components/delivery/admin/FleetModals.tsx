@@ -302,10 +302,10 @@ export function RiderProfileModal({ riderId, onClose, onUpdated, showToast, form
             {/* Delivery History */}
             <div className="space-y-2">
               <h4 className="text-xs font-extrabold text-slate-500">
-                Recent Delivery Assignments ({detail.delivery_history.length})
+                Recent Delivery Assignments ({Array.isArray(detail.delivery_history) ? detail.delivery_history.length : 0})
               </h4>
               <div className="space-y-2 max-h-60 overflow-y-auto">
-                {detail.delivery_history.map((asg) => (
+                {(Array.isArray(detail.delivery_history) ? detail.delivery_history : []).map((asg) => (
                   <div key={asg.id} className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/80 flex items-center justify-between text-xs gap-3">
                     <div>
                       <span className="font-bold text-slate-900">{asg.assignment_number}</span>
@@ -317,7 +317,9 @@ export function RiderProfileModal({ riderId, onClose, onUpdated, showToast, form
                     </span>
                   </div>
                 ))}
-                {detail.delivery_history.length === 0 && <p className="text-xs text-slate-500">No delivery history yet.</p>}
+                {(!Array.isArray(detail.delivery_history) || detail.delivery_history.length === 0) && (
+                  <p className="text-xs text-slate-500">No delivery history yet.</p>
+                )}
               </div>
             </div>
           </>
@@ -563,9 +565,10 @@ export function AssignmentDetailModal({
     if (!assignmentId) return;
     try {
       const res = await deliveryService.getAdminAssignmentDetail(assignmentId);
-      setData(res);
-      if (res.eligible_riders.length > 0 && !selectedRiderId) {
-        setSelectedRiderId(res.eligible_riders[0].id);
+      const eligible = Array.isArray(res?.eligible_riders) ? res.eligible_riders : [];
+      setData(res ? { ...res, eligible_riders: eligible } : null);
+      if (eligible.length > 0 && !selectedRiderId) {
+        setSelectedRiderId(eligible[0].id);
       }
       if (res.assignment.proof?.photo_url) {
         deliveryService.fetchProtectedBlobUrl(res.assignment.proof.photo_url).then(setProofBlob).catch(() => {});

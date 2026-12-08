@@ -66,7 +66,7 @@ export default function MobileBottomNav() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 bg-white text-[#047857] px-3.5 py-2 rounded-xl font-bold text-xs shadow-sm">
+              <div className="flex items-center gap-1 bg-white text-[#047857] px-3.5 py-2 rounded-xl font-bold text-xs shadow-sm dark:bg-[#111827]">
                 <span>{t('nav.viewBasket')}</span>
                 <ArrowRight className="w-4 h-4" />
               </div>
@@ -76,7 +76,7 @@ export default function MobileBottomNav() {
       </AnimatePresence>
 
       {/* Main Bottom Nav Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 md:hidden shadow-lg pb-safe transition-colors duration-200 select-none">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 md:hidden shadow-lg pb-safe transition-colors duration-200 select-none">
         <div className="grid grid-cols-5 h-16 items-center px-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -87,8 +87,8 @@ export default function MobileBottomNav() {
                 onClick={() => navigate(item.path)}
                 className={`relative flex flex-col items-center justify-center py-1 transition-colors cursor-pointer ${
                   item.isActive
-                    ? 'text-[#059669] font-bold'
-                    : 'text-slate-500'
+                    ? 'text-[#059669] dark:text-emerald-400 font-bold'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <div className="relative">

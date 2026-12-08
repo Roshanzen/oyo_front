@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { vendorService } from '../services';
 import { HeroBanner, Promotion } from '../types';
+import { extractResultsArray } from '../utils/safeArray';
 
 export interface UseHeroBannersOptions {
   enabled?: boolean;
@@ -37,9 +38,7 @@ export function useHeroBanners(options: UseHeroBannersOptions = {}): UseHeroBann
       const heroRes = await vendorService.getHeroBanners();
       if (seq !== requestSeqRef.current) return;
 
-      const heroList: HeroBanner[] = Array.isArray(heroRes)
-        ? heroRes
-        : ((heroRes as unknown as { results: HeroBanner[] }).results || []);
+      const heroList: HeroBanner[] = extractResultsArray<HeroBanner>(heroRes);
 
       const activeHero = heroList.filter((b) => b.is_active !== false);
       setHeroBanners(activeHero);
@@ -66,7 +65,7 @@ export function useHeroBanners(options: UseHeroBannersOptions = {}): UseHeroBann
       try {
         const fallbackRes = await vendorService.getPromotions('hero');
         if (seq !== requestSeqRef.current) return;
-        setLegacyBanners(fallbackRes.results || []);
+        setLegacyBanners(extractResultsArray<Promotion>(fallbackRes));
       } catch {
         setError(err instanceof Error ? err.message : 'Failed to load hero banners');
       }

@@ -48,10 +48,22 @@ function AppShell() {
     );
 
   return (
-    <div className="w-full min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-sans antialiased transition-colors duration-200">
+    <div
+      className={`${
+        !isPortalRoute
+          ? 'customer-shell bg-[#F8FAFC] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100'
+          : 'bg-[#F8FAFC] text-slate-900 dark:bg-slate-800/70 dark:text-slate-100'
+      } w-full min-h-screen flex flex-col font-sans antialiased transition-colors duration-200`}
+    >
       {/* Unified Sticky Header: Main Navigation + Attached Category Strip (hidden on /admin and /seller) */}
       {!hideStorefrontHeader && (
-        <div className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-colors duration-200">
+        <div
+          className={`sticky top-0 z-50 w-full backdrop-blur-md border-b shadow-xs transition-colors duration-200 ${
+            !isPortalRoute
+              ? 'bg-white/95 dark:bg-[#0F172A]/95 border-slate-200/80 dark:border-slate-800'
+              : 'bg-white/95 border-slate-200/80 dark:bg-[#0F172A]/95 dark:border-slate-800'
+          }`}
+        >
           <Header />
           {!isPortalRoute && (
             <ErrorBoundary fallbackTitle="Category navigation unavailable">
@@ -88,10 +100,14 @@ function AppShell() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </AppProvider>
+    <ErrorBoundary fallbackTitle="OyoPasal encountered a rendering issue">
+      <AppProvider>
+        <BrowserRouter>
+          <ErrorBoundary fallbackTitle="OyoPasal view failed to render">
+            <AppShell />
+          </ErrorBoundary>
+        </BrowserRouter>
+      </AppProvider>
+    </ErrorBoundary>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { categoryService, productService, vendorService } from '../services';
 import { Advertisement, Category, Product, Vendor } from '../types';
+import { extractResultsArray } from '../utils/safeArray';
 
 export function useHomeData() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -23,7 +24,7 @@ export function useHomeData() {
       setLoading(true);
       setError(null);
       const [prodResult, vendorResult, catResult, adResult] = await Promise.allSettled([
-        productService.getProducts({ page_size: 50 }, { signal: controller.signal }),
+        productService.getProducts({ page_size: 50, ordering: 'popularity' }, { signal: controller.signal }),
         vendorService.getVendors({ signal: controller.signal }),
         categoryService.getCategories({ signal: controller.signal }),
         vendorService.getAdvertisements(undefined, { signal: controller.signal }),
@@ -34,25 +35,25 @@ export function useHomeData() {
       const failures: string[] = [];
 
       if (prodResult.status === 'fulfilled') {
-        setProducts(prodResult.value.results || []);
+        setProducts(extractResultsArray<Product>(prodResult.value));
       } else if (prodResult.reason?.name !== 'AbortError') {
         failures.push(prodResult.reason?.message || 'Products failed to load');
       }
 
       if (vendorResult.status === 'fulfilled') {
-        setVendors(vendorResult.value.results || []);
+        setVendors(extractResultsArray<Vendor>(vendorResult.value));
       } else if (vendorResult.reason?.name !== 'AbortError') {
         failures.push(vendorResult.reason?.message || 'Vendors failed to load');
       }
 
       if (catResult.status === 'fulfilled') {
-        setCategories(catResult.value.results || []);
+        setCategories(extractResultsArray<Category>(catResult.value));
       } else if (catResult.reason?.name !== 'AbortError') {
         failures.push(catResult.reason?.message || 'Categories failed to load');
       }
 
       if (adResult.status === 'fulfilled') {
-        setAdvertisements(adResult.value.results || []);
+        setAdvertisements(extractResultsArray<Advertisement>(adResult.value));
       }
 
       if (failures.length >= 3) {
@@ -89,13 +90,24 @@ export function useHomeData() {
   }, [loadHomeData]);
 
   const sections = useMemo(() => {
+    const inStockProducts = products.filter(
+      (p) => p && p.in_stock !== false && (p.stock === undefined || p.stock > 0)
+    );
+    const trendingSorted = [...inStockProducts].sort((a, b) => {
+      const orderDiff = (b.order_count ?? 0) - (a.order_count ?? 0);
+      if (orderDiff !== 0) return orderDiff;
+      const aDate = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const bDate = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return bDate - aDate;
+    });
+
     return {
-      bestSellers: products.filter((p) => Array.isArray(p.sections) && p.sections.includes('best_sellers')),
-      trending: products.filter((p) => Array.isArray(p.sections) && p.sections.includes('trending')),
-      freshArrivals: products.filter((p) => Array.isArray(p.sections) && p.sections.includes('fresh_arrivals')),
-      recommended: products.filter((p) => Array.isArray(p.sections) && p.sections.includes('recommended')),
-      dailyEssentials: products.filter((p) => Array.isArray(p.sections) && p.sections.includes('daily_essentials')),
-      topDeals: products.filter(
+      trending: trendingSorted,
+      bestSellers: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('best_sellers')),
+      freshArrivals: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('fresh_arrivals')),
+      recommended: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('recommended')),
+      dailyEssentials: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('daily_essentials')),
+      topDeals: inStockProducts.filter(
         (p) => (Array.isArray(p.sections) && p.sections.includes('top_deals')) || (p.discount_percentage || 0) >= 20
       ),
     };
