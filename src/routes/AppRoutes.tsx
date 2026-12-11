@@ -75,9 +75,9 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signin" element={<LoginPage />} />
         <Route path="/register" element={<LoginPage />} />
-        <Route path="/admin" element={<ProtectedRoute><AdminPortalPage /></ProtectedRoute>} />
-        <Route path="/admin/fleet" element={<ProtectedRoute><AdminFleetConsolePage /></ProtectedRoute>} />
-        <Route path="/admin/delivery" element={<ProtectedRoute><AdminFleetConsolePage /></ProtectedRoute>} />
+        <Route path="/admin" element={<AdminPortalPage />} />
+        <Route path="/admin/fleet" element={<AdminFleetConsolePage />} />
+        <Route path="/admin/delivery" element={<AdminFleetConsolePage />} />
         <Route path="/rider" element={<ProtectedRoute><RiderPortalPage /></ProtectedRoute>} />
         <Route path="/rider/apply" element={<RiderApplyPage />} />
         <Route path="/rider/track" element={<RiderTrackApplicationPage />} />

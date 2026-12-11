@@ -73,7 +73,8 @@ export function SellerProvider({ children }: { children: React.ReactNode }) {
           cur.is_verified !== storeRes.vendor.is_verified ||
           cur.is_online !== storeRes.vendor.is_online ||
           cur.name !== storeRes.vendor.name ||
-          cur.logo_url !== storeRes.vendor.logo_url;
+          cur.logo_url !== storeRes.vendor.logo_url ||
+          cur.cover_image_url !== storeRes.vendor.cover_image_url;
         if (changed) {
           setCurrentSeller(storeRes.vendor);
         }
@@ -92,7 +93,15 @@ export function SellerProvider({ children }: { children: React.ReactNode }) {
 
   const updateCurrentSeller = useCallback((vendor: Vendor) => {
     const cur = currentSellerRef.current;
-    if (!cur || cur.id !== vendor.id || cur.status !== vendor.status || cur.name !== vendor.name) {
+    if (
+      !cur ||
+      cur.id !== vendor.id ||
+      cur.status !== vendor.status ||
+      cur.name !== vendor.name ||
+      cur.logo_url !== vendor.logo_url ||
+      cur.cover_image_url !== vendor.cover_image_url ||
+      cur.description !== vendor.description
+    ) {
       setCurrentSeller(vendor);
     }
     safeStorage.setJson(APP_CONFIG.STORAGE_KEYS.SELLER_SESSION, vendor);

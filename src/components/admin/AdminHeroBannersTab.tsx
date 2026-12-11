@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { adminService } from '../../services';
 import { HeroBanner } from '../../types';
+import { resolveMediaUrl } from '../../utils';
 
 interface AdminHeroBannersTabProps {
   showToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
@@ -27,6 +28,7 @@ export default function AdminHeroBannersTab({
   const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [brokenBannerIds, setBrokenBannerIds] = useState<Record<number, boolean>>({});
 
   // Form State
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -376,6 +378,8 @@ export default function AdminHeroBannersTab({
               {banners.map((banner, index) => {
                 const isFirst = index === 0;
                 const isLast = index === banners.length - 1;
+                const rawThumb = (banner.image_url || banner.image || '').trim();
+                const thumbSrc = rawThumb ? resolveMediaUrl(rawThumb) : '';
 
                 return (
                   <div
@@ -388,16 +392,21 @@ export default function AdminHeroBannersTab({
                   >
                     {/* Widescreen Banner Thumbnail Preview */}
                     <div className="relative w-full sm:w-48 aspect-[16/6] rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-                      <img
-                        src={banner.image_url || banner.image}
-                        alt={banner.alt_text}
-                        className="w-full h-full object-cover object-center"
-                        onError={(e) => {
-                          // Fallback thumbnail if broken
-                          (e.currentTarget as HTMLImageElement).src =
-                            '/assets/images/hero_groceries_fresh_1794407355931.jpg';
-                        }}
-                      />
+                      {!thumbSrc || brokenBannerIds[banner.id] ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 text-[10px] font-medium">
+                          <ImageIcon className="w-5 h-5 mb-1" />
+                          <span>Image unavailable</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={thumbSrc}
+                          alt={banner.alt_text}
+                          className="w-full h-full object-cover object-center"
+                          onError={() =>
+                            setBrokenBannerIds((prev) => ({ ...prev, [banner.id]: true }))
+                          }
+                        />
+                      )}
                       <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-white/95 border border-slate-200 text-[10px] font-mono font-bold text-slate-900 shadow-2xs">
                         #{banner.display_order}
                       </span>

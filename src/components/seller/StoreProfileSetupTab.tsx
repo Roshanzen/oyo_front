@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import { sellerService } from '../../services/sellerService';
 import { StoreGalleryImageItem, StoreProfileData } from '../../types';
-import { useApp } from '../../context';
+import { useApp, useSellerContext } from '../../context';
+import { resolveMediaUrl } from '../../utils';
 
 const MAX_GALLERY_IMAGES = 9;
 const MAX_BANNER_SIZE_MB = 10;
@@ -33,7 +34,8 @@ interface QueuedGalleryFile {
 }
 
 export default function StoreProfileSetupTab() {
-  const { showToast, language } = useApp();
+  const { showToast, language, refreshVendors } = useApp();
+  const { currentSeller, updateCurrentSeller } = useSellerContext();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -131,11 +133,11 @@ export default function StoreProfileSetupTab() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (JPG, PNG, WEBP).', 'warning');
+      showToast('Please select a valid image file (JPG, PNG, WEBP).', 'info');
       return;
     }
     if (file.size > MAX_BANNER_SIZE_MB * 1024 * 1024) {
-      showToast(`Cover banner must be smaller than ${MAX_BANNER_SIZE_MB}MB.`, 'warning');
+      showToast(`Cover banner must be smaller than ${MAX_BANNER_SIZE_MB}MB.`, 'info');
       return;
     }
 
@@ -159,11 +161,11 @@ export default function StoreProfileSetupTab() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (JPG, PNG, WEBP).', 'warning');
+      showToast('Please select a valid image file (JPG, PNG, WEBP).', 'info');
       return;
     }
     if (file.size > MAX_LOGO_SIZE_MB * 1024 * 1024) {
-      showToast(`Logo must be smaller than ${MAX_LOGO_SIZE_MB}MB.`, 'warning');
+      showToast(`Logo must be smaller than ${MAX_LOGO_SIZE_MB}MB.`, 'info');
       return;
     }
 
@@ -188,7 +190,7 @@ export default function StoreProfileSetupTab() {
 
     const availableSlots = MAX_GALLERY_IMAGES - totalGalleryCount;
     if (availableSlots <= 0) {
-      showToast(`You can upload up to ${MAX_GALLERY_IMAGES} gallery images only.`, 'warning');
+      showToast(`You can upload up to ${MAX_GALLERY_IMAGES} gallery images only.`, 'info');
       return;
     }
 
@@ -200,11 +202,11 @@ export default function StoreProfileSetupTab() {
     const newQueued: QueuedGalleryFile[] = [];
     for (const f of filesToProcess) {
       if (!f.type.startsWith('image/')) {
-        showToast(`Skipped non-image file: ${f.name}`, 'warning');
+        showToast(`Skipped non-image file: ${f.name}`, 'info');
         continue;
       }
       if (f.size > 10 * 1024 * 1024) {
-        showToast(`Skipped ${f.name}: Image exceeds 10MB limit.`, 'warning');
+        showToast(`Skipped ${f.name}: Image exceeds 10MB limit.`, 'info');
         continue;
       }
       newQueued.push({
@@ -235,7 +237,7 @@ export default function StoreProfileSetupTab() {
     e.preventDefault();
 
     if (!storeName.trim()) {
-      showToast('Store name is required.', 'warning');
+      showToast('Store name is required.', 'info');
       return;
     }
 
@@ -276,6 +278,16 @@ export default function StoreProfileSetupTab() {
       const res = await sellerService.updateSellerStoreProfile(formData);
       if (res && res.store) {
         populateForm(res.store);
+        if (currentSeller) {
+          updateCurrentSeller({
+            ...currentSeller,
+            name: res.store.store_name || currentSeller.name,
+            description: res.store.short_description ?? currentSeller.description,
+            logo_url: res.store.logo_url || '',
+            cover_image_url: res.store.cover_banner_url || '',
+          });
+        }
+        await refreshVendors();
         showToast(
           language === 'ne'
             ? 'पसल प्रोफाइल सफलतापूर्वक सुरक्षित र प्रकाशित गरियो!'
@@ -310,13 +322,13 @@ export default function StoreProfileSetupTab() {
   // Computed values for live preview
   const previewBannerSrc = useMemo(() => {
     if (coverBannerPreview) return coverBannerPreview;
-    if (!removeCoverBanner && coverBannerUrl) return coverBannerUrl;
+    if (!removeCoverBanner && coverBannerUrl.trim()) return resolveMediaUrl(coverBannerUrl);
     return null;
   }, [coverBannerPreview, removeCoverBanner, coverBannerUrl]);
 
   const previewLogoSrc = useMemo(() => {
     if (logoPreview) return logoPreview;
-    if (!removeLogo && logoUrl) return logoUrl;
+    if (!removeLogo && logoUrl.trim()) return resolveMediaUrl(logoUrl);
     return null;
   }, [logoPreview, removeLogo, logoUrl]);
 
@@ -325,7 +337,10 @@ export default function StoreProfileSetupTab() {
   const previewGalleryList = useMemo(() => {
     const list: string[] = [];
     activeExistingGallery.forEach((img) => {
-      if (img.url && !list.includes(img.url)) list.push(img.url);
+      if (img.url && img.url.trim()) {
+        const resolved = resolveMediaUrl(img.url);
+        if (!list.includes(resolved)) list.push(resolved);
+      }
     });
     newGalleryFiles.forEach((f) => {
       if (f.previewUrl && !list.includes(f.previewUrl)) list.push(f.previewUrl);
@@ -702,7 +717,7 @@ export default function StoreProfileSetupTab() {
                   key={`saved-${img.id}`}
                   className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group"
                 >
-                  <img src={img.url} alt="Gallery" className="w-full h-full object-cover" />
+                  <img src={resolveMediaUrl(img.url)} alt="Gallery" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => handleRemoveExistingGalleryImage(img.id)}

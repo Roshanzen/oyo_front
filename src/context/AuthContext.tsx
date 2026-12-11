@@ -265,8 +265,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!isUserAdmin(res.user)) {
           throw new Error('This account does not have administrator privileges for /admin.');
         }
-        if (res.token) {
-          httpClient.setAdminToken(res.token);
+        const { access } = extractSessionTokens(res);
+        const adminAccess = access || res.token;
+        if (adminAccess) {
+          httpClient.setAdminToken(adminAccess);
         }
         setAdminUser(res.user);
         safeStorage.setJson(APP_CONFIG.STORAGE_KEYS.ADMIN_SESSION, res.user);

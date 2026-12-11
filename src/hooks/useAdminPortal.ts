@@ -173,7 +173,7 @@ export function useAdminPortal() {
   const [catDesc, setCatDesc] = useState('');
   const [catImageUrl, setCatImageUrl] = useState('');
   const [uploadingCatImg, setUploadingCatImg] = useState(false);
-  const [editingCatId, setEditingCatId] = useState<number | null>(null);
+  const [editingCatId, setEditingCatId] = useState<string | number | null>(null);
   const [editCatName, setEditCatName] = useState('');
   const [editCatImg, setEditCatImg] = useState('');
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HeroBanner, Promotion } from '../../types';
 import { useHeroBanners } from '../../hooks';
-import { isExternalHttpUrl } from '../../utils';
+import { isExternalHttpUrl, resolveMediaUrl } from '../../utils';
 import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
 import { motion, AnimatePresence, Variants } from 'motion/react';
 
@@ -78,55 +78,68 @@ export default function PromotionalCarousel({
     if (rawBanners && rawBanners.length > 0) {
       const activeBanners = rawBanners.filter((b) => (b as { is_active?: boolean }).is_active !== false);
       if (activeBanners.length > 0) {
-        return activeBanners.map((b, index) => {
-          const hero = b as Partial<HeroBanner>;
-          const promo = b as Partial<Promotion>;
+        const mappedSlides = activeBanners
+          .map((b, index) => {
+            const hero = b as Partial<HeroBanner>;
+            const promo = b as Partial<Promotion>;
 
-          let img = hero.image_url || hero.image || promo.image || '';
-          if (img.startsWith('/src/assets/images/')) {
-            img = img.replace('/src/assets/images/', '/assets/images/');
-          }
+            let img = (hero.image_url || hero.image || promo.image || '').trim();
+            if (img.startsWith('/src/assets/images/')) {
+              img = img.replace('/src/assets/images/', '/assets/images/');
+            }
+            const resolvedImg = img ? resolveMediaUrl(img) : '';
 
-          const dest = (
-            hero.target_url ||
-            promo.destination_url ||
-            (promo.cta_category ? `/category/${promo.cta_category}` : '/')
-          ).trim();
+            const dest = (
+              hero.target_url ||
+              promo.destination_url ||
+              (promo.cta_category ? `/category/${promo.cta_category}` : '/')
+            ).trim();
 
-          const alt = hero.alt_text || promo.title || 'OyoPasal Promotional Banner';
-          const order = hero.display_order ?? promo.sort_order ?? index;
+            const alt = hero.alt_text || promo.title || 'OyoPasal Promotional Banner';
+            const order = hero.display_order ?? promo.sort_order ?? index;
 
-          return {
-            id: `hero-${hero.id || promo.id || index}`,
-            imageUrl: img || DEFAULT_PLACEHOLDER_BANNERS[0].imageUrl,
-            targetUrl: dest || '/',
-            altText: alt,
-            order,
-          };
-        });
+            return {
+              id: `hero-${hero.id || promo.id || index}`,
+              imageUrl: resolvedImg,
+              targetUrl: dest || '/',
+              altText: alt,
+              order,
+            };
+          })
+          .filter((s) => Boolean(s.imageUrl));
+
+        if (mappedSlides.length > 0) {
+          return mappedSlides;
+        }
       }
     }
     return DEFAULT_PLACEHOLDER_BANNERS;
   }, [rawBanners]);
 
+  const visibleSlides = useMemo(
+    () => slides.filter((s) => !imageFailures[s.id]),
+    [slides, imageFailures]
+  );
+  const displaySlides = visibleSlides.length > 0 ? visibleSlides : DEFAULT_PLACEHOLDER_BANNERS;
+
   useEffect(() => {
-    if (slides.length > 0 && currentIndex >= slides.length) {
+    if (displaySlides.length > 0 && currentIndex >= displaySlides.length) {
       setPage([0, 0]);
     }
-  }, [slides.length, currentIndex]);
+  }, [displaySlides.length, currentIndex]);
 
   const paginate = (newDirection: number) => {
-    if (slides.length <= 1) return;
+    if (displaySlides.length <= 1) return;
     setPage(([prevIndex]) => {
       let nextIndex = prevIndex + newDirection;
-      if (nextIndex < 0) nextIndex = slides.length - 1;
-      if (nextIndex >= slides.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = displaySlides.length - 1;
+      if (nextIndex >= displaySlides.length) nextIndex = 0;
       return [nextIndex, newDirection];
     });
   };
 
   const goToIndex = (targetIndex: number) => {
-    if (targetIndex === currentIndex) return;
+    if (targetIndex < 0 || targetIndex >= displaySlides.length || targetIndex === currentIndex) return;
     const newDir = targetIndex > currentIndex ? 1 : -1;
     setPage([targetIndex, newDir]);
   };
@@ -137,7 +150,7 @@ export default function PromotionalCarousel({
   };
 
   useEffect(() => {
-    if (slides.length <= 1 || isHovered || isManualPaused) {
+    if (displaySlides.length <= 1 || isHovered || isManualPaused) {
       if (timerRef.current) clearInterval(timerRef.current);
       return;
     }
@@ -149,9 +162,9 @@ export default function PromotionalCarousel({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [slides.length, isHovered, isManualPaused, currentIndex]);
+  }, [displaySlides.length, isHovered, isManualPaused, currentIndex]);
 
-  const currentSlide = slides[currentIndex] || DEFAULT_PLACEHOLDER_BANNERS[0];
+  const currentSlide = displaySlides[currentIndex] || displaySlides[0] || DEFAULT_PLACEHOLDER_BANNERS[0];
 
   const handleSlideClick = (slide: BannerSlideItem, e: React.MouseEvent) => {
     e.preventDefault();
@@ -173,9 +186,7 @@ export default function PromotionalCarousel({
     }
   };
 
-  const currentImageSrc = imageFailures[currentSlide.id]
-    ? DEFAULT_PLACEHOLDER_BANNERS[0].imageUrl
-    : currentSlide.imageUrl;
+  const currentImageSrc = currentSlide.imageUrl;
 
   return (
     <div
@@ -185,7 +196,7 @@ export default function PromotionalCarousel({
     >
       {/* Responsive widescreen container matching the full width of the storefront grid */}
       <div className="relative w-full rounded-2xl overflow-hidden shadow-2xs border border-slate-200/80 bg-white h-[220px] sm:h-[300px] md:h-[380px] lg:h-[440px] dark:bg-[#111827] dark:border-slate-800">
-        {loading && slides.length === 0 && (
+        {loading && displaySlides.length === 0 && (
           <div className="absolute inset-0 z-30 bg-slate-200/80 animate-pulse rounded-2xl dark:bg-slate-700" />
         )}
 
@@ -225,7 +236,7 @@ export default function PromotionalCarousel({
         </AnimatePresence>
 
         {/* Floating Circular Controls in Top-Right Corner (< || >) */}
-        {slides.length > 1 && (
+        {displaySlides.length > 1 && (
           <div
             className="absolute top-4 right-4 flex items-center gap-2 z-10 pointer-events-auto"
             onClick={(e) => e.stopPropagation()}
@@ -273,12 +284,12 @@ export default function PromotionalCarousel({
         )}
 
         {/* Subtle Bottom Pagination Dots */}
-        {slides.length > 1 && (
+        {displaySlides.length > 1 && (
           <div
             className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xs pointer-events-auto dark:bg-[#0F172A]/95 dark:border-slate-800"
             onClick={(e) => e.stopPropagation()}
           >
-            {slides.map((slide, idx) => {
+            {displaySlides.map((slide, idx) => {
               const isActive = idx === currentIndex;
               return (
                 <button

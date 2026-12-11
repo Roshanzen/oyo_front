@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { translateCategoryName, TranslatorFn } from '../../i18n';
 import { Language, Product } from '../../types';
+import { resolveMediaUrl } from '../../utils';
 
 interface SellerCatalogTabProps {
   sellerProducts: Product[];
@@ -206,7 +207,8 @@ export default function SellerCatalogTab({
               {filtered.map((prod) => {
                 const isLowStock = prod.stock <= (prod.low_stock_threshold ?? 5) || !prod.in_stock;
                 const isOut = prod.stock === 0 || !prod.in_stock;
-                const thumbBroken = brokenThumbs[prod.id] || !prod.image_url;
+                const resolvedThumb = resolveMediaUrl(prod.image_url);
+                const thumbBroken = brokenThumbs[prod.id] || !prod.image_url || !resolvedThumb;
                 return (
                   <tr
                     key={prod.id}
@@ -224,7 +226,7 @@ export default function SellerCatalogTab({
                           </div>
                         ) : (
                           <img
-                            src={prod.image_url}
+                            src={resolvedThumb}
                             alt={prod.name}
                             onError={() => setBrokenThumbs((prev) => ({ ...prev, [prod.id]: true }))}
                             className="w-11 h-11 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"

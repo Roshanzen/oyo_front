@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Check, Pencil, RefreshCw, Trash2, Upload, X } from 'lucide-react';
-import { adminService } from '../../services';
+import { adminService, categoryService } from '../../services';
 import { AdminCouponItem, Category, Promotion } from '../../types';
+import { resolveMediaUrl } from '../../utils';
 import AdminHeroBannersTab from './AdminHeroBannersTab';
 
 interface AdminCmsTabProps {
@@ -14,7 +15,7 @@ interface AdminCmsTabProps {
   catDesc: string;
   catImageUrl: string;
   uploadingCatImg: boolean;
-  editingCatId: number | null;
+  editingCatId: string | number | null;
   editCatName: string;
   editCatImg: string;
   setCatName: (v: string) => void;
@@ -23,7 +24,7 @@ interface AdminCmsTabProps {
   setCatDesc: (v: string) => void;
   setCatImageUrl: (v: string) => void;
   setUploadingCatImg: (b: boolean) => void;
-  setEditingCatId: (id: number | null) => void;
+  setEditingCatId: (id: string | number | null) => void;
   setEditCatName: (v: string) => void;
   setEditCatImg: (v: string) => void;
   promoTitle: string;
@@ -127,20 +128,25 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                await adminService.createAdminCategory({
-                  name: catName,
-                  name_ne: catNameNe || catName,
-                  slug: catSlug,
-                  description: catDesc,
-                  image_url: catImageUrl || undefined,
-                });
-                setCatName('');
-                setCatNameNe('');
-                setCatSlug('');
-                setCatDesc('');
-                setCatImageUrl('');
-                showToast('Category created', 'success');
-                onRefresh();
+                try {
+                  const createPayload = {
+                    name: catName.trim(),
+                    name_ne: (catNameNe || catName).trim(),
+                    slug: catSlug.trim(),
+                    description: catDesc.trim(),
+                    image_url: catImageUrl.trim() || undefined,
+                  };
+                  await categoryService.createCategory(createPayload);
+                  setCatName('');
+                  setCatNameNe('');
+                  setCatSlug('');
+                  setCatDesc('');
+                  setCatImageUrl('');
+                  showToast('Category created', 'success');
+                  await onRefresh();
+                } catch (err) {
+                  showToast(err instanceof Error ? err.message : 'Failed to create category', 'error');
+                }
               }}
               className="space-y-2.5"
             >
@@ -202,9 +208,11 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
             </form>
 
             <div className="pt-3 border-t border-slate-100 space-y-2 max-h-80 overflow-y-auto">
-              {categories.map((cat) => (
-                <div key={cat.id} className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 text-xs space-y-2">
-                  {editingCatId === cat.db_id ? (
+              {categories.map((cat) => {
+                const catKey = String(cat.id || cat.db_id || '');
+                return (
+                <div key={catKey || cat.slug} className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 text-xs space-y-2">
+                  {catKey && editingCatId === catKey ? (
                     <div className="space-y-2">
                       <input
                         value={editCatName}
@@ -221,14 +229,18 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                         <button
                           type="button"
                           onClick={async () => {
-                            if (!cat.db_id) return;
-                            await adminService.updateAdminCategory(cat.db_id, {
-                              name: editCatName,
-                              image_url: editCatImg || null,
-                            });
-                            setEditingCatId(null);
-                            showToast('Category updated', 'success');
-                            onRefresh();
+                            if (!catKey) return;
+                            try {
+                              await categoryService.updateCategory(catKey, {
+                                name: editCatName.trim(),
+                                image_url: editCatImg.trim() || '',
+                              });
+                              setEditingCatId(null);
+                              showToast('Category updated', 'success');
+                              await onRefresh();
+                            } catch (err) {
+                              showToast(err instanceof Error ? err.message : 'Failed to update category', 'error');
+                            }
                           }}
                           className="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
@@ -247,7 +259,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         {cat.image_url && (
-                          <img src={cat.image_url} alt="" className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0" />
+                          <img src={resolveMediaUrl(cat.image_url)} alt="" className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0" />
                         )}
                         <div className="min-w-0">
                           <span className="font-semibold text-slate-900 block truncate">{cat.name}</span>
@@ -256,12 +268,12 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                           </span>
                         </div>
                       </div>
-                      {cat.db_id && (
+                      {catKey && (
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={() => {
-                              setEditingCatId(cat.db_id!);
+                              setEditingCatId(catKey);
                               setEditCatName(cat.name);
                               setEditCatImg(cat.image_url || '');
                             }}
@@ -272,9 +284,13 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                           <button
                             type="button"
                             onClick={async () => {
-                              await adminService.deleteAdminCategory(cat.db_id!);
-                              showToast(`Deactivated ${cat.name}`, 'info');
-                              onRefresh();
+                              try {
+                                await categoryService.deleteCategory(catKey);
+                                showToast(`Deactivated ${cat.name}`, 'info');
+                                await onRefresh();
+                              } catch (err) {
+                                showToast(err instanceof Error ? err.message : 'Failed to remove category', 'error');
+                              }
                             }}
                             className="p-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 cursor-pointer"
                           >
@@ -285,7 +301,8 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

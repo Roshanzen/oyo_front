@@ -98,7 +98,7 @@ export function useSellerPortal() {
 
   // New Product form state
   const [productName, setProductName] = useState('');
-  const [categorySlug, setCategorySlug] = useState('fruits-vegetables');
+  const [categorySlug, setCategorySlug] = useState('');
   const [unit, setUnit] = useState('');
   const [originalPrice, setOriginalPrice] = useState<number | ''>(120);
   const [discountedPrice, setDiscountedPrice] = useState<number | ''>(95);
@@ -138,15 +138,23 @@ export function useSellerPortal() {
   const refreshCategories = useCallback(async (selectSlug?: string) => {
     try {
       setLoadingCategories(true);
-      const res = await categoryService.getCategories({ bypassCache: false });
+      const res = await categoryService.getCategories({ bypassCache: true });
       const list = Array.isArray(res?.results) ? res.results : Array.isArray(res) ? res : [];
       setCategories(list);
+      const hasSlugInList = (slug: string): boolean =>
+        Boolean(slug) &&
+        list.some(
+          (cat: Category) =>
+            cat.slug === slug ||
+            (Array.isArray(cat.subcategories) && cat.subcategories.some((sub: Category) => sub.slug === slug))
+        );
+
       if (selectSlug) {
         setCategorySlug(selectSlug);
       } else {
         setCategorySlug((prev) => {
-          if (!prev && list.length > 0) return list[0].slug;
-          return prev;
+          if (hasSlugInList(prev)) return prev;
+          return list.length > 0 ? list[0].slug : '';
         });
       }
     } catch (err) {
@@ -572,15 +580,15 @@ export function useSellerPortal() {
         unit: unit.trim(),
         original_price: Number(originalPrice) || Number(discountedPrice),
         discounted_price: Number(discountedPrice),
-        stock: Number(stockCount) || 25,
+        stock: stockCount === '' || Number.isNaN(Number(stockCount)) ? 25 : Math.max(0, Math.floor(Number(stockCount))),
         is_organic: Boolean(isOrganic) && isEdibleCategorySlugInTree(categorySlug, categories),
         description:
           description.trim() || `${productName.trim()} sourced fresh by ${currentSeller?.name || 'Local Merchant'}.`,
         image_url: finalImage,
         gallery_urls: sanitizedGallery.length > 0 ? sanitizedGallery : undefined,
         images: allImages,
-        sections: [],
-        showcase_sections: [],
+        sections: selectedSections,
+        showcase_sections: selectedSections,
         variants: hasVariants && variantsList.length > 0 ? variantsList : undefined,
       });
 
@@ -599,6 +607,7 @@ export function useSellerPortal() {
         setDescription('');
         setCustomImageUrl('');
         setGalleryUrls([]);
+        setSelectedSections([]);
         setHasVariants(false);
         setVariantsList([]);
       }
@@ -821,7 +830,7 @@ export function useSellerPortal() {
     }
   };
 
-  const handleModalDeleteImage = async (imageId: number) => {
+  const handleModalDeleteImage = async (imageId: string | number) => {
     if (!galleryModalProduct) return;
     setModalUploading(true);
     try {

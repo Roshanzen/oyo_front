@@ -8,6 +8,7 @@ import { translateCategoryName } from '../../i18n';
 import { ProductVariant } from '../../types';
 import {
   isEdibleCategoryDescriptor,
+  resolveMediaUrl,
   resolveOptionalMediaUrl,
   handleMediaImageError,
   formatNepalPhoneDisplay,
@@ -343,7 +344,8 @@ export default function ProductDetailPage() {
 
     const targetImg = matchingVarWithImg?.image_url || matchingVarWithImg?.attributes?.image_url;
     if (targetImg) {
-      const imgIdx = galleryList.indexOf(targetImg);
+      const resolvedTarget = resolveMediaUrl(targetImg);
+      const imgIdx = galleryList.indexOf(resolvedTarget);
       if (imgIdx !== -1) {
         setSelectedImageIndex(imgIdx);
       }

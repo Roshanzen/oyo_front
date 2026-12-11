@@ -106,7 +106,7 @@ export const sellerService = {
     );
   },
 
-  deleteSellerProductImage(productId: string, imageId: number): Promise<{ success: boolean; product: Product }> {
+  deleteSellerProductImage(productId: string, imageId: string | number): Promise<{ success: boolean; product: Product }> {
     return httpClient.request(`/seller/products/${productId}/images/${imageId}/`, { method: 'DELETE' }, true);
   },
 

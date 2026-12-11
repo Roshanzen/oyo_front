@@ -39,6 +39,7 @@ import SellerVariantsModal from '../../components/seller/SellerVariantsModal';
 import SellerVisualSummary from '../../components/seller/SellerVisualSummary';
 import { messagingService } from '../../services/messagingService';
 import { SellerTab, useSellerPortal } from '../../hooks/useSellerPortal';
+import { resolveMediaUrl } from '../../utils';
 
 export default function SellerPortalPage() {
   const navigate = useNavigate();
@@ -47,6 +48,12 @@ export default function SellerPortalPage() {
   const [vendorUnreadCount, setVendorUnreadCount] = useState<number>(0);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [syncCount, setSyncCount] = useState<number>(0);
+  const [logoImgError, setLogoImgError] = useState<boolean>(false);
+
+  const vendorLogoRaw = (s.storeProfile || s.currentSeller)?.logo_url || '';
+  useEffect(() => {
+    setLogoImgError(false);
+  }, [vendorLogoRaw]);
 
   useEffect(() => {
     if (!s.currentSeller?.id) return;
@@ -97,6 +104,7 @@ export default function SellerPortalPage() {
   const newestActiveOrder = activeOrdersList[0];
 
   const storeFirstLetter = (effectiveVendor.name || 'S').trim().charAt(0).toUpperCase();
+  const resolvedVendorLogo = effectiveVendor.logo_url?.trim() ? resolveMediaUrl(effectiveVendor.logo_url) : '';
   const customerStoreUrl = effectiveVendor.slug
     ? `/stores/${effectiveVendor.slug}`
     : effectiveVendor.id
@@ -202,8 +210,17 @@ export default function SellerPortalPage() {
         {/* Top Store Identity Card */}
         <div className="mb-2.5 p-2.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#059669] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
-              {storeFirstLetter}
+            <div className="w-9 h-9 rounded-xl bg-[#059669] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+              {resolvedVendorLogo && !logoImgError ? (
+                <img
+                  src={resolvedVendorLogo}
+                  alt={effectiveVendor.name}
+                  onError={() => setLogoImgError(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                storeFirstLetter
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <h2 className="text-[13px] font-bold text-slate-900 truncate" title={effectiveVendor.name}>
@@ -291,8 +308,17 @@ export default function SellerPortalPage() {
       {/* Mobile Top Navigation Bar (screens < lg) */}
       <div className="lg:hidden sticky top-16 z-30 flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200/80">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[#059669] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
-            {storeFirstLetter}
+          <div className="w-8 h-8 rounded-lg bg-[#059669] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+            {resolvedVendorLogo && !logoImgError ? (
+              <img
+                src={resolvedVendorLogo}
+                alt={effectiveVendor.name}
+                onError={() => setLogoImgError(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              storeFirstLetter
+            )}
           </div>
           <div className="min-w-0">
             <h2 className="text-xs font-bold text-slate-900 truncate">
