@@ -46,6 +46,8 @@ export interface ChatMessage {
   sender_role: SenderRole;
   content: string;
   attachment_url?: string | null;
+  attachment_name?: string | null;
+  attachment_type?: 'image' | 'document' | null;
   is_read: boolean;
   read_at?: string | null;
   created_at: string;
@@ -72,6 +74,7 @@ export interface InitiateConversationResponse {
 export interface SendMessagePayload {
   content: string;
   attachment_url?: string;
+  file?: File | null;
 }
 
 export interface UnreadMessagesCount {

@@ -53,4 +53,19 @@ test('Delivery Fleet 4: deliveryService connects to all Admin, Rider, Onboarding
   assert.equal(svc.includes('/delivery/rider/location/'), true);
   assert.equal(svc.includes('/delivery/rider/assignments/'), true);
   assert.equal(svc.includes('fetchProtectedBlobUrl'), true);
+  assert.equal(svc.includes('httpClient.getAdminToken()'), true);
+});
+
+test('Delivery Fleet 5: Phase 1 route alignment and case-insensitive ProtectedRoute roles', () => {
+  const adminSvc = fs.readFileSync(path.resolve(process.cwd(), 'src/services/adminService.ts'), 'utf-8');
+  const orderSvc = fs.readFileSync(path.resolve(process.cwd(), 'src/services/orderService.ts'), 'utf-8');
+  const routes = fs.readFileSync(path.resolve(process.cwd(), 'src/routes/AppRoutes.tsx'), 'utf-8');
+  const protectedRoute = fs.readFileSync(path.resolve(process.cwd(), 'src/routes/ProtectedRoute.tsx'), 'utf-8');
+
+  assert.equal(adminSvc.includes('/delivery/admin/riders/${id}/'), true);
+  assert.equal(adminSvc.includes('`/admin/riders/${id}/`'), false);
+  assert.equal(orderSvc.includes('/delivery/agent/'), false);
+  assert.equal(orderSvc.includes('/delivery/rider/profile/'), true);
+  assert.equal(routes.includes('STOREFRONT_ALLOWED_ROLES'), true);
+  assert.equal(protectedRoute.includes('.toUpperCase()'), true);
 });

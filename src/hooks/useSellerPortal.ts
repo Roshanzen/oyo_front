@@ -4,6 +4,7 @@ import { useApp } from '../context';
 import { adminService, categoryService, sellerService } from '../services';
 import { ApiRequestError, isAbortError } from '../services/httpClient';
 import { isEdibleCategorySlugInTree, safeStorage } from '../utils';
+import { playNewOrderAlertChime } from '../utils/soundAlert';
 import {
   Category,
   InventoryMovementItem,
@@ -15,7 +16,21 @@ import {
   Vendor,
 } from '../types';
 
-export type SellerTab = 'analytics' | 'add' | 'products' | 'orders' | 'messages' | 'reviews' | 'ledger' | 'settings' | 'profile';
+export type SellerTab =
+  | 'analytics'
+  | 'add'
+  | 'products'
+  | 'orders'
+  | 'messages'
+  | 'reviews'
+  | 'ledger'
+  | 'settings'
+  | 'profile'
+  | 'customers'
+  | 'earnings'
+  | 'marketing'
+  | 'delivery'
+  | 'reports';
 
 export function useSellerPortal() {
   const {
@@ -36,7 +51,7 @@ export function useSellerPortal() {
   const [activeTab, setActiveTab] = useState<SellerTab>(() => {
     if (typeof window !== 'undefined') {
       const tabParam = new URLSearchParams(window.location.search).get('tab') as SellerTab;
-      const validTabs: SellerTab[] = ['analytics', 'add', 'products', 'orders', 'messages', 'reviews', 'ledger', 'settings', 'profile'];
+      const validTabs: SellerTab[] = ['analytics', 'add', 'products', 'orders', 'messages', 'reviews', 'ledger', 'settings', 'profile', 'customers', 'earnings', 'marketing', 'delivery', 'reports'];
       if (tabParam && validTabs.includes(tabParam)) {
         return tabParam;
       }
@@ -47,7 +62,7 @@ export function useSellerPortal() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const tabParam = new URLSearchParams(window.location.search).get('tab') as SellerTab;
-      const validTabs: SellerTab[] = ['analytics', 'add', 'products', 'orders', 'messages', 'reviews', 'ledger', 'settings', 'profile'];
+      const validTabs: SellerTab[] = ['analytics', 'add', 'products', 'orders', 'messages', 'reviews', 'ledger', 'settings', 'profile', 'customers', 'earnings', 'marketing', 'delivery', 'reports'];
       if (tabParam && validTabs.includes(tabParam) && tabParam !== activeTab) {
         setActiveTab(tabParam);
       }
@@ -70,7 +85,9 @@ export function useSellerPortal() {
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [ordersError, setOrdersError] = useState<string | null>(null);
-  const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | 'pending' | 'packed' | 'dispatched'>('all');
+  const [orderStatusFilter, setOrderStatusFilter] = useState<
+    'all' | 'pending' | 'packed' | 'dispatched' | 'completed' | 'cancelled' | 'refunded'
+  >('all');
   const [dashboardError, setDashboardError] = useState<string | null>(null);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | number | null>(null);
   const [submittingProduct, setSubmittingProduct] = useState(false);
@@ -105,6 +122,14 @@ export function useSellerPortal() {
   const [stockCount, setStockCount] = useState<number | ''>(30);
   const [isOrganic, setIsOrganic] = useState(false);
   const [description, setDescription] = useState('');
+  const [productBrand, setProductBrand] = useState('');
+  const [productSku, setProductSku] = useState('');
+  const [productOrigin, setProductOrigin] = useState('');
+  const [productVideoUrl, setProductVideoUrl] = useState('');
+  const [productMetaTitle, setProductMetaTitle] = useState('');
+  const [productMetaDescription, setProductMetaDescription] = useState('');
+  const [productStatus, setProductStatus] = useState<'SUBMITTED' | 'DRAFT'>('SUBMITTED');
+  const [extraCategorySlugs, setExtraCategorySlugs] = useState<string[]>([]);
   const [customImageUrl, setCustomImageUrl] = useState('');
   const [uploadingPrimaryImg, setUploadingPrimaryImg] = useState(false);
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
@@ -189,6 +214,7 @@ export function useSellerPortal() {
 
   const inFlightDashboardRef = useRef(false);
   const inFlightOrdersRef = useRef(false);
+  const knownOrderIdsRef = useRef<Set<string> | null>(null);
   const inFlightMovementsRef = useRef(false);
   const inFlightReviewsRef = useRef(false);
   const initialLoadedSellerIdRef = useRef<string | null>(null);
@@ -261,7 +287,24 @@ export function useSellerPortal() {
       try {
         const res = await sellerService.getSellerOrders(currentSeller.id, options);
         if (options?.signal?.aborted) return;
-        setSellerOrders(Array.isArray(res?.results) ? res.results : Array.isArray(res) ? res : []);
+        const nextOrders = Array.isArray(res?.results) ? res.results : Array.isArray(res) ? res : [];
+        const nextIds = new Set(nextOrders.map((o: any) => String(o.fulfillment_id || o.order_number || o.id)));
+        if (knownOrderIdsRef.current !== null) {
+          const hasNewOrder = nextOrders.some(
+            (o: any) =>
+              !knownOrderIdsRef.current!.has(String(o.fulfillment_id || o.order_number || o.id)) &&
+              ['ORDER_PLACED', 'PENDING', 'CONFIRMED_BY_VENDOR'].includes(String(o.status || ''))
+          );
+          if (hasNewOrder) {
+            playNewOrderAlertChime();
+            showToast(
+              language === 'ne' ? 'नयाँ ग्राहक अर्डर प्राप्त भयो!' : 'New customer order alert!',
+              'info'
+            );
+          }
+        }
+        knownOrderIdsRef.current = nextIds;
+        setSellerOrders(nextOrders);
         lastSyncTimestampRef.current = Date.now();
       } catch (err: unknown) {
         if (isAbortError(err)) return;
@@ -446,7 +489,10 @@ export function useSellerPortal() {
     // Demo quick login permanently removed as part of strict authentication enforcement
   };
 
-  const handleCustomLogin = async (e: React.FormEvent) => {
+  const handleCustomLogin = async (
+    e: React.FormEvent,
+    opts?: { rememberMe?: boolean; otpCode?: string }
+  ) => {
     e.preventDefault();
     setCustomLoginError(null);
     if (!customStoreId.trim()) {
@@ -464,7 +510,12 @@ export function useSellerPortal() {
     setCustomLoginError(null);
     setCustomLoginErrorCode(null);
     try {
-      await loginAsSeller({ identifier: customStoreId.trim(), password: customPassword });
+      await loginAsSeller({
+        identifier: customStoreId.trim(),
+        password: customPassword,
+        remember_me: Boolean(opts?.rememberMe),
+        ...(opts?.otpCode?.trim() ? { otp_code: opts.otpCode.trim() } : {}),
+      });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Login failed';
       setCustomLoginError(msg);
@@ -577,6 +628,14 @@ export function useSellerPortal() {
         vendor_id: currentSeller?.id,
         name: productName.trim(),
         category_slug: categorySlug,
+        category_slugs: extraCategorySlugs.length > 0 ? extraCategorySlugs : undefined,
+        brand: productBrand.trim() || undefined,
+        base_sku: productSku.trim() || undefined,
+        origin: productOrigin.trim() || undefined,
+        video_url: productVideoUrl.trim() || undefined,
+        meta_title: productMetaTitle.trim() || undefined,
+        meta_description: productMetaDescription.trim() || undefined,
+        status: productStatus,
         unit: unit.trim(),
         original_price: Number(originalPrice) || Number(discountedPrice),
         discounted_price: Number(discountedPrice),
@@ -587,16 +646,21 @@ export function useSellerPortal() {
         image_url: finalImage,
         gallery_urls: sanitizedGallery.length > 0 ? sanitizedGallery : undefined,
         images: allImages,
-        sections: selectedSections,
-        showcase_sections: selectedSections,
+        sections: [],
+        showcase_sections: [],
         variants: hasVariants && variantsList.length > 0 ? variantsList : undefined,
-      });
+      } as any);
 
       if (res.success && res.product) {
+        const isPendingReview = (res.product.status || productStatus) === 'SUBMITTED';
         showToast(
           language === 'ne'
-            ? `"${res.product.name}" प्रकाशित भयो! अब यो ग्राहक पसलमा लाइभ छ।`
-            : `"${res.product.name}" published! It is now live on customer pages.`,
+            ? isPendingReview
+              ? `"${res.product.name}" एडमिन स्वीकृतिको लागि पेश गरियो!`
+              : `"${res.product.name}" ड्राफ्टको रूपमा सुरक्षित भयो।`
+            : isPendingReview
+              ? `"${res.product.name}" submitted! Pending Admin Approval before going live.`
+              : `"${res.product.name}" saved as Draft.`,
           'success'
         );
         setLastAddedProduct(res.product);
@@ -605,6 +669,14 @@ export function useSellerPortal() {
         setProductName('');
         setUnit('');
         setDescription('');
+        setProductBrand('');
+        setProductSku('');
+        setProductOrigin('');
+        setProductVideoUrl('');
+        setProductMetaTitle('');
+        setProductMetaDescription('');
+        setProductStatus('SUBMITTED');
+        setExtraCategorySlugs([]);
         setCustomImageUrl('');
         setGalleryUrls([]);
         setSelectedSections([]);
@@ -917,6 +989,22 @@ export function useSellerPortal() {
     setIsOrganic,
     description,
     setDescription,
+    productBrand,
+    setProductBrand,
+    productSku,
+    setProductSku,
+    productOrigin,
+    setProductOrigin,
+    productVideoUrl,
+    setProductVideoUrl,
+    productMetaTitle,
+    setProductMetaTitle,
+    productMetaDescription,
+    setProductMetaDescription,
+    productStatus,
+    setProductStatus,
+    extraCategorySlugs,
+    setExtraCategorySlugs,
     customImageUrl,
     setCustomImageUrl,
     uploadingPrimaryImg,

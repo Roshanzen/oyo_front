@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bike, MapPin } from 'lucide-react';
+import { Bike, Eye, MapPin } from 'lucide-react';
 import { adminService } from '../../services';
+import AdminUserDetailModal from './AdminUserDetailModal';
 import {
   AdminAuditLogItem,
   AdminRiderItem,
@@ -19,6 +20,8 @@ interface AdminFleetTabProps {
   setZoneName: (v: string) => void;
   setZoneSlug: (v: string) => void;
   onRefresh: () => Promise<void>;
+  formatPrice?: (n: number) => string;
+  showToast?: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }
 
 const inputCls =
@@ -33,7 +36,10 @@ export function AdminFleetTab({
   setZoneName,
   setZoneSlug,
   onRefresh,
+  formatPrice = (n) => `Rs. ${n}`,
+  showToast = () => {},
 }: AdminFleetTabProps) {
+  const [inspectUserId, setInspectUserId] = useState<string | number | null>(null);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 font-sans antialiased">
       <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-4">
@@ -124,24 +130,40 @@ export function AdminFleetTab({
               <span className="truncate font-medium">
                 {u.email} ({u.role})
               </span>
-              <button
-                type="button"
-                onClick={async () => {
-                  await adminService.updateAdminUser(u.id, { is_active: !u.is_active });
-                  onRefresh();
-                }}
-                className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold cursor-pointer shrink-0 ${
-                  u.is_active
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                    : 'bg-rose-50 border-rose-200 text-rose-600'
-                }`}
-              >
-                {u.is_active ? 'Active' : 'Disabled'}
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setInspectUserId(u.id)}
+                  className="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Eye className="w-3 h-3 text-[#059669]" />
+                  <span>View</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await adminService.updateAdminUser(u.id, { is_active: !u.is_active });
+                    onRefresh();
+                  }}
+                  className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold cursor-pointer ${
+                    u.is_active
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                      : 'bg-rose-50 border-rose-200 text-rose-600'
+                  }`}
+                >
+                  {u.is_active ? 'Active' : 'Disabled'}
+                </button>
+              </div>
             </div>
           ))}
         </div>
       </div>
+      <AdminUserDetailModal
+        userId={inspectUserId}
+        onClose={() => setInspectUserId(null)}
+        formatPrice={formatPrice}
+        showToast={showToast}
+      />
     </div>
   );
 }

@@ -15,26 +15,39 @@ function resolveRepoPath(relPath: string): string {
   return path.resolve(process.cwd(), '..', relPath);
 }
 
-test('HomePage section order: Nearby Products -> Popular Categories -> Trending Products -> Nearby Stores', () => {
+test('HomePage section order: Nearby Stores -> Nearby Products -> Popular Categories -> Trending Products -> New Arrivals -> Hot Deals -> Top Brands', () => {
   const homeContent = fs.readFileSync(
     resolveFrontPath('src/pages/home/HomePage.tsx'),
     'utf-8'
   );
 
-  const nearbyProductsIdx = homeContent.indexOf('1. Nearby Products Section');
+  const nearbyStoresIdx = homeContent.indexOf('1. Nearby Stores Section');
+  const nearbyProductsIdx = homeContent.indexOf('2. Nearby Products Section');
   const categoryIdx = homeContent.indexOf('<ShopByCategorySection');
-  const trendingIdx = homeContent.indexOf('3. Trending Products Section');
-  const nearbyStoresIdx = homeContent.indexOf('Dedicated Store Discovery: Nearby Stores');
+  const trendingIdx = homeContent.indexOf('4. Trending Products Section');
+  const newArrivalsIdx = homeContent.indexOf('5. New Arrivals Section');
+  const hotDealsIdx = homeContent.indexOf('6. Hot Deals Section');
+  const topBrandsIdx = homeContent.indexOf('7. Top Brands Section');
 
-  assert.ok(nearbyProductsIdx !== -1, 'HomePage must render Section 1 Nearby Products');
-  assert.ok(categoryIdx !== -1, 'HomePage must render ShopByCategorySection');
-  assert.ok(trendingIdx !== -1, 'HomePage must render Section 2 Trending Products');
-  assert.ok(nearbyStoresIdx !== -1, 'HomePage must keep Nearby Stores in store-discovery position');
+  assert.ok(nearbyStoresIdx !== -1, 'HomePage must render Section 1 Nearby Stores');
+  assert.ok(nearbyProductsIdx !== -1, 'HomePage must render Section 2 Nearby Products');
+  assert.ok(categoryIdx !== -1, 'HomePage must render Section 3 Popular Categories');
+  assert.ok(trendingIdx !== -1, 'HomePage must render Section 4 Trending Products');
+  assert.ok(newArrivalsIdx !== -1, 'HomePage must render Section 5 New Arrivals');
+  assert.ok(hotDealsIdx !== -1, 'HomePage must render Section 6 Hot Deals');
+  assert.ok(topBrandsIdx !== -1, 'HomePage must render Section 7 Top Brands');
 
   assert.ok(
-    nearbyProductsIdx < categoryIdx && categoryIdx < trendingIdx && trendingIdx < nearbyStoresIdx,
-    'HomePage must order sections: Nearby Products -> Popular Categories -> Trending Products -> Nearby Stores'
+    nearbyStoresIdx < nearbyProductsIdx &&
+      nearbyProductsIdx < categoryIdx &&
+      categoryIdx < trendingIdx &&
+      trendingIdx < newArrivalsIdx &&
+      newArrivalsIdx < hotDealsIdx &&
+      hotDealsIdx < topBrandsIdx,
+    'HomePage sections must render in exact 1->7 vertical order'
   );
+
+  assert.ok(homeContent.includes('Explore All Stores') && homeContent.includes("t('home.exploreMaps')"));
 
   // Nearby Products dynamically recomputes on currentCoordinates & delivery radius
   assert.ok(
@@ -43,21 +56,6 @@ test('HomePage section order: Nearby Products -> Popular Categories -> Trending 
       homeContent.includes('[products, vendors, approvedStoreLookup, getDistanceToVendor, currentCoordinates]'),
     'Nearby Products must filter by delivery radius, sort ascending by distanceKm, and depend on currentCoordinates'
   );
-
-  // Duplicate showcase clutter removed from HomePage
-  for (const removedTitle of [
-    'home.bestSellersTitle',
-    'home.freshArrivalsTitle',
-    'home.recommendedTitle',
-    'home.dailyEssentialsTitle',
-    'home.topDealsTitle',
-  ]) {
-    assert.equal(
-      homeContent.includes(removedTitle),
-      false,
-      `HomePage must not render redundant showcase section ${removedTitle}`
-    );
-  }
 });
 
 test('ProductCard renders store name, distance km, and delivery ETA', () => {
@@ -211,4 +209,34 @@ test('Nearby Stores mobile header stacks cleanly and Ai Assistant clears View Ba
     concierge.includes("hasFloatingBasket ? 'bottom-36 md:bottom-6' : 'bottom-20 md:bottom-6'"),
     'ChatConcierge floating avatar must shift upward to bottom-36 when floating basket bar is active'
   );
+});
+
+test('Advertising Banner section sits between New Arrivals and Hot Deals and links to Admin Advertisements', () => {
+  const homePage = fs.readFileSync(resolveFrontPath('src/pages/home/HomePage.tsx'), 'utf-8');
+  const homeData = fs.readFileSync(resolveFrontPath('src/hooks/useHomeData.ts'), 'utf-8');
+  const adminAdsTab = fs.readFileSync(
+    resolveFrontPath('src/components/admin/AdminAdsTab.tsx'),
+    'utf-8'
+  );
+  const adminHook = fs.readFileSync(resolveFrontPath('src/hooks/useAdminPortal.ts'), 'utf-8');
+
+  const newArrivalsIdx = homePage.indexOf('5. New Arrivals Section');
+  const betweenAdIdx = homePage.indexOf('arrivalsDealsAds.length > 0');
+  const hotDealsIdx = homePage.indexOf('6. Hot Deals Section');
+  assert.ok(
+    newArrivalsIdx !== -1 &&
+      betweenAdIdx !== -1 &&
+      hotDealsIdx !== -1 &&
+      newArrivalsIdx < betweenAdIdx &&
+      betweenAdIdx < hotDealsIdx,
+    'Advertising banner section must render strictly between New Arrivals and Hot Deals'
+  );
+
+  assert.ok(homeData.includes("placement === 'homepage_between_arrivals_deals'"));
+  assert.ok(homeData.includes('arrivalsDealsAds'));
+  assert.ok(
+    adminAdsTab.includes('value="homepage_between_arrivals_deals"') &&
+      adminAdsTab.includes('Between New Arrivals')
+  );
+  assert.ok(adminHook.includes("useState('homepage_between_arrivals_deals')"));
 });

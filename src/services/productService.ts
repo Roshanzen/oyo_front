@@ -1,10 +1,12 @@
 import {
   AutocompleteCategory,
   AutocompleteSuggestion,
+  Brand,
   DbStatusResponse,
   DRFPaginatedResponse,
   Product,
   ReviewItem,
+  StoreOfferComparison,
 } from '../types';
 import { normalizePaginatedResponse, toSafeArray } from '../utils/safeArray';
 import { httpClient, RequestOptions } from './httpClient';
@@ -82,6 +84,30 @@ export const productService = {
     return {
       suggestions: toSafeArray<AutocompleteSuggestion>(res?.suggestions),
       categories: toSafeArray<AutocompleteCategory>(res?.categories),
+    };
+  },
+
+  async getBrands(options?: RequestOptions): Promise<Brand[]> {
+    const res = await httpClient.request<unknown>('/brands/', options);
+    return toSafeArray<Brand>(res);
+  },
+
+  async compareProductStores(
+    slugOrId: string,
+    coords?: { lat: number; lng: number } | null,
+    options?: RequestOptions
+  ): Promise<{ count: number; offers: StoreOfferComparison[] }> {
+    const qs =
+      coords && typeof coords.lat === 'number' && typeof coords.lng === 'number'
+        ? `?lat=${coords.lat}&lng=${coords.lng}`
+        : '';
+    const res = await httpClient.request<{ count?: number; offers?: unknown }>(
+      `/products/${slugOrId}/compare-stores/${qs}`,
+      options
+    );
+    return {
+      count: typeof res?.count === 'number' ? res.count : 0,
+      offers: toSafeArray<StoreOfferComparison>(res?.offers),
     };
   },
 };

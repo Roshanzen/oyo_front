@@ -11,9 +11,11 @@ import {
   AlertCircle,
   Sparkles,
   Eye,
-  EyeOff
+  EyeOff,
+  Smartphone
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import SellerForgotPasswordPanel from '../seller/SellerForgotPasswordPanel';
 
 export default function SellerLoginModal() {
   const navigate = useNavigate();
@@ -28,6 +30,8 @@ export default function SellerLoginModal() {
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [otpCode, setOtpCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -43,6 +47,7 @@ export default function SellerLoginModal() {
     setShowForgotNotice(false);
     setIdentifier('');
     setPassword('');
+    setOtpCode('');
     setShowPassword(false);
   };
 
@@ -58,7 +63,12 @@ export default function SellerLoginModal() {
     setErrorCode(null);
     setErrorDetails(null);
     try {
-      await loginAsSeller({ identifier: identifier.trim(), password });
+      await loginAsSeller({
+        identifier: identifier.trim(),
+        password,
+        remember_me: rememberMe,
+        ...(otpCode.trim() ? { otp_code: otpCode.trim() } : {}),
+      });
       handleClose();
       navigate('/seller');
     } catch (err: unknown) {
@@ -208,19 +218,10 @@ export default function SellerLoginModal() {
               )}
 
               {showForgotNotice && (
-                <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex items-start justify-between gap-2">
-                  <p>
-                    Please contact OyoPasal Merchant Support at{' '}
-                    <span className="font-semibold text-emerald-600">sellers@oyopasal.com</span> to reset your merchant credentials.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotNotice(false)}
-                    className="text-slate-400 hover:text-slate-600 text-xs font-bold"
-                  >
-                    ✕
-                  </button>
-                </div>
+                <SellerForgotPasswordPanel
+                  defaultIdentifier={identifier}
+                  onClose={() => setShowForgotNotice(false)}
+                />
               )}
 
               <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
@@ -289,6 +290,40 @@ export default function SellerLoginModal() {
                     </button>
                   </div>
                 </div>
+
+                {(errorCode === 'TWO_FACTOR_REQUIRED' || otpCode.length > 0) && (
+                  <div>
+                    <label
+                      htmlFor="modal-merchant-otp"
+                      className="block text-xs font-bold text-slate-700 mb-1.5"
+                    >
+                      Authenticator 2FA Code (6 digits)
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="modal-merchant-otp"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="Enter 6-digit code"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-300 text-slate-900 placeholder-slate-400 text-sm tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                      />
+                      <Smartphone className="w-4 h-4 text-emerald-600 absolute left-3.5 top-3 pointer-events-none" />
+                    </div>
+                  </div>
+                )}
+
+                <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  />
+                  <span>Remember me for 30 days</span>
+                </label>
 
                 <button
                   type="submit"

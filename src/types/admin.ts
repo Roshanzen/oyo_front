@@ -21,6 +21,10 @@ export interface AdminOverviewKpis {
   total_products?: number;
   pending_products: number;
   platform_commission: number;
+  average_order_value?: number;
+  gross_profit?: number;
+  net_profit?: number;
+  sales_growth_percentage?: number;
   total_refunds: number;
   pending_refunds: number;
   open_support_tickets: number;
@@ -55,19 +59,28 @@ export interface AdminOverviewRecentApplication {
   created_at: string | null;
 }
 
+export interface AdminTopVendorItem {
+  vendor_id: string;
+  business_name: string;
+  total_sales: string | number;
+  orders_fulfilled: number;
+  platform_commission: string | number;
+}
+
 export interface AdminOverviewResponse {
   filter: {
     from: string | null;
     to: string | null;
   };
   kpis: AdminOverviewKpis;
+  top_performing_vendors?: AdminTopVendorItem[];
   revenue_series: AdminRevenueSeriesPoint[];
   recent_orders?: AdminOverviewRecentOrder[];
   recent_applications?: AdminOverviewRecentApplication[];
 }
 
 export interface AdminUserItem {
-  id: number;
+  id: number | string;
   uid: string;
   email: string;
   full_name: string;
@@ -119,23 +132,109 @@ export interface AdminSellerItem {
 }
 
 export interface AdminProductItem {
-  id: number;
+  id: string | number;
   externalKey: string | null;
+  base_sku?: string | null;
   slug: string;
   name: string;
+  brand?: string;
+  origin?: string;
+  description?: string;
   category: string;
+  category_slug?: string;
   price: number;
   originalPrice: number;
+  costPrice?: number;
   discountPercent: number;
   unit: string;
   inStock: boolean;
   stockCount: number;
   lowStockThreshold: number;
+  vendorId?: string | null;
+  storeId?: string | null;
   vendorName: string;
   image: string;
+  gallery?: string[];
+  isFeatured?: boolean;
+  isBestSelling?: boolean;
+  isNewArrival?: boolean;
   approvalStatus: 'pending' | 'approved' | 'rejected' | string;
   isActive: boolean;
+  status?: string;
   createdAt: string | null;
+}
+
+export interface AdminCommissionRuleItem {
+  id: string;
+  name: string;
+  rule_type: 'GLOBAL' | 'CATEGORY' | 'VENDOR' | string;
+  category_id?: string | null;
+  category_name?: string | null;
+  vendor_id?: string | null;
+  vendor_name?: string | null;
+  percentage: number;
+  fixed_fee: number;
+  is_active: boolean;
+  effective_from?: string | null;
+  created_at?: string | null;
+}
+
+export interface AdminCustomerCrmItem {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  is_active: boolean;
+  order_count: number;
+  is_repeat_customer: boolean;
+  total_spent: number;
+  last_order_at?: string | null;
+  complaints_count: number;
+  orders: Array<{
+    id: string;
+    order_number: string;
+    status: string;
+    grand_total: number;
+    created_at: string | null;
+  }>;
+}
+
+export interface AdminAccountingOverviewResponse {
+  success: boolean;
+  kpis: Record<string, number>;
+  pnl: Record<string, number>;
+  balance_sheet: {
+    assets: Record<string, number>;
+    liabilities: Record<string, number>;
+    equity: Record<string, number>;
+  };
+  cod_reconciliation: {
+    total_cod_orders: number;
+    collected: number;
+    pending_collection: number;
+  };
+  gateway_breakdown: Array<{
+    provider: string;
+    label: string;
+    count: number;
+    settled_amount: number;
+    pending_amount: number;
+  }>;
+  daily_cash_flow: Array<{
+    date: string;
+    inflow: number;
+    outflow: number;
+    net_flow: number;
+  }>;
+  financial_audit_logs: Array<{
+    id: string;
+    entry_type: string;
+    direction: string;
+    amount: number;
+    reference_id: string;
+    description: string;
+    created_at: string | null;
+  }>;
 }
 
 export interface AdminPaymentItem {

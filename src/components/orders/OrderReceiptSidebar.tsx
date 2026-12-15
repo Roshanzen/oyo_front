@@ -1,9 +1,9 @@
 import React from 'react';
-import { Briefcase, Home, MapPin, Store } from 'lucide-react';
+import { Briefcase, Home, MapPin, Store, Package, CalendarDays, Phone } from 'lucide-react';
 import { LatLng, resolveAddressCoords } from '../../hooks/useOrderTracking';
 import { TranslatorFn } from '../../i18n';
 import { Address, Order } from '../../types';
-import { calculateDistanceInKm } from '../../utils';
+import { calculateDistanceInKm, resolveOptionalMediaUrl } from '../../utils';
 
 interface OrderReceiptSidebarProps {
   order: Order;
@@ -142,16 +142,33 @@ export default function OrderReceiptSidebar({
               <Store className="w-4 h-4 text-emerald-600" />
               <span>{vendorGroup?.vendor?.name || 'Local Store'}</span>
             </div>
-            {(vendorGroup?.items || []).map((item, i) => (
-              <div key={i} className="flex justify-between text-slate-600 pl-5 dark:text-slate-400">
-                <span className="truncate max-w-[200px]">
-                  {item.quantity}x {item.product_name}
-                </span>
-                <span className="tabular-nums font-semibold text-slate-800 dark:text-slate-200">
-                  {formatPrice(item.total)}
-                </span>
-              </div>
-            ))}
+            {(vendorGroup?.items || []).map((item, i) => {
+              const itemThumb = resolveOptionalMediaUrl(item.image_url);
+              return (
+                <div key={i} className="flex items-center justify-between gap-2.5 text-slate-600 pl-2 dark:text-slate-400">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+                      {itemThumb ? (
+                        <img
+                          src={itemThumb}
+                          alt={item.product_name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <Package className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                    </div>
+                    <span className="truncate max-w-[180px] text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">
+                      {item.quantity}x {item.product_name}
+                    </span>
+                  </div>
+                  <span className="tabular-nums font-semibold text-slate-800 dark:text-slate-200 shrink-0">
+                    {formatPrice(item.total)}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         ))}
         <div className="pt-3 border-t border-slate-100 space-y-1.5 text-sm dark:border-slate-800">
@@ -184,10 +201,27 @@ export default function OrderReceiptSidebar({
             </span>
           </div>
         </div>
-        <div className="pt-1 text-xs text-slate-500 dark:text-slate-400">
-          {t('track.paymentLabel')}{' '}
-          <strong className="text-slate-800 dark:text-slate-200">{(order?.payment_method || 'COD').replace(/_/g, ' ')}</strong> (
-          {order?.payment_status || 'PENDING'})
+        <div className="pt-1 space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <div>
+            {t('track.paymentLabel')}{' '}
+            <strong className="text-slate-800 dark:text-slate-200">{(order?.payment_method || 'COD').replace(/_/g, ' ')}</strong> (
+            {order?.payment_status || 'PENDING'})
+          </div>
+          {order?.scheduled_date && (
+            <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
+              <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                Scheduled: {order.scheduled_date}
+                {order.scheduled_time_slot ? ` (${order.scheduled_time_slot})` : ''}
+              </span>
+            </div>
+          )}
+          {order?.alternate_phone && (
+            <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <Phone className="w-3.5 h-3.5 shrink-0" />
+              <span>Alternate Contact: {order.alternate_phone}</span>
+            </div>
+          )}
         </div>
       </div>
     </div>

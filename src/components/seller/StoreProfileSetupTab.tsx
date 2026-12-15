@@ -17,11 +17,16 @@ import {
   Trash2,
   Upload,
   X,
+  Phone,
+  Calendar,
+  Truck,
+  ShieldCheck,
 } from 'lucide-react';
 import { sellerService } from '../../services/sellerService';
-import { StoreGalleryImageItem, StoreProfileData } from '../../types';
+import { Coordinates, StoreGalleryImageItem, StoreProfileData } from '../../types';
 import { useApp, useSellerContext } from '../../context';
 import { resolveMediaUrl } from '../../utils';
+import MapPinPicker from '../common/MapPinPicker';
 
 const MAX_GALLERY_IMAGES = 9;
 const MAX_BANNER_SIZE_MB = 10;
@@ -48,6 +53,14 @@ export default function StoreProfileSetupTab() {
   const [notificationEmail, setNotificationEmail] = useState('');
   const [openingTime, setOpeningTime] = useState('09:00');
   const [closingTime, setClosingTime] = useState('21:00');
+  const [storeCoords, setStoreCoords] = useState<Coordinates>({ lat: 27.7172, lng: 85.324 });
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [pickupEnabled, setPickupEnabled] = useState(true);
+  const [isClosedForHoliday, setIsClosedForHoliday] = useState(false);
+  const [holidayScheduleText, setHolidayScheduleText] = useState('');
+  const [serviceAreasText, setServiceAreasText] = useState('');
+  const [shippingPolicy, setShippingPolicy] = useState('');
+  const [returnPolicy, setReturnPolicy] = useState('');
 
   // Media States
   const [coverBannerUrl, setCoverBannerUrl] = useState('');
@@ -94,6 +107,16 @@ export default function StoreProfileSetupTab() {
     setNotificationEmail(data.notification_email ?? '');
     setOpeningTime(data.opening_time ?? '09:00');
     setClosingTime(data.closing_time ?? '21:00');
+    if (data.latitude != null && data.longitude != null) {
+      setStoreCoords({ lat: Number(data.latitude), lng: Number(data.longitude) });
+    }
+    setWhatsappNumber(data.whatsapp_number ?? '');
+    setPickupEnabled(data.pickup_enabled !== false);
+    setIsClosedForHoliday(Boolean(data.is_closed_for_holiday));
+    setHolidayScheduleText(Array.isArray(data.holiday_schedule) ? data.holiday_schedule.join(', ') : '');
+    setServiceAreasText(Array.isArray(data.service_areas) ? data.service_areas.join(', ') : '');
+    setShippingPolicy(data.shipping_policy ?? '');
+    setReturnPolicy(data.return_policy ?? '');
 
     setCoverBannerUrl(data.cover_banner_url ?? '');
     setCoverBannerFile(null);
@@ -250,6 +273,23 @@ export default function StoreProfileSetupTab() {
       formData.append('notification_email', notificationEmail.trim());
       formData.append('opening_time', openingTime.trim());
       formData.append('closing_time', closingTime.trim());
+      formData.append('latitude', String(storeCoords.lat));
+      formData.append('longitude', String(storeCoords.lng));
+      formData.append('whatsapp_number', whatsappNumber.trim());
+      formData.append('pickup_enabled', pickupEnabled ? 'true' : 'false');
+      formData.append('is_closed_for_holiday', isClosedForHoliday ? 'true' : 'false');
+      const holidayArr = holidayScheduleText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      formData.append('holiday_schedule', JSON.stringify(holidayArr));
+      const areaArr = serviceAreasText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      formData.append('service_areas', JSON.stringify(areaArr));
+      formData.append('shipping_policy', shippingPolicy.trim());
+      formData.append('return_policy', returnPolicy.trim());
 
       // Cover Banner
       if (coverBannerFile) {
@@ -683,6 +723,131 @@ export default function StoreProfileSetupTab() {
                   ? 'ग्राहकले नयाँ अर्डर गर्दा यही इमेलमा तुरुन्त सूचना आउँछ। लगइन भने सधैं तपाईंको स्टोर युजरनेमबाटै हुन्छ।'
                   : 'Receive instant email alerts when customers place orders. Your Seller Portal login still uses your Store Username.'}
               </span>
+            </div>
+          </div>
+
+          {/* Card F2: Store GPS Location, WhatsApp, Holidays, Pickup & Policies */}
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#059669]" />
+                  <span>Store Location (GPS), Delivery Areas, Holidays &amp; Policies</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Pin your exact physical storefront for hyperlocal distance delivery and pickup.
+                </p>
+              </div>
+              <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                {storeCoords.lat.toFixed(4)}, {storeCoords.lng.toFixed(4)}
+              </span>
+            </div>
+
+            <MapPinPicker
+              coords={storeCoords}
+              onChangeCoords={setStoreCoords}
+              className="w-full h-56 rounded-2xl overflow-hidden border border-slate-200"
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-[#059669]" />
+                  <span>Store WhatsApp Number</span>
+                </label>
+                <input
+                  type="text"
+                  value={whatsappNumber}
+                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  placeholder="980XXXXXXX"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Scheduled Holiday Dates (comma separated)</span>
+                </label>
+                <input
+                  type="text"
+                  value={holidayScheduleText}
+                  onChange={(e) => setHolidayScheduleText(e.target.value)}
+                  placeholder="2026-10-20, 2026-11-04"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5 text-[#059669]" />
+                <span>Store Delivery Areas / Zones (comma separated)</span>
+              </label>
+              <input
+                type="text"
+                value={serviceAreasText}
+                onChange={(e) => setServiceAreasText(e.target.value)}
+                placeholder="e.g. Thamel, Lazimpat, Baluwatar, Maharajgunj"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <div>
+                  <span className="text-xs font-bold text-slate-900 block">Allow Store Pickup Option</span>
+                  <span className="text-[11px] text-slate-500">Customers can collect directly from store</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={pickupEnabled}
+                  onChange={(e) => setPickupEnabled(e.target.checked)}
+                  className="w-4 h-4 rounded text-[#059669] focus:ring-[#059669]"
+                />
+              </label>
+
+              <label className="flex items-center justify-between p-3 rounded-xl bg-amber-50/60 border border-amber-200 cursor-pointer">
+                <div>
+                  <span className="text-xs font-bold text-amber-900 block">Temporarily Closed / Holiday Mode</span>
+                  <span className="text-[11px] text-amber-700">Pause incoming orders while closed</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={isClosedForHoliday}
+                  onChange={(e) => setIsClosedForHoliday(e.target.checked)}
+                  className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+                  <span>Store Shipping / Delivery Policy</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={shippingPolicy}
+                  onChange={(e) => setShippingPolicy(e.target.value)}
+                  placeholder="Orders packed within 10 mins..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+                  <span>Return &amp; Refund Policy</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={returnPolicy}
+                  onChange={(e) => setReturnPolicy(e.target.value)}
+                  placeholder="7 days unopened seal return policy..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
             </div>
           </div>
 

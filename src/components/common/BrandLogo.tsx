@@ -298,7 +298,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           }`}
           style={{ fontSize: `${subtitleSize}px` }}
         >
-          CROWDBUYING / MARKETPLACE
+          Delivered in Minutes
         </span>
         <div className="sr-only" aria-hidden="true">
           <span>OYO Pasal.</span>
@@ -314,7 +314,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <div
         className={`inline-flex items-center gap-2 sm:gap-2.5 select-none transition-transform duration-200 group-hover:scale-[1.02] ${className}`}
         style={{ height: numericHeight }}
-        aria-label="OYO PASAL - CROWDBUYING / MARKETPLACE"
+        aria-label="OYO PASAL - Delivered in Minutes"
       >
         {/* 3D Red Location Pin with White Concentric Ring */}
         <div className="h-full flex items-center justify-center shrink-0">
@@ -331,12 +331,12 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             <span className="text-[#009640] ml-1.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)]">PASAL</span>
           </div>
           <span
-            className={`font-extrabold uppercase mt-0.5 sm:mt-1 leading-tight tracking-[0.14em] whitespace-nowrap ${
-              inverted ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'
+            className={`font-semibold mt-0.5 sm:mt-1 leading-tight tracking-[0.12em] whitespace-nowrap ${
+              inverted ? 'text-slate-200' : 'text-slate-700 dark:text-slate-200'
             }`}
             style={{ fontSize: `${subtitleSize}px` }}
           >
-            CROWDBUYING / MARKETPLACE
+            Delivered in Minutes
           </span>
         </div>
 

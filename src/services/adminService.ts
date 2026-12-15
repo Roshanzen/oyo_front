@@ -65,7 +65,7 @@ export const adminService = {
   },
 
   updateAdminUser(
-    id: number,
+    id: number | string,
     payload: { is_active?: boolean; role?: string }
   ): Promise<{ success: boolean; user: AdminUserItem }> {
     return httpClient.request(`/admin/users/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
@@ -104,12 +104,54 @@ export const adminService = {
     });
   },
 
-  getAdminProducts(): Promise<{ count: number; results: AdminProductItem[] }> {
-    return httpClient.request('/admin/products/');
+  getAdminProducts(params?: {
+    search?: string;
+    store_id?: string;
+    vendor_id?: string;
+    status?: string;
+  }): Promise<{ count: number; results: AdminProductItem[] }> {
+    const qs = new URLSearchParams();
+    if (params?.search?.trim()) qs.set('search', params.search.trim());
+    if (params?.store_id && params.store_id !== 'ALL') qs.set('store_id', params.store_id);
+    if (params?.vendor_id && params.vendor_id !== 'ALL') qs.set('vendor_id', params.vendor_id);
+    if (params?.status && params.status !== 'ALL') qs.set('status', params.status);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return httpClient.request(`/admin/products/${suffix}`, { bypassCache: true });
+  },
+
+  createAdminProduct(payload: Record<string, unknown>): Promise<{ success: boolean; product: AdminProductItem }> {
+    return httpClient.request('/admin/products/', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  updateAdminProduct(
+    productId: string | number,
+    payload: Record<string, unknown>
+  ): Promise<{ success: boolean; product: AdminProductItem }> {
+    return httpClient.request(`/admin/products/${productId}/`, { method: 'PATCH', body: JSON.stringify(payload) });
+  },
+
+  deleteAdminProduct(productId: string | number): Promise<{ success: boolean; message?: string }> {
+    return httpClient.request(`/admin/products/${productId}/`, { method: 'DELETE' });
+  },
+
+  downloadAdminProductTemplate(fileFormat: 'csv' | 'xlsx' = 'csv'): Promise<void> {
+    return httpClient.downloadFile(`/admin/products/bulk/template/?file_format=${fileFormat}`, `admin-products-template.${fileFormat}`, false);
+  },
+
+  exportAdminProducts(fileFormat: 'csv' | 'xlsx' = 'csv', vendorId?: string): Promise<void> {
+    const qs = vendorId ? `&vendor_id=${encodeURIComponent(vendorId)}` : '';
+    return httpClient.downloadFile(`/admin/products/bulk/export/?file_format=${fileFormat}${qs}`, `admin-products.${fileFormat}`, false);
+  },
+
+  importAdminProducts(file: File, vendorId?: string): Promise<{ success: boolean; created: number; skipped: number; errors: string[] }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (vendorId) formData.append('vendor_id', vendorId);
+    return httpClient.request('/admin/products/bulk/import/', { method: 'POST', body: formData });
   },
 
   moderateAdminProduct(
-    productDbId: number,
+    productDbId: number | string,
     payload: { approval_status?: string; is_active?: boolean }
   ): Promise<{ success: boolean; product: AdminProductItem }> {
     return httpClient.request(`/admin/products/${productDbId}/moderation/`, {
@@ -271,10 +313,14 @@ export const adminService = {
   },
 
   updateAdminRider(
-    id: number,
-    payload: { verification_status?: string; availability_status?: string }
+    id: number | string,
+    payload: { verification_status?: string; availability_status?: string; max_active_assignments?: number; service_zone_ids?: string[] }
   ): Promise<{ success: boolean; rider: AdminRiderItem }> {
-    return httpClient.request(`/admin/riders/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
+    return httpClient.request(`/delivery/admin/riders/${id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      authScope: 'admin',
+    });
   },
 
   getAdminCoupons(): Promise<{ count: number; results: AdminCouponItem[] }> {
@@ -373,5 +419,122 @@ export const adminService = {
       method: 'POST',
       body: JSON.stringify({ banner_id, direction }),
     });
+  },
+
+  getAdminOrderDetail(orderId: string): Promise<{ success: boolean; order: any }> {
+    return httpClient.request(`/admin/orders/${orderId}/`, { bypassCache: true });
+  },
+
+  updateAdminOrderStatus(orderId: string, payload: { status?: string; payment_status?: string }): Promise<{ success: boolean; order: any }> {
+    return httpClient.request(`/admin/orders/${orderId}/`, { method: 'PATCH', body: JSON.stringify(payload) });
+  },
+
+  getAdminUserDetail(userId: string | number): Promise<{ success: boolean; user: any; orders: any[]; addresses: any[]; tickets: any[] }> {
+    return httpClient.request(`/admin/users/${userId}/`, { bypassCache: true });
+  },
+
+  getAdminSellerSummary(vendorId: string): Promise<any> {
+    return httpClient.request(`/admin/sellers/${vendorId}/summary/`, { bypassCache: true });
+  },
+
+  updateAdminSellerSubscription(vendorId: string, payload: { plan_id: string; subscription_status?: string; billing_interval?: string }): Promise<any> {
+    return httpClient.request(`/admin/sellers/${vendorId}/summary/`, { method: 'PATCH', body: JSON.stringify(payload) });
+  },
+
+  getAdminCustomers(params?: { search?: string; repeat_only?: boolean }): Promise<{
+    success: boolean;
+    count: number;
+    repeat_count: number;
+    customers: import('../types').AdminCustomerCrmItem[];
+  }> {
+    const qs = new URLSearchParams();
+    if (params?.search?.trim()) qs.set('search', params.search.trim());
+    if (params?.repeat_only) qs.set('repeat_only', 'true');
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return httpClient.request(`/admin/customers/${suffix}`, { bypassCache: true });
+  },
+
+  getAdminCommissions(): Promise<{
+    success: boolean;
+    count: number;
+    results: import('../types').AdminCommissionRuleItem[];
+    categories: Array<{ id: string; name: string; slug: string }>;
+    vendors: Array<{ id: string; business_name: string; commission_rate_override: number | null }>;
+  }> {
+    return httpClient.request('/admin/commissions/', { bypassCache: true });
+  },
+
+  createAdminCommission(payload: {
+    name?: string;
+    rule_type: 'GLOBAL' | 'CATEGORY' | 'VENDOR';
+    category_id?: string;
+    vendor_id?: string;
+    percentage: number;
+    fixed_fee?: number;
+  }): Promise<{ success: boolean; rule: import('../types').AdminCommissionRuleItem }> {
+    return httpClient.request('/admin/commissions/', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  updateAdminCommission(
+    id: string,
+    payload: { name?: string; percentage?: number; fixed_fee?: number; is_active?: boolean }
+  ): Promise<{ success: boolean; rule: import('../types').AdminCommissionRuleItem }> {
+    return httpClient.request(`/admin/commissions/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
+  },
+
+  deleteAdminCommission(id: string): Promise<{ success: boolean }> {
+    return httpClient.request(`/admin/commissions/${id}/`, { method: 'DELETE' });
+  },
+
+  getAdminAccountingOverview(from?: string, to?: string): Promise<import('../types').AdminAccountingOverviewResponse> {
+    const qs = new URLSearchParams();
+    if (from) qs.set('from', from);
+    if (to) qs.set('to', to);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return httpClient.request(`/admin/accounting/overview/${suffix}`, { bypassCache: true });
+  },
+
+  getAdminExpenses(): Promise<{ success: boolean; count: number; results: any[] }> {
+    return httpClient.request('/admin/accounting/expenses/', { bypassCache: true });
+  },
+
+  createAdminExpense(payload: {
+    title: string;
+    category: string;
+    amount: number;
+    description?: string;
+    incurred_on?: string;
+  }): Promise<{ success: boolean; expense: any }> {
+    return httpClient.request('/admin/accounting/expenses/', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  getAdminBankReconciliation(): Promise<{ success: boolean; results: any[] }> {
+    return httpClient.request('/admin/accounting/bank-reconciliation/', { bypassCache: true });
+  },
+
+  createAdminBankReconciliation(payload: {
+    statement_date?: string;
+    bank_name: string;
+    reference: string;
+    amount: number;
+    status?: string;
+    notes?: string;
+  }): Promise<{ success: boolean; entry: any }> {
+    return httpClient.request('/admin/accounting/bank-reconciliation/', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  updateAdminBankReconciliation(payload: { id: string; status: string; notes?: string }): Promise<{ success: boolean }> {
+    return httpClient.request('/admin/accounting/bank-reconciliation/', { method: 'PATCH', body: JSON.stringify(payload) });
+  },
+
+  downloadAdminAccountingExport(
+    reportType: 'pnl' | 'balance_sheet' | 'cash_flow' | 'tax_vat' | 'audit',
+    fileFormat: 'csv' | 'xlsx' | 'pdf'
+  ): Promise<void> {
+    return httpClient.downloadFile(
+      `/admin/accounting/exports/?report_type=${reportType}&file_format=${fileFormat}`,
+      `oyopasal-${reportType}.${fileFormat}`,
+      false
+    );
   },
 };

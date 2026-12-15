@@ -73,6 +73,22 @@ interface SellerAddProductTabProps {
   setVariantsList?: React.Dispatch<React.SetStateAction<FormVariantItem[]>>;
   description: string;
   setDescription: (v: string) => void;
+  productBrand?: string;
+  setProductBrand?: (v: string) => void;
+  productSku?: string;
+  setProductSku?: (v: string) => void;
+  productOrigin?: string;
+  setProductOrigin?: (v: string) => void;
+  productVideoUrl?: string;
+  setProductVideoUrl?: (v: string) => void;
+  productMetaTitle?: string;
+  setProductMetaTitle?: (v: string) => void;
+  productMetaDescription?: string;
+  setProductMetaDescription?: (v: string) => void;
+  productStatus?: 'SUBMITTED' | 'DRAFT';
+  setProductStatus?: (v: 'SUBMITTED' | 'DRAFT') => void;
+  extraCategorySlugs?: string[];
+  setExtraCategorySlugs?: React.Dispatch<React.SetStateAction<string[]>>;
   customImageUrl: string;
   setCustomImageUrl: (v: string) => void;
   uploadingPrimaryImg: boolean;
@@ -118,6 +134,22 @@ export default function SellerAddProductTab({
   setVariantsList,
   description,
   setDescription,
+  productBrand = '',
+  setProductBrand,
+  productSku = '',
+  setProductSku,
+  productOrigin = '',
+  setProductOrigin,
+  productVideoUrl = '',
+  setProductVideoUrl,
+  productMetaTitle = '',
+  setProductMetaTitle,
+  productMetaDescription = '',
+  setProductMetaDescription,
+  productStatus = 'SUBMITTED',
+  setProductStatus,
+  extraCategorySlugs = [],
+  setExtraCategorySlugs,
   customImageUrl,
   setCustomImageUrl,
   uploadingPrimaryImg,
@@ -249,7 +281,15 @@ export default function SellerAddProductTab({
             </div>
             <div>
               <h3 className="font-bold text-emerald-950 text-base">
-                {language === 'ne' ? 'सामान ग्राहक पसलमा प्रकाशित भयो!' : 'Product Published to Customer Store!'}
+                {lastAddedProduct.status === 'SUBMITTED'
+                  ? language === 'ne'
+                    ? 'सामान एडमिन स्वीकृतिको लागि पेश गरियो!'
+                    : 'Product Submitted (Pending Admin Approval)'
+                  : lastAddedProduct.status === 'DRAFT'
+                    ? 'Product Saved as Draft'
+                    : language === 'ne'
+                      ? 'सामान ग्राहक पसलमा प्रकाशित भयो!'
+                      : 'Product Published to Customer Store!'}
               </h3>
               <p className="text-sm text-emerald-800">
                 "{lastAddedProduct.name}" ({formatPrice(lastAddedProduct.discounted_price)})
@@ -258,7 +298,7 @@ export default function SellerAddProductTab({
           </div>
           <div className="flex items-center gap-2">
             <Link
-              to={`/product/${lastAddedProduct.id}`}
+              to={`/product/${lastAddedProduct.slug || lastAddedProduct.id}`}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-colors"
             >
               <span>{language === 'ne' ? 'सामान पृष्ठ हेर्नुहोस्' : 'View Product Page'}</span>
@@ -711,6 +751,132 @@ export default function SellerAddProductTab({
               />
             </div>
 
+            {/* Catalog & SEO Metadata */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  Catalog, Origin, Status &amp; SEO Metadata
+                </h4>
+                <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                  Admin Approval Gate Active
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Brand</label>
+                  <input
+                    type="text"
+                    value={productBrand}
+                    onChange={(e) => setProductBrand?.(e.target.value)}
+                    placeholder="e.g. Himalayan Fresh"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">SKU / Product Code</label>
+                  <input
+                    type="text"
+                    value={productSku}
+                    onChange={(e) => setProductSku?.(e.target.value)}
+                    placeholder="e.g. SKU-1024 (auto if blank)"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Product Origin</label>
+                  <input
+                    type="text"
+                    value={productOrigin}
+                    onChange={(e) => setProductOrigin?.(e.target.value)}
+                    placeholder="e.g. Mustang, Nepal"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Submission Status</label>
+                  <select
+                    value={productStatus}
+                    onChange={(e) => setProductStatus?.(e.target.value === 'DRAFT' ? 'DRAFT' : 'SUBMITTED')}
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                  >
+                    <option value="SUBMITTED">Submit for Admin Approval (Pending)</option>
+                    <option value="DRAFT">Save as Draft</option>
+                  </select>
+                </div>
+              </div>
+
+              {safeCategories.length > 1 && setExtraCategorySlugs && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Assign Additional Categories (Multi-Category)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                    {safeCategories
+                      .filter((c) => c.slug !== categorySlug)
+                      .map((c) => {
+                        const active = extraCategorySlugs.includes(c.slug);
+                        return (
+                          <button
+                            key={c.slug}
+                            type="button"
+                            onClick={() =>
+                              setExtraCategorySlugs((prev) =>
+                                prev.includes(c.slug)
+                                  ? prev.filter((s) => s !== c.slug)
+                                  : [...prev, c.slug]
+                              )
+                            }
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${
+                              active
+                                ? 'bg-[#059669] text-white border-[#059669]'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                          >
+                            {active ? '✓ ' : '+ '}
+                            {translateCategoryName(c.slug, c.name, language)}
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Product Video URL</label>
+                  <input
+                    type="url"
+                    value={productVideoUrl}
+                    onChange={(e) => setProductVideoUrl?.(e.target.value)}
+                    placeholder="https://... (MP4/YouTube)"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">SEO Meta Title</label>
+                  <input
+                    type="text"
+                    value={productMetaTitle}
+                    onChange={(e) => setProductMetaTitle?.(e.target.value)}
+                    placeholder="Custom search engine title"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">SEO Meta Description</label>
+                <input
+                  type="text"
+                  value={productMetaDescription}
+                  onChange={(e) => setProductMetaDescription?.(e.target.value)}
+                  placeholder="Short search snippet for SEO"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
             <button
               type="submit"
               disabled={submittingProduct}
@@ -724,7 +890,7 @@ export default function SellerAddProductTab({
               ) : (
                 <>
                   <PlusCircle className="w-4 h-4" />
-                  <span>{t('seller.publishBtn')}</span>
+                  <span>{productStatus === 'DRAFT' ? 'Save Product as Draft' : 'Submit Product for Approval'}</span>
                 </>
               )}
             </button>

@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BarChart3,
   Bike,
+  BookOpen,
   CreditCard,
   FileText,
   FolderPlus,
@@ -12,6 +13,7 @@ import {
   Megaphone,
   Menu,
   Package,
+  Percent,
   RefreshCw,
   Settings,
   Shield,
@@ -19,6 +21,7 @@ import {
   Store,
   Tag,
   UserCheck,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { AdminTab, useAdminPortal } from '../../hooks/useAdminPortal';
@@ -29,6 +32,9 @@ import AdminSellerApplicationsTab from '../../components/admin/AdminSellerApplic
 import AdminSellersTab from '../../components/admin/AdminSellersTab';
 import AdminOrdersDispatchTab from '../../components/admin/AdminOrdersDispatchTab';
 import AdminProductsTab from '../../components/admin/AdminProductsTab';
+import AdminCustomersTab from '../../components/admin/AdminCustomersTab';
+import AdminCommissionsTab from '../../components/admin/AdminCommissionsTab';
+import AdminAccountingReportsTab from '../../components/admin/AdminAccountingReportsTab';
 import AdminHeroBannersTab from '../../components/admin/AdminHeroBannersTab';
 import AdminCmsTab from '../../components/admin/AdminCmsTab';
 import AdminAdsTab from '../../components/admin/AdminAdsTab';
@@ -52,9 +58,12 @@ export const ADMIN_TABS: AdminNavItem[] = [
   { id: 'sellers', label: 'Sellers & KYC', icon: Store },
   { id: 'orders', label: 'Orders & Dispatch', icon: ShoppingBag },
   { id: 'products', label: 'Products Moderation', icon: Package },
+  { id: 'customers', label: 'Customer CRM', icon: Users },
   { id: 'cms', label: 'Banners, Categories & Coupons', icon: Tag },
   { id: 'ads', label: 'Advertisements', icon: Megaphone },
+  { id: 'commissions', label: 'Commission Rules', icon: Percent },
   { id: 'payments', label: 'Payments Ledger', icon: CreditCard },
+  { id: 'accounting', label: 'Accounting & P&L', icon: BookOpen },
   { id: 'refunds', label: 'Refunds', icon: AlertCircle },
   { id: 'fleet', label: 'Zones, Riders & Users', icon: Bike },
   { id: 'settlements', label: 'Settlements & Payouts', icon: Wallet },
@@ -264,6 +273,8 @@ export default function AdminPortalPage() {
           onPageChange={admin.setSellersPage}
           onApprove={admin.handleApproveSeller}
           onToggleCommission={admin.handleToggleCommissionRate}
+          formatPrice={admin.formatPrice}
+          showToast={admin.showToast}
         />
       )}
 
@@ -288,6 +299,8 @@ export default function AdminPortalPage() {
           }
           onAssignRider={admin.handleAssignRider}
           formatPrice={admin.formatPrice}
+          showToast={admin.showToast}
+          onRefresh={admin.loadTabData}
         />
       )}
 
@@ -298,10 +311,28 @@ export default function AdminPortalPage() {
       {admin.activeTab === 'products' && (
         <AdminProductsTab
           products={admin.products}
+          categories={admin.categories}
+          sellers={admin.sellers}
           loading={admin.loading}
           formatPrice={admin.formatPrice}
           onToggleActive={admin.handleToggleProductActive}
+          onModerateStatus={admin.handleModerateProduct}
+          onDeleteProduct={admin.handleDeleteProduct}
+          onRefresh={admin.loadTabData}
+          showToast={admin.showToast}
         />
+      )}
+
+      {admin.activeTab === 'customers' && (
+        <AdminCustomersTab formatPrice={admin.formatPrice} showToast={admin.showToast} />
+      )}
+
+      {admin.activeTab === 'commissions' && (
+        <AdminCommissionsTab showToast={admin.showToast} />
+      )}
+
+      {admin.activeTab === 'accounting' && (
+        <AdminAccountingReportsTab formatPrice={admin.formatPrice} showToast={admin.showToast} />
       )}
 
       {admin.activeTab === 'cms' && (
@@ -404,6 +435,8 @@ export default function AdminPortalPage() {
           setZoneName={admin.setZoneName}
           setZoneSlug={admin.setZoneSlug}
           onRefresh={admin.loadTabData}
+          formatPrice={admin.formatPrice}
+          showToast={admin.showToast}
         />
       )}
 

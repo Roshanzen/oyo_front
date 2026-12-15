@@ -6,12 +6,16 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  Bell,
   CheckCircle2,
   ClipboardList,
   Clock,
   ExternalLink,
+  FileText,
   History,
+  LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   MessageCircle,
   MessageSquare,
@@ -19,9 +23,12 @@ import {
   PlusCircle,
   RefreshCw,
   Settings,
+  ShoppingBag,
   Star,
   Store,
   Truck,
+  Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
@@ -29,14 +36,20 @@ import ProductGalleryModal from '../../components/seller/ProductGalleryModal';
 import SellerAddProductTab from '../../components/seller/SellerAddProductTab';
 import SellerAuthView from '../../components/seller/SellerAuthView';
 import SellerCatalogTab from '../../components/seller/SellerCatalogTab';
+import SellerCustomersTab from '../../components/seller/SellerCustomersTab';
+import SellerDashboardOverview from '../../components/seller/SellerDashboardOverview';
+import SellerEarningsTab from '../../components/seller/SellerEarningsTab';
 import SellerLedgerTab from '../../components/seller/SellerLedgerTab';
+import SellerMarketingTab from '../../components/seller/SellerMarketingTab';
 import { SellerMessagesTab } from '../../components/seller/SellerMessagesTab';
 import SellerOrdersTab from '../../components/seller/SellerOrdersTab';
+import SellerProductEditModal from '../../components/seller/SellerProductEditModal';
 import SellerReviewsTab from '../../components/seller/SellerReviewsTab';
 import SellerSettingsTab from '../../components/seller/SellerSettingsTab';
 import StoreProfileSetupTab from '../../components/seller/StoreProfileSetupTab';
 import SellerVariantsModal from '../../components/seller/SellerVariantsModal';
 import SellerVisualSummary from '../../components/seller/SellerVisualSummary';
+import { sellerService } from '../../services/sellerService';
 import { messagingService } from '../../services/messagingService';
 import { SellerTab, useSellerPortal } from '../../hooks/useSellerPortal';
 import { resolveMediaUrl } from '../../utils';
@@ -45,6 +58,7 @@ export default function SellerPortalPage() {
   const navigate = useNavigate();
   const s = useSellerPortal();
   const [variantsModalProduct, setVariantsModalProduct] = useState<any>(null);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
   const [vendorUnreadCount, setVendorUnreadCount] = useState<number>(0);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [syncCount, setSyncCount] = useState<number>(0);
@@ -130,17 +144,12 @@ export default function SellerPortalPage() {
   }[] = [
       {
         id: 'analytics',
-        label: s.language === 'ne' ? 'भिजुअल सारांश र चार्ट' : 'Visual Summary & Charts',
-        icon: BarChart3,
-      },
-      {
-        id: 'add',
-        label: s.language === 'ne' ? 'नयाँ सामान थप्नुहोस्' : 'Add New Product',
-        icon: PlusCircle,
+        label: s.language === 'ne' ? 'ड्यासबोर्ड' : 'Dashboard',
+        icon: LayoutDashboard,
       },
       {
         id: 'products',
-        label: s.language === 'ne' ? 'क्याटलग र मौज्दात' : 'Catalog & Inventory',
+        label: s.language === 'ne' ? 'सामानहरू' : 'Products',
         icon: Package,
         badge: lowStockItems.length > 0 ? (
           <span className="text-[11px] bg-rose-50 text-rose-600 border border-rose-200 tabular-nums px-2 py-0.5 rounded-full font-semibold">
@@ -154,17 +163,58 @@ export default function SellerPortalPage() {
       },
       {
         id: 'orders',
-        label: s.language === 'ne' ? 'प्रत्यक्ष अर्डरहरू' : 'Live Dispatch Orders',
-        icon: Truck,
+        label: s.language === 'ne' ? 'अर्डरहरू' : 'Orders',
+        icon: ShoppingBag,
         badge: activeOrdersList.length > 0 ? (
-          <span className="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 tabular-nums px-2 py-0.5 rounded-full font-semibold">
-            {activeOrdersList.length}
+          <span className="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 tabular-nums px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+            <Bell className="w-2.5 h-2.5 text-amber-600" />
+            <span>{activeOrdersList.length}</span>
           </span>
         ) : (
           <span className="text-[11px] text-slate-400 tabular-nums font-medium">
             {safeOrders.length}
           </span>
         ),
+      },
+      {
+        id: 'ledger',
+        label: s.language === 'ne' ? 'मौज्दात / इन्भेन्टरी' : 'Inventory',
+        icon: ClipboardList,
+      },
+      {
+        id: 'profile',
+        label: s.language === 'ne' ? 'पसल व्यवस्थापन' : 'Store Management',
+        icon: Store,
+      },
+      {
+        id: 'customers',
+        label: s.language === 'ne' ? 'ग्राहकहरू' : 'Customers',
+        icon: Users,
+      },
+      {
+        id: 'earnings',
+        label: s.language === 'ne' ? 'आम्दानी र भुक्तानी' : 'Earnings & Payments',
+        icon: Wallet,
+      },
+      {
+        id: 'marketing',
+        label: s.language === 'ne' ? 'मार्केटिङ र छुट' : 'Marketing',
+        icon: Megaphone,
+      },
+      {
+        id: 'delivery',
+        label: s.language === 'ne' ? 'डेलिभरी' : 'Delivery',
+        icon: Truck,
+      },
+      {
+        id: 'reports',
+        label: s.language === 'ne' ? 'रिपोर्टहरू' : 'Reports',
+        icon: BarChart3,
+      },
+      {
+        id: 'add',
+        label: s.language === 'ne' ? 'नयाँ सामान थप्नुहोस्' : 'Add Product',
+        icon: PlusCircle,
       },
       {
         id: 'messages',
@@ -188,18 +238,8 @@ export default function SellerPortalPage() {
         ) : null,
       },
       {
-        id: 'profile',
-        label: s.language === 'ne' ? 'पसल प्रोफाइल सेटअप' : 'Store Profile Setup',
-        icon: Store,
-      },
-      {
-        id: 'ledger',
-        label: s.language === 'ne' ? 'मौज्दात लेजर' : 'Inventory Ledger',
-        icon: ClipboardList,
-      },
-      {
         id: 'settings',
-        label: s.language === 'ne' ? 'भुक्तानी र सेटिङ' : 'Payouts & Settings',
+        label: s.language === 'ne' ? 'खाता र सेटिङ' : 'Account & Settings',
         icon: Settings,
       },
     ];
@@ -452,7 +492,14 @@ export default function SellerPortalPage() {
 
           {s.activeTab === 'analytics' && (
             <div className="space-y-6">
-              <SellerVisualSummary vendorId={effectiveVendor.id} vendorName={effectiveVendor.name} />
+              <SellerDashboardOverview
+                vendorId={effectiveVendor.id}
+                vendorName={effectiveVendor.name}
+                stats={s.dashboardStats}
+                orders={safeOrders}
+                formatPrice={s.formatPrice}
+                onNavigateTab={(tab) => s.setActiveTab(tab)}
+              />
               <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h4 className="text-base font-bold text-slate-900">{s.t('seller.readyExpand')}</h4>
@@ -503,6 +550,22 @@ export default function SellerPortalPage() {
               setVariantsList={s.setVariantsList}
               description={s.description}
               setDescription={s.setDescription}
+              productBrand={s.productBrand}
+              setProductBrand={s.setProductBrand}
+              productSku={s.productSku}
+              setProductSku={s.setProductSku}
+              productOrigin={s.productOrigin}
+              setProductOrigin={s.setProductOrigin}
+              productVideoUrl={s.productVideoUrl}
+              setProductVideoUrl={s.setProductVideoUrl}
+              productMetaTitle={s.productMetaTitle}
+              setProductMetaTitle={s.setProductMetaTitle}
+              productMetaDescription={s.productMetaDescription}
+              setProductMetaDescription={s.setProductMetaDescription}
+              productStatus={s.productStatus}
+              setProductStatus={s.setProductStatus}
+              extraCategorySlugs={s.extraCategorySlugs}
+              setExtraCategorySlugs={s.setExtraCategorySlugs}
               customImageUrl={s.customImageUrl}
               setCustomImageUrl={s.setCustomImageUrl}
               uploadingPrimaryImg={s.uploadingPrimaryImg}
@@ -525,28 +588,42 @@ export default function SellerPortalPage() {
           )}
 
           {s.activeTab === 'products' && (
-            <SellerCatalogTab
-              sellerProducts={safeProducts}
-              lowStockItems={lowStockItems}
-              healthyItems={healthyItems}
-              searchCatalogQuery={s.searchCatalogQuery}
-              setSearchCatalogQuery={s.setSearchCatalogQuery}
-              inventoryFilter={s.inventoryFilter}
-              setInventoryFilter={s.setInventoryFilter}
-              loadingProducts={s.loadingProducts}
-              restockingId={s.restockingId}
-              restockingAll={s.restockingAll}
-              language={s.language}
-              formatPrice={s.formatPrice}
-              t={s.t}
-              onRefresh={s.loadSellerDashboard}
-              onRestock={s.handleRestock}
-              onRestockAllLow={s.handleRestockAllLow}
-              onToggleStock={s.handleToggleStock}
-              onRequestDelete={(prod) => s.setDeleteTarget({ id: prod.id, name: prod.name })}
-              onOpenGallery={(prod) => s.setGalleryModalProduct(prod)}
-              onManageVariants={(prod) => setVariantsModalProduct(prod)}
-            />
+            <div className="space-y-4">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => s.setActiveTab('add')}
+                  className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>Add New Product</span>
+                </button>
+              </div>
+              <SellerCatalogTab
+                sellerProducts={safeProducts}
+                lowStockItems={lowStockItems}
+                healthyItems={healthyItems}
+                searchCatalogQuery={s.searchCatalogQuery}
+                setSearchCatalogQuery={s.setSearchCatalogQuery}
+                inventoryFilter={s.inventoryFilter}
+                setInventoryFilter={s.setInventoryFilter}
+                loadingProducts={s.loadingProducts}
+                restockingId={s.restockingId}
+                restockingAll={s.restockingAll}
+                language={s.language}
+                formatPrice={s.formatPrice}
+                t={s.t}
+                onRefresh={s.loadSellerDashboard}
+                onRestock={s.handleRestock}
+                onRestockAllLow={s.handleRestockAllLow}
+                onToggleStock={s.handleToggleStock}
+                onRequestDelete={(prod) => s.setDeleteTarget({ id: prod.id, name: prod.name })}
+                onOpenGallery={(prod) => s.setGalleryModalProduct(prod)}
+                onManageVariants={(prod) => setVariantsModalProduct(prod)}
+                onEditProduct={(prod) => setEditingProduct(prod)}
+                showToast={s.showToast}
+              />
+            </div>
           )}
 
           {s.activeTab === 'orders' && (
@@ -602,6 +679,121 @@ export default function SellerPortalPage() {
             <StoreProfileSetupTab />
           )}
 
+          {s.activeTab === 'customers' && (
+            <SellerCustomersTab formatPrice={s.formatPrice} />
+          )}
+
+          {s.activeTab === 'earnings' && (
+            <SellerEarningsTab
+              formatPrice={s.formatPrice}
+              showToast={s.showToast}
+              sellerProducts={safeProducts}
+            />
+          )}
+
+          {s.activeTab === 'marketing' && (
+            <SellerMarketingTab
+              sellerProducts={safeProducts}
+              formatPrice={s.formatPrice}
+              showToast={s.showToast}
+            />
+          )}
+
+          {s.activeTab === 'delivery' && (
+            <div className="space-y-5">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center">
+                    <Truck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-extrabold text-slate-900">Delivery Dispatch &amp; Pickup Control</h2>
+                    <p className="text-xs text-slate-500">
+                      Manage out-for-delivery shipments, scheduled slots, service areas, and store pickup readiness.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => s.setActiveTab('profile')}
+                    className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+                  >
+                    Configure Areas &amp; Pickup
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => s.setActiveTab('orders')}
+                    className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Open Full Dispatch Queue
+                  </button>
+                </div>
+              </div>
+              <SellerOrdersTab
+                vendorName={effectiveVendor.name}
+                sellerOrders={safeOrders}
+                loadingOrders={s.loadingOrders}
+                ordersError={s.ordersError}
+                orderStatusFilter={s.orderStatusFilter}
+                setOrderStatusFilter={s.setOrderStatusFilter}
+                updatingOrderId={s.updatingOrderId}
+                language={s.language}
+                formatPrice={s.formatPrice}
+                t={s.t}
+                onRefresh={() => s.loadSellerOrders()}
+                onSwitchStore={() => {
+                  s.logoutSeller();
+                  navigate('/seller');
+                }}
+                onUpdateStatus={s.handleFulfillmentUpdate}
+              />
+            </div>
+          )}
+
+          {s.activeTab === 'reports' && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-[#059669] flex items-center justify-center">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-extrabold text-slate-900">Sales, Inventory &amp; Financial Reports</h2>
+                    <p className="text-xs text-slate-500">
+                      Download verifiable settlement statements or inspect monthly revenue and product trends.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      sellerService
+                        .downloadFinancialStatement('pdf')
+                        .catch((e) => s.showToast(e?.message || 'PDF download failed', 'error'))
+                    }
+                    className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Export PDF Statement
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      sellerService
+                        .exportBulkProducts('csv')
+                        .catch((e) => s.showToast(e?.message || 'Catalog CSV failed', 'error'))
+                    }
+                    className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+                  >
+                    Export Catalog CSV
+                  </button>
+                </div>
+              </div>
+              <SellerVisualSummary vendorId={effectiveVendor.id} vendorName={effectiveVendor.name} />
+            </div>
+          )}
+
           {s.activeTab === 'settings' && (
             <SellerSettingsTab
               effectiveVendor={effectiveVendor}
@@ -651,6 +843,19 @@ export default function SellerPortalPage() {
             setVariantsModalProduct(updated);
           }}
           formatPrice={s.formatPrice}
+          showToast={s.showToast}
+        />
+      )}
+
+      {editingProduct && (
+        <SellerProductEditModal
+          product={editingProduct}
+          categories={Array.isArray(s.categories) ? s.categories : []}
+          onClose={() => setEditingProduct(null)}
+          onSaved={(updated) => {
+            s.updateLocalProduct(updated);
+            setEditingProduct(null);
+          }}
           showToast={s.showToast}
         />
       )}

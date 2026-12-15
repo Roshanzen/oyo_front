@@ -25,7 +25,11 @@ export interface Order {
   status: OrderStatus;
   estimated_delivery_mins: number;
   delivery_address: Address;
-  delivery_option: 'EXPRESS_12_MINS' | 'SCHEDULED_TODAY';
+  delivery_option: 'EXPRESS_12_MINS' | 'SCHEDULED_TODAY' | 'SCHEDULED_DELIVERY' | string;
+  scheduled_date?: string | null;
+  scheduled_time_slot?: string;
+  delivery_phone?: string;
+  alternate_phone?: string;
   payment_method: PaymentMethod;
   payment_status: 'PAID' | 'PENDING';
   payment_id?: number | null;

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { categoryService, productService, ProductQueryParams, vendorService } from '../services';
-import { Category, Product, ReviewItem, Vendor } from '../types';
+import { Category, Product, ReviewItem, StoreOfferComparison, Vendor } from '../types';
 import { extractResultsArray } from '../utils/safeArray';
 
-export function useProductDetail(id?: string) {
+export function useProductDetail(id?: string, coords?: { lat: number; lng: number } | null) {
   const [product, setProduct] = useState<Product | null>(null);
   const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
+  const [storeOffers, setStoreOffers] = useState<StoreOfferComparison[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [avgRating, setAvgRating] = useState<number>(5);
   const [loading, setLoading] = useState<boolean>(true);
@@ -28,10 +29,11 @@ export function useProductDetail(id?: string) {
       setError(null);
       setReviewsError(null);
 
-      const [prodRes, simRes, revRes] = await Promise.allSettled([
+      const [prodRes, simRes, revRes, cmpRes] = await Promise.allSettled([
         productService.getProductById(id, { signal: controller.signal }),
         productService.getSimilarProducts(id, { signal: controller.signal }),
         productService.getProductReviews(id, { signal: controller.signal }),
+        productService.compareProductStores(id, coords, { signal: controller.signal }),
       ]);
 
       if (controller.signal.aborted) return;
@@ -42,6 +44,12 @@ export function useProductDetail(id?: string) {
 
         if (simRes.status === 'fulfilled') {
           setSimilarProducts(extractResultsArray<Product>(simRes.value));
+        }
+
+        if (cmpRes.status === 'fulfilled') {
+          setStoreOffers(Array.isArray(cmpRes.value?.offers) ? cmpRes.value.offers : []);
+        } else {
+          setStoreOffers([]);
         }
 
         if (revRes.status === 'fulfilled') {
@@ -64,7 +72,7 @@ export function useProductDetail(id?: string) {
         setLoading(false);
       }
     }
-  }, [id]);
+  }, [id, coords?.lat, coords?.lng]);
 
   useEffect(() => {
     loadProductAndReviews();
@@ -88,6 +96,7 @@ export function useProductDetail(id?: string) {
   return {
     product,
     similarProducts,
+    storeOffers,
     reviews,
     avgRating,
     loading,

@@ -79,4 +79,6 @@ export interface SellerLoginPayload {
   password?: string;
   vendor_id?: string;
   demo_quick_login?: boolean;
+  remember_me?: boolean;
+  otp_code?: string;
 }

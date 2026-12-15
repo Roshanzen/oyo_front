@@ -98,10 +98,76 @@ export const authService = {
     old_password: string;
     new_password: string;
     confirm_new_password: string;
-  }): Promise<{ success: boolean; message: string }> {
+  }, authScope?: 'customer' | 'seller' | 'admin'): Promise<{ success: boolean; message: string }> {
     return httpClient.request('/auth/password-change/', {
       method: 'POST',
       body: JSON.stringify(data),
+      ...(authScope ? { authScope } : {}),
+    });
+  },
+
+  requestPasswordReset(identifier: string): Promise<{
+    success: boolean;
+    message: string;
+    reset_token?: string;
+    uidb64?: string;
+  }> {
+    return httpClient.request('/auth/password-reset/', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, email: identifier }),
+      skipAuth: true,
+    });
+  },
+
+  confirmPasswordReset(data: {
+    uidb64: string;
+    token: string;
+    new_password: string;
+  }): Promise<{ success: boolean; message: string }> {
+    return httpClient.request('/auth/password-reset-confirm/', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      skipAuth: true,
+    });
+  },
+
+  setupTwoFactor(authScope: 'customer' | 'seller' | 'admin' = 'seller'): Promise<{
+    success: boolean;
+    two_factor_enabled: boolean;
+    secret: string;
+    otpauth_uri: string;
+  }> {
+    return httpClient.request('/auth/2fa/setup/', { method: 'POST', authScope });
+  },
+
+  getTwoFactorStatus(authScope: 'customer' | 'seller' | 'admin' = 'seller'): Promise<{
+    success: boolean;
+    two_factor_enabled: boolean;
+    secret: string;
+    otpauth_uri: string;
+  }> {
+    return httpClient.request('/auth/2fa/setup/', { method: 'GET', authScope, bypassCache: true });
+  },
+
+  verifyTwoFactor(
+    code: string,
+    authScope: 'customer' | 'seller' | 'admin' = 'seller'
+  ): Promise<{ success: boolean; message: string; two_factor_enabled: boolean }> {
+    return httpClient.request('/auth/2fa/verify/', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+      authScope,
+    });
+  },
+
+  disableTwoFactor(
+    password: string,
+    authScope: 'customer' | 'seller' | 'admin' = 'seller'
+  ): Promise<{ success: boolean; message: string; two_factor_enabled: boolean }> {
+    return httpClient.request('/auth/2fa/disable/', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+      authScope,
     });
   },
 

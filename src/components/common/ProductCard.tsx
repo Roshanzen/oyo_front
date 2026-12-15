@@ -60,7 +60,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   const handleCardClick = () => {
-    navigate(`/product/${product.id}`);
+    navigate(`/product/${product.slug || product.id}`);
   };
 
   const storeSlug = (product.vendor as unknown as Record<string, unknown>)?.slug || product.vendor?.id || '';

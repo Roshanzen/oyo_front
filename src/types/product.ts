@@ -1,3 +1,12 @@
+export interface Brand {
+  id: number | string;
+  name: string;
+  slug: string;
+  logo?: string | null;
+  logo_url?: string | null;
+  product_count?: number;
+}
+
 export interface Category {
   id: string;
   db_id?: number;
@@ -58,6 +67,8 @@ export interface Product {
   name: string;
   slug: string;
   base_sku?: string;
+  brand?: string | { id: string | number; name: string; slug: string } | null;
+  status?: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'REJECTED' | string;
   category: { id: string; name: string; slug: string };
   category_slug?: string;
   vendor: {
@@ -94,12 +105,46 @@ export interface Product {
   gallery_items?: { id: number; image_url: string; alt_text?: string; sort_order: number; is_primary: boolean }[];
   description: string;
   origin: string;
+  catalog_group_key?: string;
+  meta_title?: string;
+  meta_description?: string;
+  video_url?: string;
+  is_best_selling?: boolean;
+  is_new_arrival?: boolean;
+  frames_360?: { id: string | number; image_url: string; frame_order: number }[];
+  specifications?: Record<string, string | boolean>;
+  frequently_bought_together?: Product[];
+  similar_items?: Product[];
+  you_might_also_like?: Product[];
   variants: ProductVariant[];
   has_variants?: boolean;
   available_colors?: ProductColorOption[];
   available_sizes?: string[];
   sections: string[];
   created_at?: string;
+}
+
+export interface StoreOfferComparison {
+  product_id: string;
+  product_slug: string;
+  product_name: string;
+  store_id: string;
+  store_name: string;
+  store_slug: string;
+  store_address: string;
+  vendor_name: string;
+  vendor_slug: string;
+  default_variant_id: string | null;
+  price: number;
+  original_price: number;
+  discount_percentage: number;
+  stock_quantity: number;
+  in_stock: boolean;
+  distance_km: number | null;
+  delivery_time: string;
+  is_current_product: boolean;
+  is_best_price: boolean;
+  is_nearest_store: boolean;
 }
 
 export interface Promotion {

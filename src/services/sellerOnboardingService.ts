@@ -21,6 +21,8 @@ export interface SellerApplicationPayload {
   ward_number?: string;
   complete_address: string;
   postal_code?: string;
+  latitude?: number;
+  longitude?: number;
   registration_doc_url?: string;
   pan_vat_doc_url?: string;
   logo_url?: string;
@@ -60,6 +62,8 @@ export interface SellerApplicationItem {
   ward_number?: string;
   complete_address: string;
   postal_code?: string;
+  latitude?: number;
+  longitude?: number;
   registration_doc_url?: string;
   pan_vat_doc_url?: string;
   logo_url?: string;
@@ -123,6 +127,29 @@ export const sellerOnboardingService = {
       '/seller/applications/apply/',
       data
     );
+  },
+
+  async uploadOnboardingDocument(
+    file: File,
+    entityType: 'seller_application' | 'vendor_document' = 'seller_application'
+  ): Promise<{ id: number; url: string; filename: string; mime_type: string; size_bytes: number }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('filename', file.name);
+    formData.append('mime_type', file.type);
+    formData.append('entity_type', entityType);
+    formData.append('upload_kind', 'document');
+
+    const res = await httpClient.request<{
+      success: boolean;
+      asset: { id: number; url: string; filename: string; mime_type: string; size_bytes: number };
+    }>('/seller/applications/upload-document/', {
+      method: 'POST',
+      body: formData,
+      timeoutMs: 60000,
+      skipAuth: true,
+    });
+    return res.asset;
   },
 
   /**

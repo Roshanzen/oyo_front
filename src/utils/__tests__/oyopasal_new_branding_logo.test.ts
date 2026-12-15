@@ -33,15 +33,15 @@ test('OyoPasal New Branding 2: BrandLogo component renders bold red OYO and gree
   assert.ok(brandLogoContent.includes('PASAL'), 'Must contain PASAL wordmark');
 });
 
-test('OyoPasal New Branding 3: Underneath tagline displays CROWDBUYING / MARKETPLACE', () => {
+test('OyoPasal New Branding 3: Underneath tagline displays Delivered in Minutes', () => {
   const brandLogoContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/common/BrandLogo.tsx'),
     'utf-8'
   );
 
   assert.ok(
-    brandLogoContent.includes('CROWDBUYING / MARKETPLACE'),
-    'Must display exact tagline: CROWDBUYING / MARKETPLACE'
+    brandLogoContent.includes('Delivered in Minutes'),
+    'Must display exact tagline: Delivered in Minutes'
   );
   assert.ok(
     brandLogoContent.includes('tracking-[0.14em]') || brandLogoContent.includes('tracking-[0.16em]'),
@@ -85,5 +85,5 @@ test('OyoPasal New Branding 6: Favicon and index.html match new branding', () =>
 
   assert.ok(faviconContent.includes('#EA2825'), 'Favicon must use brand red #EA2825');
   assert.ok(faviconContent.includes('circle'), 'Favicon must include concentric white ring');
-  assert.ok(indexHtmlContent.includes('Crowdbuying / Marketplace'), 'index.html title must reflect Crowdbuying / Marketplace');
+  assert.ok(indexHtmlContent.includes('Delivered in Minutes'), 'index.html title must reflect Delivered in Minutes');
 });

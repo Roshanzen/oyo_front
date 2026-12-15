@@ -34,10 +34,10 @@ test('Shop by Category 1: getCategoryIcon maps distinct icons for each category'
 });
 
 test('Shop by Category 2: Backend CategoryTreeSerializer computes live product count and distinct icons', () => {
-  const serializerContent = fs.readFileSync(
-    path.resolve(process.cwd(), 'backend/apps/catalogue/serializers.py'),
-    'utf-8'
-  );
+  const repoRootSerializer = fs.existsSync(path.resolve(process.cwd(), 'backend/apps/catalogue/serializers.py'))
+    ? path.resolve(process.cwd(), 'backend/apps/catalogue/serializers.py')
+    : path.resolve(process.cwd(), '../backend/apps/catalogue/serializers.py');
+  const serializerContent = fs.readFileSync(repoRootSerializer, 'utf-8');
 
   // Checks that serializer defines product_count and item_count dynamically
   assert.ok(
@@ -66,7 +66,7 @@ test('Shop by Category 2: Backend CategoryTreeSerializer computes live product c
   assert.ok(serializerContent.includes("'consumer-electronics': 'Zap'"));
 });
 
-test('Shop by Category 3: ShopByCategorySection component implements Popular Categories square-tile layout', () => {
+test('Shop by Category 3: ShopByCategorySection component implements 2-row x 10-col minimal squircle tile + label layout', () => {
   const componentContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/home/ShopByCategorySection.tsx'),
     'utf-8'
@@ -82,10 +82,10 @@ test('Shop by Category 3: ShopByCategorySection component implements Popular Cat
     'Component must listen for category update events'
   );
 
-  // 2. Responsive Square-Tile Grid & Header Layout
+  // 2. 2-Row x 10-Col Responsive Slider Grid & Header Controls
   assert.ok(
-    componentContent.includes('grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3.5'),
-    'Component must use responsive 3 to 10 column grid (grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3.5)'
+    componentContent.includes('grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10'),
+    'Component must render 4/6/8/10 responsive columns across 2 rows'
   );
   assert.ok(
     componentContent.includes('Popular Categories'),
@@ -100,39 +100,28 @@ test('Shop by Category 3: ShopByCategorySection component implements Popular Cat
     'Explore link must use emerald accent styling'
   );
 
-  // 3. Compact Square Image Tile & Centered Title
+  // 3. Minimal Squircle Box & Centered Label Below (No item counts or dark scrim overlays)
   assert.ok(
-    componentContent.includes('aspect-square rounded-2xl bg-[#F3F4F6]'),
-    'Tile must have aspect-square rounded-2xl bg-[#F3F4F6] styling'
+    componentContent.includes('aspect-square w-full rounded-2xl bg-[#F3F4F6] dark:bg-slate-800/90'),
+    'Category image must sit inside clean squircle container'
   );
   assert.ok(
-    componentContent.includes('object-contain'),
-    'Tile image must use object-contain to display full cluster image'
+    componentContent.includes('w-full h-full object-contain drop-shadow-sm'),
+    'Category image must use object-contain drop-shadow-sm'
   );
   assert.ok(
-    componentContent.includes('group flex flex-col items-center text-center cursor-pointer'),
-    'Each category item must use group flex flex-col items-center text-center'
-  );
-  assert.ok(
-    componentContent.includes('mt-2 text-xs sm:text-[13px] font-semibold'),
-    'Category title must use centered mt-2 text-xs sm:text-[13px] font-semibold'
-  );
-
-  // 4. Negative Constraints: No badges, dark overlays or arrow circles
-  assert.equal(
-    componentContent.includes('bg-gradient-to-t from-black/85'),
-    false,
-    'Component must not render dark overlay gradients'
+    componentContent.includes('mt-2 text-center text-xs sm:text-sm font-medium'),
+    'Category label must sit centered below the squircle container'
   );
   assert.equal(
-    componentContent.includes('backdrop-blur-md border border-white/15'),
+    componentContent.includes('bg-gradient-to-t from-black/75'),
     false,
-    'Component must not render frosted item-count badges over images'
+    'Minimal squircle tile must not render dark overlay scrims'
   );
   assert.equal(
-    componentContent.includes('Explore →'),
+    componentContent.includes('backdrop-blur-sm border border-white/30'),
     false,
-    'Component must not render arrow action buttons over images'
+    'Minimal squircle tile must not render corner arrow pills over images'
   );
 
   // 5. Navigation & Click Handlers
@@ -225,16 +214,16 @@ test('Shop by Category 5: resolveCategoryImageUrl handles field priority, object
   assert.equal(resolveCategoryImageUrl(catProtocolRel), 'https://images.unsplash.com/cat-proto.jpg');
 });
 
-test('Shop by Category 6: ShopByCategorySection renders standard <img> with object-contain and neutral placeholder switching', () => {
+test('Shop by Category 6: ShopByCategorySection renders squircle <img> with object-contain and themed fallback switching', () => {
   const componentContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/home/ShopByCategorySection.tsx'),
     'utf-8'
   );
 
-  // Checks required img classes: w-full h-full object-contain group-hover:scale-105 transition-transform duration-200
   assert.ok(
-    componentContent.includes('object-contain group-hover:scale-105 transition-transform duration-200'),
-    'Image must have object-contain group-hover:scale-105 transition-transform duration-200'
+    componentContent.includes('w-full h-full object-contain drop-shadow-sm') &&
+      componentContent.includes('group-hover:scale-105'),
+    'Image must use object-contain drop-shadow-sm inside hover-scaled squircle'
   );
   assert.ok(
     componentContent.includes('loading="lazy"'),

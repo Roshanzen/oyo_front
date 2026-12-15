@@ -127,11 +127,26 @@ export const messagingService = {
     payload: SendMessagePayload,
     asRole: 'customer' | 'vendor' = 'customer'
   ): Promise<ChatMessage> {
+    let body: BodyInit;
+    if (payload.file) {
+      const formData = new FormData();
+      if (payload.content?.trim()) {
+        formData.append('content', payload.content.trim());
+      }
+      formData.append('file', payload.file);
+      body = formData;
+    } else {
+      body = JSON.stringify({
+        content: payload.content,
+        ...(payload.attachment_url ? { attachment_url: payload.attachment_url } : {}),
+      });
+    }
+
     const response = await httpClient.request<{ success: boolean; message: string; data: ChatMessage }>(
       `/messaging/conversations/${conversationId}/messages/`,
       {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body,
       },
       asRole === 'vendor'
     );

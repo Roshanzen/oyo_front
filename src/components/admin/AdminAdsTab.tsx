@@ -2,6 +2,15 @@ import React, { useState } from 'react';
 import { ExternalLink, Megaphone, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { adminService } from '../../services';
 import { Advertisement } from '../../types';
+import { resolveOptionalMediaUrl } from '../../utils';
+
+const AD_PLACEMENT_LABELS: Record<string, string> = {
+  homepage_between_arrivals_deals: 'Between New Arrivals & Hot Deals',
+  homepage_mid: 'Homepage Mid Banner',
+  homepage_bottom: 'Homepage Bottom Strip',
+  homepage_top: 'Homepage Top Banner',
+  sidebar: 'Sidebar Banner',
+};
 
 interface AdminAdsTabProps {
   ads: Advertisement[];
@@ -142,8 +151,10 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
               onChange={(e) => setAdPlacement(e.target.value)}
               className="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
             >
+              <option value="homepage_between_arrivals_deals">Between New Arrivals &amp; Hot Deals</option>
               <option value="homepage_mid">Homepage Mid Banner</option>
               <option value="homepage_bottom">Homepage Bottom Strip</option>
+              <option value="homepage_top">Homepage Top Banner</option>
             </select>
           </div>
           <div>
@@ -208,7 +219,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <img
-                  src={ad.image_url}
+                  src={resolveOptionalMediaUrl(ad.image_url) || ad.image_url}
                   alt={ad.title}
                   className="w-20 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"
                 />
@@ -216,7 +227,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-slate-900 text-sm truncate">{ad.title}</span>
                     <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-semibold text-[#059669]">
-                      {ad.placement}
+                      {AD_PLACEMENT_LABELS[ad.placement] || ad.placement}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wide ${

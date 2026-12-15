@@ -17,7 +17,13 @@ export function useCheckout() {
   const { showToast } = useToastContext();
   const { language } = useLanguageContext();
 
-  const [deliveryOption, setDeliveryOption] = useState<'EXPRESS_12_MINS' | 'SCHEDULED_TODAY'>('EXPRESS_12_MINS');
+  const [deliveryOption, setDeliveryOption] = useState<'EXPRESS_12_MINS' | 'SCHEDULED_TODAY' | 'SCHEDULED_DELIVERY'>('EXPRESS_12_MINS');
+  const [scheduledDate, setScheduledDate] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
+  const [scheduledTimeSlot, setScheduledTimeSlot] = useState<string>('10:00 AM - 12:00 PM');
+  const [alternatePhone, setAlternatePhone] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH_ON_DELIVERY');
   const [orderNotes, setOrderNotes] = useState('');
   const [couponCode, setCouponCode] = useState('');
@@ -25,6 +31,7 @@ export function useCheckout() {
   const [activeCoupons, setActiveCoupons] = useState<ActiveCouponItem[]>([]);
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [verifyingPayment, setVerifyingPayment] = useState(false);
+  const [cancellingPayment, setCancellingPayment] = useState(false);
   const [validationError, setValidationError] = useState('');
   const [paymentChallenge, setPaymentChallenge] = useState<PendingPaymentChallenge | null>(null);
   const [deliveryPhone, setDeliveryPhoneState] = useState<string>(() => {
@@ -261,6 +268,29 @@ export function useCheckout() {
       return;
     }
 
+    let normalizedAltPhone = '';
+    if (alternatePhone.trim()) {
+      const normAlt = normalizeNepalPhone(alternatePhone);
+      if (!normAlt || !isValidNepalMobile(alternatePhone)) {
+        const altErr = 'Alternate Contact No. must be a valid 10-digit Nepal mobile number (or leave blank).';
+        setValidationError(altErr);
+        showToast(altErr, 'error');
+        return;
+      }
+      normalizedAltPhone = normAlt;
+    }
+
+    if (deliveryOption === 'SCHEDULED_DELIVERY') {
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      if (!scheduledDate || scheduledDate < todayIso || !scheduledTimeSlot.trim()) {
+        const schedErr = 'Please choose today or a future delivery date and time slot for Scheduled Delivery.';
+        setValidationError(schedErr);
+        showToast(schedErr, 'error');
+        return;
+      }
+    }
+
     setSubmittingOrder(true);
     setValidationError('');
 
@@ -273,7 +303,11 @@ export function useCheckout() {
     try {
       await orderService.validateCheckout({
         delivery_option: deliveryOption,
+        ...(deliveryOption === 'SCHEDULED_DELIVERY'
+          ? { scheduled_date: scheduledDate, scheduled_time_slot: scheduledTimeSlot }
+          : {}),
         delivery_phone: normalizedPhone,
+        ...(normalizedAltPhone ? { alternate_phone: normalizedAltPhone } : {}),
         phone_number: normalizedPhone,
         address_id: currentAddress.id,
         shipping_address: syncedAddress,
@@ -287,9 +321,13 @@ export function useCheckout() {
         delivery_address: syncedAddress,
         shipping_address: syncedAddress,
         delivery_phone: normalizedPhone,
+        ...(normalizedAltPhone ? { alternate_phone: normalizedAltPhone } : {}),
         phone_number: normalizedPhone,
         payment_method: paymentMethod,
         delivery_option: deliveryOption,
+        ...(deliveryOption === 'SCHEDULED_DELIVERY'
+          ? { scheduled_date: scheduledDate, scheduled_time_slot: scheduledTimeSlot }
+          : {}),
         notes: orderNotes,
         ...(cart.coupon?.code ? { coupon_code: cart.coupon.code } : {}),
       });
@@ -309,16 +347,50 @@ export function useCheckout() {
       await refreshCart();
 
       if (paymentMethod !== 'CASH_ON_DELIVERY') {
-        const init = await paymentService.initiatePayment(newOrder.id, paymentMethod);
-        setPaymentChallenge({
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
+        const returnUrl = origin
+          ? `${origin}/payment/callback?provider=${encodeURIComponent(paymentMethod)}&order_id=${encodeURIComponent(newOrder.id)}`
+          : undefined;
+        const init = await paymentService.initiatePayment(newOrder.id, paymentMethod, returnUrl);
+        const rawInit = ((init as any).data || init) as Record<string, any>;
+        const gatewayData = (rawInit.gateway_data || {}) as Record<string, any>;
+        const txUuid =
+          rawInit.transaction_reference ||
+          rawInit.transaction_uuid ||
+          String(gatewayData.transaction_uuid || '');
+        const challenge: PendingPaymentChallenge = {
           orderId: newOrder.id,
           orderNumber: newOrder.order_number,
-          method: init.method,
-          amount: init.amount,
-          transactionUuid: init.transaction_uuid,
-          signature: init.signature,
-          productCode: init.product_code,
-        });
+          method: rawInit.method || paymentMethod,
+          amount: Number(rawInit.amount || newOrder.total_amount || 0),
+          transactionUuid: txUuid,
+          signature: rawInit.signature || String(gatewayData.signature || ''),
+          productCode: rawInit.product_code || String(gatewayData.product_code || ''),
+          actionUrl: rawInit.action_url ?? gatewayData.action_url ?? null,
+          paymentUrl: rawInit.payment_url ?? gatewayData.payment_url ?? null,
+          pidx: rawInit.pidx ?? gatewayData.pidx ?? null,
+          fields: (rawInit.fields ?? gatewayData.fields ?? undefined) as Record<string, string> | undefined,
+          gatewayError: rawInit.gateway_error ?? gatewayData.error ?? null,
+        };
+        if (typeof window !== 'undefined' && typeof sessionStorage !== 'undefined') {
+          try {
+            sessionStorage.setItem(
+              'oyo_pending_payment',
+              JSON.stringify({
+                orderId: challenge.orderId,
+                orderNumber: challenge.orderNumber,
+                method: challenge.method,
+                transactionUuid: challenge.transactionUuid,
+                pidx: challenge.pidx,
+                signature: challenge.signature,
+                amount: challenge.amount,
+              })
+            );
+          } catch {
+            // ignore storage quota errors
+          }
+        }
+        setPaymentChallenge(challenge);
         return;
       }
 
@@ -336,14 +408,18 @@ export function useCheckout() {
       setSubmittingOrder(false);
     }
   }, [
+    alternatePhone,
     cart,
     currentAddress,
     deliveryOption,
+    deliveryPhone,
     language,
     navigate,
     orderNotes,
     paymentMethod,
     refreshCart,
+    scheduledDate,
+    scheduledTimeSlot,
     setCartDrawerOpen,
     setLocationModalOpen,
     setLoginModalOpen,
@@ -358,14 +434,19 @@ export function useCheckout() {
     try {
       const res = await paymentService.verifyPayment({
         order_id: paymentChallenge.orderId,
+        transaction_reference: paymentChallenge.transactionUuid,
         transaction_uuid: paymentChallenge.transactionUuid,
         signature: paymentChallenge.signature,
+        pidx: paymentChallenge.pidx || undefined,
       });
       if (res.success) {
+        if (typeof window !== 'undefined' && typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('oyo_pending_payment');
+        }
         showToast(
           language === 'ne'
             ? `भुक्तानी प्रमाणित भयो (${paymentChallenge.method})! अर्डर पठाइँदैछ।`
-            : `Payment verified via HMAC (${paymentChallenge.method})! Order confirmed.`,
+            : `Payment verified via ${paymentChallenge.method}! Order confirmed.`,
           'success'
         );
         navigate(`/orders/${paymentChallenge.orderId}`);
@@ -378,14 +459,49 @@ export function useCheckout() {
     }
   }, [language, navigate, paymentChallenge, showToast]);
 
+  const handleCancelGateway = useCallback(async () => {
+    if (!paymentChallenge) return;
+    setCancellingPayment(true);
+    try {
+      await paymentService.cancelPayment({
+        order_id: paymentChallenge.orderId,
+        transaction_reference: paymentChallenge.transactionUuid,
+        reason: 'Customer cancelled gateway payment before completion',
+      });
+      if (typeof window !== 'undefined' && typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('oyo_pending_payment');
+      }
+      setPaymentChallenge(null);
+      await refreshCart();
+      showToast(
+        language === 'ne'
+          ? 'भुक्तानी रद्द गरियो र होल्ड गरिएको स्टक फुकुवा गरियो।'
+          : 'Payment cancelled and held stock reservations released.',
+        'info'
+      );
+      navigate('/checkout');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to cancel payment';
+      showToast(msg, 'error');
+    } finally {
+      setCancellingPayment(false);
+    }
+  }, [language, navigate, paymentChallenge, refreshCart, showToast]);
+
   return {
     cart,
     user,
     currentAddress,
     deliveryPhone,
     setDeliveryPhone,
+    alternatePhone,
+    setAlternatePhone,
     deliveryOption,
     setDeliveryOption,
+    scheduledDate,
+    setScheduledDate,
+    scheduledTimeSlot,
+    setScheduledTimeSlot,
     maxDistanceKm,
     maxAllowedExpressKm,
     isOutsideExpressZone,
@@ -399,12 +515,14 @@ export function useCheckout() {
     activeCoupons,
     submittingOrder,
     verifyingPayment,
+    cancellingPayment,
     validationError,
     paymentChallenge,
     handleApplyCoupon,
     removeCoupon,
     handlePlaceOrder,
     handleVerifyGateway,
+    handleCancelGateway,
     setLoginModalOpen,
     setLocationModalOpen,
   };

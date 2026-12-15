@@ -32,6 +32,17 @@ import {
 } from 'lucide-react';
 
 export default function LocationModal() {
+  const NEPAL_CITIES: Array<{ name: string; lat: number; lng: number }> = [
+    { name: 'Kathmandu', lat: 27.7172, lng: 85.324 },
+    { name: 'Lalitpur', lat: 27.6644, lng: 85.3188 },
+    { name: 'Bhaktapur', lat: 27.671, lng: 85.4298 },
+    { name: 'Pokhara', lat: 28.2096, lng: 83.9856 },
+    { name: 'Biratnagar', lat: 26.4525, lng: 87.2718 },
+    { name: 'Birgunj', lat: 27.0104, lng: 84.8777 },
+    { name: 'Butwal', lat: 27.7006, lng: 83.4484 },
+    { name: 'Dharan', lat: 26.8065, lng: 87.2846 },
+  ];
+
   const {
     locationModalOpen,
     setLocationModalOpen,
@@ -485,28 +496,67 @@ export default function LocationModal() {
                   )}
 
                   {/* Map Action Toolbar */}
-                  <div className="p-3 bg-white flex items-center justify-between gap-2 border-b border-slate-100 dark:bg-[#111827] dark:border-slate-800">
+                  <div className="p-3 bg-white flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:bg-[#111827] dark:border-slate-800">
                     <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 min-w-0 dark:text-slate-200">
                       <span className={`w-2 h-2 rounded-full ${isGeocoding ? 'bg-amber-500 animate-ping' : 'bg-emerald-500 animate-pulse'}`} />
-                      <span className="truncate max-w-[200px] sm:max-w-xs font-bold">
+                      <span className="truncate max-w-[160px] sm:max-w-[220px] font-bold">
                         {isGeocoding ? 'Detecting address...' : pickedAreaName}
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleUseGPS}
-                      disabled={gpsLoading}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors cursor-pointer shrink-0 disabled:opacity-50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70"
-                      title="Detect location using device GPS"
-                    >
-                      {gpsLoading ? (
-                        <Loader2 className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
-                      ) : (
-                        <Crosshair className="w-3.5 h-3.5 text-emerald-600" />
-                      )}
-                      <span>{gpsLoading ? t('loc.locating') : t('loc.useGps')}</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      {/* Optional Cities Selector */}
+                      <select
+                        aria-label="Cities (Optional)"
+                        data-testid="location-cities-select"
+                        value={NEPAL_CITIES.some((c) => c.name.toLowerCase() === (city || '').trim().toLowerCase()) ? NEPAL_CITIES.find((c) => c.name.toLowerCase() === (city || '').trim().toLowerCase())?.name : ''}
+                        onChange={(e) => {
+                          const chosen = NEPAL_CITIES.find((c) => c.name === e.target.value);
+                          if (!chosen) return;
+                          const next = { lat: chosen.lat, lng: chosen.lng };
+                          setCity(chosen.name);
+                          setArea(chosen.name);
+                          setPickedCoords(next);
+                          setPickedAreaName(chosen.name);
+                          clearGpsError();
+                          performReverseGeocode(next);
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700"
+                      >
+                        <option value="">Cities (Optional)</option>
+                        {NEPAL_CITIES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={handleUseGPS}
+                        disabled={gpsLoading}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors cursor-pointer shrink-0 disabled:opacity-50 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70"
+                        title="Detect location using device GPS"
+                      >
+                        {gpsLoading ? (
+                          <Loader2 className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
+                        ) : (
+                          <Crosshair className="w-3.5 h-3.5 text-emerald-600" />
+                        )}
+                        <span>{gpsLoading ? t('loc.locating') : t('loc.useGps')}</span>
+                      </button>
+
+                      {/* Confirm directly beside Use My GPS */}
+                      <button
+                        type="button"
+                        onClick={handleConfirmMapLocation}
+                        data-testid="location-gps-confirm-btn"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer shrink-0"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                        <span>Confirm</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Address Search & Suggestion Bar */}
@@ -864,16 +914,22 @@ export default function LocationModal() {
 
                     <div>
                       <label className="text-xs font-semibold text-slate-600 block mb-1 dark:text-slate-400">
-                        City / Municipality
+                        City / Municipality (Optional Cities List)
                       </label>
                       <input
                         type="text"
+                        list="location-cities-datalist"
                         required
                         value={city ?? ''}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="e.g. Kathmandu"
                         className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
                       />
+                      <datalist id="location-cities-datalist">
+                        {NEPAL_CITIES.map((c) => (
+                          <option key={c.name} value={c.name} />
+                        ))}
+                      </datalist>
                     </div>
                   </div>
 

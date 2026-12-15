@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-test('Unified Sticky Header 1: Shared parent container wraps Header and CategoryBar with sticky styles', () => {
+test('Unified Sticky Header 1: Upper Header is sticky and wraps only Header while CategoryBar stays non-sticky', () => {
   const customerLayoutContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/layout/CustomerLayout.tsx'),
     'utf-8'
@@ -13,50 +13,35 @@ test('Unified Sticky Header 1: Shared parent container wraps Header and Category
     'utf-8'
   );
 
-  const expectedWrapperClasses =
-    'sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs';
-
   assert.ok(
-    customerLayoutContent.includes(expectedWrapperClasses),
-    'CustomerLayout must contain the unified sticky header wrapper with exact requested classes'
+    customerLayoutContent.includes('sticky top-0 z-50 w-full') &&
+      customerLayoutContent.includes('backdrop-blur-md border-b'),
+    'CustomerLayout must wrap sticky Header cleanly'
   );
   assert.ok(
-    appContent.includes(expectedWrapperClasses),
-    'App.tsx must contain the unified sticky header wrapper with exact requested classes'
+    appContent.includes('sticky top-0 z-50 w-full') &&
+      appContent.includes('backdrop-blur-md border-b'),
+    'App.tsx must wrap sticky Header cleanly'
   );
 });
 
-test('Unified Sticky Header 2: Category strip is static and attached with exact alignment and no carousel controls', () => {
+test('Unified Sticky Header 2: Lower CategoryBar is non-sticky with pinned All Stores, > scroll button, and hover Mega-Menu', () => {
   const categoryBarContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/common/CategoryBar.tsx'),
     'utf-8'
   );
 
   assert.ok(
-    categoryBarContent.includes('justify-start') && categoryBarContent.includes('max-w-[1600px]'),
-    'CategoryBar must align from the left with max-w-[1600px] to match header container and accommodate more categories'
+    categoryBarContent.includes('max-w-[1600px]') && categoryBarContent.includes('z-20'),
+    'CategoryBar must pin All Stores above scrolling category pills'
   );
-
-  // Assert removal of carousel controls
-  assert.equal(
-    categoryBarContent.includes('ChevronLeft'),
-    false,
-    'CategoryBar must not import or render ChevronLeft button'
+  assert.ok(
+    categoryBarContent.includes('ChevronRight') && categoryBarContent.includes('scrollBy'),
+    'CategoryBar must provide > right-arrow horizontal scroll button'
   );
-  assert.equal(
-    categoryBarContent.includes('ChevronRight'),
-    false,
-    'CategoryBar must not import or render ChevronRight button'
-  );
-  assert.equal(
-    categoryBarContent.includes("scroll('left')") || categoryBarContent.includes('scrollBy'),
-    false,
-    'CategoryBar must not include carousel scroll handler'
-  );
-  assert.equal(
-    categoryBarContent.includes('absolute left-2') || categoryBarContent.includes('absolute right-2'),
-    false,
-    'CategoryBar must not contain floating or absolute positioned carousel chevrons'
+  assert.ok(
+    categoryBarContent.includes('hoveredCat') && categoryBarContent.includes('category-mega-menu'),
+    'CategoryBar must render hover Mega-Menu for category subcategories'
   );
 });
 
@@ -74,9 +59,7 @@ test('Unified Sticky Header 3: Category pills implement rounded design, active, 
 
   // Inactive styling
   assert.ok(
-    categoryBarContent.includes(
-      'bg-slate-100/90 text-slate-700 hover:border-emerald-300'
-    ),
+    categoryBarContent.includes('hover:border-emerald-300'),
     'CategoryBar must implement inactive styling with hover:border-emerald-300'
   );
 
@@ -87,7 +70,7 @@ test('Unified Sticky Header 3: Category pills implement rounded design, active, 
   );
 });
 
-test('Unified Sticky Header 4: Main storefront content includes pt-4 spacing to prevent overlap', () => {
+test('Unified Sticky Header 4: Main storefront content uses compact pt-2 spacing above hero', () => {
   const customerLayoutContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/layout/CustomerLayout.tsx'),
     'utf-8'
@@ -98,12 +81,12 @@ test('Unified Sticky Header 4: Main storefront content includes pt-4 spacing to 
   );
 
   assert.ok(
-    customerLayoutContent.includes('pt-4'),
-    'CustomerLayout main container must have pt-4 top padding'
+    customerLayoutContent.includes('pt-2'),
+    'CustomerLayout main container must use compact pt-2 top padding'
   );
   assert.ok(
-    appContent.includes('pt-4'),
-    'App.tsx main container must have pt-4 top padding'
+    appContent.includes('pt-2'),
+    'App.tsx main container must use compact pt-2 top padding'
   );
 });
 

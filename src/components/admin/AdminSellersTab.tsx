@@ -1,6 +1,7 @@
-import React from 'react';
-import { Search } from 'lucide-react';
+import React, { useState } from 'react';
+import { Eye, Search } from 'lucide-react';
 import { AdminSellerItem } from '../../types';
+import AdminVendorDetailModal from './AdminVendorDetailModal';
 
 interface AdminSellersTabProps {
   sellers: AdminSellerItem[];
@@ -17,6 +18,8 @@ interface AdminSellersTabProps {
   onPageChange?: (p: number) => void;
   onApprove: (vendorDbId: number | string, vendorName: string, status: 'approved' | 'suspended') => void;
   onToggleCommission: (vendorDbId: number | string, currentRate: number) => void;
+  formatPrice?: (n: number) => string;
+  showToast?: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }
 
 export default function AdminSellersTab({
@@ -34,7 +37,10 @@ export default function AdminSellersTab({
   onPageChange,
   onApprove,
   onToggleCommission,
+  formatPrice = (n) => `Rs. ${n}`,
+  showToast = () => {},
 }: AdminSellersTabProps) {
+  const [inspectVendorId, setInspectVendorId] = useState<string | null>(null);
   return (
     <div className="space-y-4 font-sans antialiased">
       {/* Search, Status & Active Filters */}
@@ -171,6 +177,14 @@ export default function AdminSellersTab({
                   )}
                   <button
                     type="button"
+                    onClick={() => setInspectVendorId(String(v.db_id || v.id))}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#059669] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Profile &amp; Plans</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onToggleCommission(v.db_id || v.id, v.commission_rate ?? 10)}
                     className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
                   >
@@ -208,6 +222,12 @@ export default function AdminSellersTab({
           </div>
         </div>
       )}
+      <AdminVendorDetailModal
+        vendorId={inspectVendorId}
+        onClose={() => setInspectVendorId(null)}
+        formatPrice={formatPrice}
+        showToast={showToast}
+      />
     </div>
   );
 }

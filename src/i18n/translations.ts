@@ -401,12 +401,12 @@ export const TRANSLATIONS = {
 
     // Become Seller, Seller Login, Seller Dashboard Modal, Seller Portal, Visual Summary, Chat
     'become.partnerWith': 'Partner with OyoPasal',
-    'become.title': 'Become a Seller & Grow in 10 Minutes',
-    'become.subtitle': 'Connect your brick-and-mortar grocery, farm, bakery, or retail mart to thousands of active neighborhood buyers with our EV courier network.',
+    'become.title': 'Become a Seller & Grow your Business in Minutes',
+    'become.subtitle': 'Join OYO PASAL & connect your business with neighbourhood buyers, showcase your products, boost sales, expand your reach, and grow bigger!',
     'become.feat1Title': '10-15 Min Reach',
     'become.feat1Desc': 'Reach customers within 3 km in under 15 minutes without maintaining delivery staff.',
     'become.feat2Title': '0% Commission (30 Days)',
-    'become.feat2Desc': 'Zero setup fees, transparent low commission, and next-day automated payouts.',
+    'become.feat2Desc': 'Easy setup, transparent low commission, and next-day automated payouts.',
     'become.feat3Title': 'Pickup by EV Couriers',
     'become.feat3Desc': 'Just pack the items when alerted; our verified rider picks up from your counter.',
     'become.storeName': 'Store / Business Name *',

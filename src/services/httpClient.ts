@@ -683,6 +683,46 @@ class HttpClient {
   delete<T>(endpoint: string, options?: RequestOptions, useSellerTokenIfAvailable = false): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: 'DELETE' }, useSellerTokenIfAvailable);
   }
+
+  /**
+   * Fetch and trigger browser download for authenticated binary files (CSV, XLSX, PDF)
+   */
+  async downloadFile(
+    endpoint: string,
+    fallbackFilename: string,
+    useSellerTokenIfAvailable = false
+  ): Promise<void> {
+    const url = `${ENVIRONMENT.API_BASE_URL}${endpoint}`;
+    const headers: Record<string, string> = {};
+    const effectiveToken = useSellerTokenIfAvailable
+      ? this.getSellerToken() || this.getToken()
+      : this.getToken();
+    if (effectiveToken) {
+      headers['Authorization'] = `Bearer ${effectiveToken}`;
+    }
+    const response = await fetch(url, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers,
+    });
+    if (!response.ok) {
+      throw new ApiRequestError(response.status, `Download failed (HTTP ${response.status})`);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+    const filename = match?.[1] ? decodeURIComponent(match[1]) : fallbackFilename;
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    }
+  }
 }
 
 export const httpClient = new HttpClient();

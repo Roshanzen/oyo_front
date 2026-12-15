@@ -1,18 +1,23 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  Download,
+  FileSpreadsheet,
   Image as ImageIcon,
   Layers,
   Package,
+  Pencil,
   PlusCircle,
   RefreshCw,
   Search,
   Sparkles,
   ToggleRight,
   Trash2,
+  Upload,
 } from 'lucide-react';
+import { sellerService } from '../../services/sellerService';
 import { translateCategoryName, TranslatorFn } from '../../i18n';
 import { Language, Product } from '../../types';
 import { resolveMediaUrl } from '../../utils';
@@ -38,6 +43,8 @@ interface SellerCatalogTabProps {
   onRequestDelete: (product: Product) => void;
   onOpenGallery: (product: Product) => void;
   onManageVariants?: (product: Product) => void;
+  onEditProduct?: (product: Product) => void;
+  showToast?: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }
 
 export default function SellerCatalogTab({
@@ -61,8 +68,31 @@ export default function SellerCatalogTab({
   onRequestDelete,
   onOpenGallery,
   onManageVariants,
+  onEditProduct,
+  showToast,
 }: SellerCatalogTabProps) {
   const [brokenThumbs, setBrokenThumbs] = useState<Record<string, boolean>>({});
+  const [importingBulk, setImportingBulk] = useState(false);
+  const bulkInputRef = useRef<HTMLInputElement>(null);
+
+  const handleBulkImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportingBulk(true);
+    try {
+      const res = await sellerService.importBulkProducts(file);
+      showToast?.(
+        `Bulk import finished: ${res.created} created (Pending Admin Approval), ${res.skipped} skipped.`,
+        res.created > 0 ? 'success' : 'info'
+      );
+      onRefresh();
+    } catch (err) {
+      showToast?.(err instanceof Error ? err.message : 'Bulk import failed', 'error');
+    } finally {
+      setImportingBulk(false);
+      e.target.value = '';
+    }
+  };
 
   const safeProducts = Array.isArray(sellerProducts) ? sellerProducts : [];
   const safeLowStock = Array.isArray(lowStockItems) ? lowStockItems : [];
@@ -133,7 +163,42 @@ export default function SellerCatalogTab({
             <p className="text-xs text-slate-500 mt-0.5">{t('seller.inventorySub')}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={bulkInputRef}
+            type="file"
+            accept=".csv,.xlsx"
+            onChange={handleBulkImportFile}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => sellerService.downloadBulkTemplate('csv').catch((e) => showToast?.(e?.message || 'Template download failed', 'error'))}
+            title="Download CSV/Excel Import Template"
+            className="h-10 px-3 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#059669]" />
+            <span className="hidden xl:inline">Template</span>
+          </button>
+          <button
+            type="button"
+            disabled={importingBulk}
+            onClick={() => bulkInputRef.current?.click()}
+            title="Bulk Upload Products via CSV or Excel (.xlsx)"
+            className="h-10 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>{importingBulk ? 'Uploading...' : 'Bulk Import'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => sellerService.exportBulkProducts('csv').catch((e) => showToast?.(e?.message || 'Export failed', 'error'))}
+            title="Export Store Catalog to CSV"
+            className="h-10 px-3 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <span className="hidden xl:inline">Export</span>
+          </button>
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -233,9 +298,30 @@ export default function SellerCatalogTab({
                           />
                         )}
                         <div>
-                          <span className={`font-bold text-sm block ${isLowStock ? 'text-rose-900' : 'text-slate-900'}`}>
-                            {prod.name}
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`font-bold text-sm ${isLowStock ? 'text-rose-900' : 'text-slate-900'}`}>
+                              {prod.name}
+                            </span>
+                            {prod.status && (
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                  prod.status === 'APPROVED'
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : prod.status === 'SUBMITTED'
+                                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                      : prod.status === 'REJECTED'
+                                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                                }`}
+                              >
+                                {prod.status === 'SUBMITTED'
+                                  ? 'Pending Approval'
+                                  : prod.status === 'APPROVED'
+                                    ? 'Published'
+                                    : prod.status}
+                              </span>
+                            )}
+                          </div>
                           <div className="flex flex-wrap items-center gap-2 mt-1">
                             <span className="text-xs text-slate-500 tabular-nums">
                               {prod.unit} · {prod.gallery?.length || 1} photo{(prod.gallery?.length || 1) > 1 ? 's' : ''}
@@ -314,6 +400,17 @@ export default function SellerCatalogTab({
                     </td>
                     <td className="py-3.5 px-3 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
+                        {onEditProduct && (
+                          <button
+                            type="button"
+                            onClick={() => onEditProduct(prod)}
+                            title="Edit Product Details, Brand, SKU & SEO"
+                            className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => onManageVariants?.(prod)}

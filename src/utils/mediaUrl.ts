@@ -14,8 +14,8 @@ export const MEDIA_FALLBACK_PLACEHOLDER =
     '</svg>'
   );
 
-function getApiOrigin(): string {
-  const apiBase = ENVIRONMENT.API_BASE_URL || '';
+function getApiOrigin(apiBaseOverride?: string): string {
+  const apiBase = apiBaseOverride ?? ENVIRONMENT.API_BASE_URL ?? '';
   if (typeof apiBase === 'string' && (apiBase.startsWith('http://') || apiBase.startsWith('https://'))) {
     try {
       return new URL(apiBase).origin;
@@ -33,7 +33,7 @@ function getApiOrigin(): string {
  * - `uploads/...` or `/uploads/...` (without `/media/`) -> prepends `${API_ORIGIN}/media/`.
  * - `media/...` or `/media/...` -> prepends `${API_ORIGIN}/`.
  */
-export function resolveMediaUrl(url?: string | null): string {
+export function resolveMediaUrl(url?: string | null, apiBaseOverride?: string): string {
   if (!url || typeof url !== 'string') {
     return MEDIA_FALLBACK_PLACEHOLDER;
   }
@@ -55,10 +55,10 @@ export function resolveMediaUrl(url?: string | null): string {
     return trimmed;
   }
 
-  const origin = getApiOrigin();
+  const origin = getApiOrigin(apiBaseOverride);
   const cleanRelative = trimmed.replace(/^\/+/, '');
 
-  if (cleanRelative.startsWith('uploads/')) {
+  if (cleanRelative.startsWith('uploads/') || cleanRelative.startsWith('documents/')) {
     return origin ? `${origin}/media/${cleanRelative}` : `/media/${cleanRelative}`;
   }
 

@@ -64,6 +64,18 @@ test('resolveMediaUrl maps uploads/* and /uploads/* to /media/uploads/* and hand
     resolveMediaUrl('/media/uploads/honey_5.webp'),
     '/media/uploads/honey_5.webp'
   );
+  assert.equal(
+    resolveMediaUrl('documents/license.pdf'),
+    '/media/documents/license.pdf'
+  );
+  assert.equal(
+    resolveMediaUrl('/uploads/honey_5.webp', 'https://api.oyopasal.com/api/v1'),
+    'https://api.oyopasal.com/media/uploads/honey_5.webp'
+  );
+  assert.equal(
+    resolveMediaUrl('/media/documents/license.pdf', 'https://api.oyopasal.com/api/v1'),
+    'https://api.oyopasal.com/media/documents/license.pdf'
+  );
 });
 
 test('useCheckout guards empty cart before calling checkout validate endpoint', () => {

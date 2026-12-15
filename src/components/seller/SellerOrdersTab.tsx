@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
-import { AlertCircle, MessageCircle, Navigation, Phone, RefreshCw, Truck } from 'lucide-react';
+import { AlertCircle, MessageCircle, Navigation, Phone, Printer, RefreshCw, Truck } from 'lucide-react';
 import { translateOrderStatus, TranslatorFn } from '../../i18n';
 import { Language, SellerFulfillmentItem } from '../../types';
-import { formatNepalPhoneDisplay, getTelHref, getWhatsAppHref } from '../../utils';
+import { formatNepalPhoneDisplay, getTelHref, getWhatsAppHref, resolveMediaUrl } from '../../utils';
 import SellerOrderTrackingModal from './SellerOrderTrackingModal';
+import SellerOrderInvoiceModal from './SellerOrderInvoiceModal';
+
+export type SellerOrderFilterType = 'all' | 'pending' | 'packed' | 'dispatched' | 'completed' | 'cancelled' | 'refunded';
 
 interface SellerOrdersTabProps {
   vendorName: string;
   sellerOrders: SellerFulfillmentItem[];
   loadingOrders: boolean;
   ordersError: string | null;
-  orderStatusFilter: 'all' | 'pending' | 'packed' | 'dispatched';
-  setOrderStatusFilter: (f: 'all' | 'pending' | 'packed' | 'dispatched') => void;
+  orderStatusFilter: SellerOrderFilterType;
+  setOrderStatusFilter: (f: SellerOrderFilterType) => void;
   updatingOrderId: string | number | null;
   language: Language;
   formatPrice: (n: number) => string;
@@ -40,6 +43,7 @@ export default function SellerOrdersTab({
   onUpdateStatus,
 }: SellerOrdersTabProps) {
   const [trackingFulfillment, setTrackingFulfillment] = useState<SellerFulfillmentItem | null>(null);
+  const [invoiceFulfillment, setInvoiceFulfillment] = useState<SellerFulfillmentItem | null>(null);
   const safeOrders = Array.isArray(sellerOrders) ? sellerOrders : [];
 
   const urlOrderId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('order_id') : null;
@@ -50,14 +54,14 @@ export default function SellerOrdersTab({
     }
   }, [urlOrderId]);
 
-  const filterOptions: { id: 'all' | 'pending' | 'packed' | 'dispatched'; label: string }[] = [
+  const filterOptions: { id: SellerOrderFilterType; label: string }[] = [
     { id: 'all', label: language === 'ne' ? `सबै (${safeOrders.length})` : `All Orders (${safeOrders.length})` },
     {
       id: 'pending',
       label:
         language === 'ne'
           ? `नयाँ / बाँकी (${safeOrders.filter((o) => ['ORDER_PLACED', 'CONFIRMED_BY_VENDOR', 'CONFIRMED', 'PENDING', 'PROCESSING'].includes(o.status)).length})`
-          : `New / Pending (${safeOrders.filter((o) => ['ORDER_PLACED', 'CONFIRMED_BY_VENDOR', 'CONFIRMED', 'PENDING', 'PROCESSING'].includes(o.status)).length})`,
+          : `Pending / Processing (${safeOrders.filter((o) => ['ORDER_PLACED', 'CONFIRMED_BY_VENDOR', 'CONFIRMED', 'PENDING', 'PROCESSING'].includes(o.status)).length})`,
     },
     {
       id: 'packed',
@@ -70,8 +74,20 @@ export default function SellerOrdersTab({
       id: 'dispatched',
       label:
         language === 'ne'
-          ? `पठाइएको / सम्पन्न (${safeOrders.filter((o) => ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'SHIPPED', 'CANCELLED', 'REJECTED'].includes(o.status)).length})`
-          : `Dispatched / Done (${safeOrders.filter((o) => ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'SHIPPED', 'CANCELLED', 'REJECTED'].includes(o.status)).length})`,
+          ? `डेलिभरीमा (${safeOrders.filter((o) => ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY', 'SHIPPED'].includes(o.status)).length})`
+          : `Out for Delivery (${safeOrders.filter((o) => ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY', 'SHIPPED'].includes(o.status)).length})`,
+    },
+    {
+      id: 'completed',
+      label: `Completed (${safeOrders.filter((o) => o.status === 'DELIVERED').length})`,
+    },
+    {
+      id: 'cancelled',
+      label: `Cancelled (${safeOrders.filter((o) => ['CANCELLED', 'REJECTED'].includes(o.status)).length})`,
+    },
+    {
+      id: 'refunded',
+      label: `Refunded (${safeOrders.filter((o) => o.status === 'REFUNDED' || o.payment_status === 'REFUNDED').length})`,
     },
   ];
 
@@ -83,7 +99,16 @@ export default function SellerOrdersTab({
       return ['PACKED_BY_VENDOR', 'PACKED', 'READY_FOR_RIDER_PICKUP', 'READY_FOR_DISPATCH'].includes(ord.status);
     }
     if (orderStatusFilter === 'dispatched') {
-      return ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'SHIPPED', 'CANCELLED', 'REJECTED'].includes(ord.status);
+      return ['RIDER_ASSIGNED', 'OUT_FOR_DELIVERY', 'SHIPPED'].includes(ord.status);
+    }
+    if (orderStatusFilter === 'completed') {
+      return ord.status === 'DELIVERED';
+    }
+    if (orderStatusFilter === 'cancelled') {
+      return ['CANCELLED', 'REJECTED'].includes(ord.status);
+    }
+    if (orderStatusFilter === 'refunded') {
+      return ord.status === 'REFUNDED' || ord.payment_status === 'REFUNDED';
     }
     return true;
   });
@@ -209,17 +234,27 @@ export default function SellerOrdersTab({
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-800 font-semibold">
                     {Array.isArray(ord.items) && ord.items.length > 0
-                      ? ord.items.map((i, idx) => (
-                          <span key={i.id || idx} className="inline-flex items-center gap-1 bg-white border border-slate-200/80 px-2.5 py-1 rounded-xl">
-                            <span className="tabular-nums">{i.quantity}x {i.product_name}</span>
-                            {(i.color || i.size) && (
-                              <span className="text-[11px] font-semibold text-[#059669] bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">
-                                {[i.color, i.size].filter(Boolean).join(' · ')}
-                              </span>
-                            )}
-                            <span className="text-[11px] font-normal text-slate-500">({i.unit})</span>
-                          </span>
-                        ))
+                      ? ord.items.map((i, idx) => {
+                          const itemThumb = resolveMediaUrl(i.image_url || i.image || '');
+                          return (
+                            <span key={i.id || idx} className="inline-flex items-center gap-1.5 bg-white border border-slate-200/80 px-2.5 py-1 rounded-xl">
+                              {itemThumb && (
+                                <img
+                                  src={itemThumb}
+                                  alt={i.product_name}
+                                  className="w-6 h-6 rounded-md object-cover border border-slate-200 shrink-0"
+                                />
+                              )}
+                              <span className="tabular-nums">{i.quantity}x {i.product_name}</span>
+                              {(i.color || i.size) && (
+                                <span className="text-[11px] font-semibold text-[#059669] bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">
+                                  {[i.color, i.size].filter(Boolean).join(' · ')}
+                                </span>
+                              )}
+                              <span className="text-[11px] font-normal text-slate-500">({i.unit})</span>
+                            </span>
+                          );
+                        })
                       : 'Order items attached'}
                   </div>
                   <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
@@ -333,6 +368,15 @@ export default function SellerOrdersTab({
                   )}
                   <button
                     type="button"
+                    onClick={() => setInvoiceFulfillment(ord)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    title="Print Order Invoice"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Invoice</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setTrackingFulfillment(ord)}
                     className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                     title="View Live GPS Tracking"
@@ -356,6 +400,15 @@ export default function SellerOrdersTab({
           onClose={() => setTrackingFulfillment(null)}
           onUpdateStatus={onUpdateStatus}
           updatingOrderId={updatingOrderId}
+        />
+      )}
+
+      {invoiceFulfillment && (
+        <SellerOrderInvoiceModal
+          fulfillment={invoiceFulfillment}
+          vendorName={vendorName}
+          formatPrice={formatPrice}
+          onClose={() => setInvoiceFulfillment(null)}
         />
       )}
     </div>

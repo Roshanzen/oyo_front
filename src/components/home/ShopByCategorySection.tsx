@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { RefreshCw, AlertCircle, Folder, Package } from 'lucide-react';
+import { RefreshCw, AlertCircle, Folder, Package, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Category } from '../../types';
 import { categoryService } from '../../services';
 import { useApp } from '../../context';
@@ -12,6 +12,13 @@ interface ShopByCategorySectionProps {
   initialLoading?: boolean;
 }
 
+function getItemsPerPageForWidth(width: number): number {
+  if (width >= 1024) return 20; // 10 cols x 2 rows
+  if (width >= 768) return 16;  // 8 cols x 2 rows
+  if (width >= 640) return 12;  // 6 cols x 2 rows
+  return 8;                     // 4 cols x 2 rows
+}
+
 export default function ShopByCategorySection({
   initialCategories,
   initialLoading,
@@ -21,10 +28,43 @@ export default function ShopByCategorySection({
 
   const [categories, setCategories] = useState<Category[]>(initialCategories || []);
   const [loading, setLoading] = useState<boolean>(
-    initialLoading !== undefined ? initialLoading : (initialCategories ? false : true)
+    initialLoading !== undefined ? initialLoading : initialCategories ? false : true
   );
   const [error, setError] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [currentPage, setCurrentPage] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(() =>
+    typeof window !== 'undefined' ? getItemsPerPageForWidth(window.innerWidth) : 20
+  );
+
+  useEffect(() => {
+    const onResize = () => {
+      setItemsPerPage(getItemsPerPageForWidth(window.innerWidth));
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const pages = useMemo(() => {
+    const chunks: Category[][] = [];
+    for (let i = 0; i < categories.length; i += itemsPerPage) {
+      chunks.push(categories.slice(i, i + itemsPerPage));
+    }
+    return chunks.length > 0 ? chunks : [[]];
+  }, [categories, itemsPerPage]);
+
+  const totalPages = Math.max(1, pages.length);
+
+  useEffect(() => {
+    setCurrentPage((prev) => Math.min(prev, totalPages - 1));
+  }, [totalPages]);
+
+  const handleSlide = (direction: 'left' | 'right') => {
+    setCurrentPage((prev) => {
+      if (direction === 'left') return Math.max(0, prev - 1);
+      return Math.min(totalPages - 1, prev + 1);
+    });
+  };
 
   const fetchCategories = useCallback(async (isInitial = false) => {
     try {
@@ -32,12 +72,10 @@ export default function ShopByCategorySection({
       setError(null);
       const res = await categoryService.getCategories({ bypassCache: !isInitial });
       const rawResults = Array.isArray(res?.results) ? res.results : Array.isArray(res) ? res : [];
-      // Filter active parent categories, sorted by ordering
       const activeCats = rawResults
         .filter((cat) => (cat.parent_id == null && cat.parent == null) && (cat as any).is_active !== false)
         .sort((a, b) => (a.ordering ?? 0) - (b.ordering ?? 0));
 
-      // Deduplicate categories by normalized name: cat.name.trim().toLowerCase()
       const seenNames = new Set<string>();
       const uniqueCats: Category[] = [];
       for (const cat of activeCats) {
@@ -63,7 +101,6 @@ export default function ShopByCategorySection({
     }
   }, []);
 
-  // Fetch on mount if initialCategories not supplied
   useEffect(() => {
     if (!initialCategories || initialCategories.length === 0) {
       fetchCategories(true);
@@ -73,7 +110,6 @@ export default function ShopByCategorySection({
     }
   }, [initialCategories, initialLoading, fetchCategories]);
 
-  // Listen for real-time category updates (e.g. from admin actions)
   useEffect(() => {
     const handleUpdated = () => {
       fetchCategories(false);
@@ -87,37 +123,63 @@ export default function ShopByCategorySection({
   return (
     <section
       data-testid="shop-by-category-section"
-      className="py-6 bg-transparent my-2 select-none"
+      className="py-5 sm:py-6 bg-transparent my-1 select-none"
     >
       <div className="w-full px-4 sm:px-6 lg:px-10">
-        {/* Section Header: Left Title + Right Link */}
+        {/* Section Header */}
         <div className="flex items-center justify-between w-full gap-4 mb-4">
           <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
             Popular Categories
           </h2>
-          <Link
-            to="/categories"
-            className="text-xs sm:text-sm font-semibold text-[#059669] dark:text-emerald-400 hover:text-[#047857] dark:hover:text-emerald-300 hover:underline inline-flex items-center gap-1 transition-colors shrink-0 whitespace-nowrap"
-            title="Explore All Categories"
-          >
-            <span>Explore All Categories</span>
-            <span aria-hidden="true">&rarr;</span>
-          </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleSlide('left')}
+                disabled={currentPage === 0}
+                aria-label="Previous categories"
+                className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-[#059669] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSlide('right')}
+                disabled={currentPage >= totalPages - 1}
+                aria-label="Next categories"
+                className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-[#059669] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block h-4 w-px bg-slate-200 dark:bg-slate-700"
+            />
+            <Link
+              to="/categories"
+              className="text-xs sm:text-sm font-semibold text-[#059669] dark:text-emerald-400 hover:text-[#047857] dark:hover:text-emerald-300 hover:underline inline-flex items-center gap-1 transition-colors shrink-0 whitespace-nowrap"
+              title="Explore All Categories"
+            >
+              <span>Explore All Categories</span>
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Loading State: Square Skeleton Tiles */}
+        {/* Loading State: Squircle Skeleton Grid */}
         {loading && (
-          <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3.5">
-            {Array.from({ length: 10 }).map((_, idx) => (
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-x-3 sm:gap-x-4 gap-y-5">
+            {Array.from({ length: 20 }).map((_, idx) => (
               <div key={`cat-skeleton-${idx}`} className="flex flex-col items-center">
-                <div className="w-full aspect-square rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-                <div className="w-16 h-3.5 bg-slate-200 dark:bg-slate-800 rounded-md mt-2 animate-pulse" />
+                <div className="aspect-square w-full rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                <div className="mt-2 h-3 w-3/4 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
               </div>
             ))}
           </div>
         )}
 
-        {/* Error State with Graceful Fallback & Retry */}
+        {/* Error State */}
         {!loading && error && (
           <div className="p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-rose-200 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-2">
             <div className="flex items-center gap-2 text-rose-600 font-semibold text-sm">
@@ -144,69 +206,63 @@ export default function ShopByCategorySection({
           </div>
         )}
 
-        {/* Popular Categories Grid: Compact Square-Tile Layout */}
+        {/* 2-Row x 10-Column Paginated Minimal Squircle Tile Grid */}
         {!loading && !error && categories.length > 0 && (
-          <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3.5">
-            {categories.map((cat) => {
-              const uploadedSrc = resolveCategoryImageUrl(cat);
-              const isBroken = Boolean(failedImages[cat.id]);
-              const hasValidImage = Boolean(uploadedSrc) && !isBroken;
-
-              const displayName = translateCategoryName(cat.slug, cat.name, language);
-
-              const handleNavigate = () => {
-                navigate(cat.slug ? `/category/${cat.slug}` : `/category/${cat.id}`);
-              };
-
-              return (
+          <div className="overflow-hidden">
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${currentPage * 100}%)` }}
+            >
+              {pages.map((pageCats, pageIdx) => (
                 <div
-                  key={cat.id}
-                  role="link"
-                  tabIndex={0}
-                  onClick={handleNavigate}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleNavigate();
-                    }
-                  }}
-                  className="group flex flex-col items-center text-center cursor-pointer select-none"
+                  key={`cat-page-${pageIdx}`}
+                  className="w-full shrink-0 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-x-3 sm:gap-x-4 gap-y-5 py-1"
                 >
-                  {/* Square Image Tile */}
-                  <div className="w-full aspect-square rounded-2xl bg-[#F3F4F6] dark:bg-slate-800/90 p-3 flex items-center justify-center overflow-hidden border border-slate-200/80 dark:border-slate-700/80 shadow-2xs group-hover:border-emerald-300/80 dark:group-hover:border-emerald-500/70 group-hover:bg-emerald-50/40 dark:group-hover:bg-emerald-950/40 transition-all">
-                    {hasValidImage ? (
-                      <img
-                        src={uploadedSrc!}
-                        alt={displayName || cat.name || 'Category'}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        onError={() => {
-                          setFailedImages((prev) => ({
-                            ...prev,
-                            [cat.id]: true,
-                          }));
-                        }}
-                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                      />
-                    ) : (
-                      <div className="w-full h-full rounded-xl bg-gradient-to-br from-emerald-50/80 via-white to-slate-100 dark:from-emerald-950/50 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-[#059669]/70">
-                        <Package className="w-8 h-8 sm:w-10 sm:h-10 text-slate-400 dark:text-slate-500 stroke-[1.5]" />
-                      </div>
-                    )}
-                  </div>
+                  {pageCats.map((cat) => {
+                    const uploadedSrc = resolveCategoryImageUrl(cat);
+                    const isBroken = Boolean(failedImages[cat.id]);
+                    const hasValidImage = Boolean(uploadedSrc) && !isBroken;
+                    const displayName = translateCategoryName(cat.slug, cat.name, language);
 
-                  {/* Centered Category Title & Live Item Count */}
-                  <span className="mt-2 text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#059669] dark:group-hover:text-emerald-400 leading-snug line-clamp-2 max-w-[115px] tracking-tight">
-                    {displayName}
-                  </span>
-                  {typeof (cat as any).product_count === 'number' && (cat as any).product_count > 0 && (
-                    <span className="text-[11px] font-medium text-slate-400 dark:text-slate-400 tabular-nums mt-0.5">
-                      {(cat as any).product_count} items
-                    </span>
-                  )}
+                    const handleNavigate = () => {
+                      navigate(cat.slug ? `/category/${cat.slug}` : `/category/${cat.id}`);
+                    };
+
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={handleNavigate}
+                        className="group flex flex-col items-center text-center cursor-pointer focus:outline-none select-none min-w-0"
+                      >
+                        <div className="aspect-square w-full rounded-2xl bg-[#F3F4F6] dark:bg-slate-800/90 flex items-center justify-center p-3 overflow-hidden transition-transform duration-200 group-hover:scale-105">
+                          {hasValidImage ? (
+                            <img
+                              src={uploadedSrc!}
+                              alt={displayName || cat.name || 'Category'}
+                              referrerPolicy="no-referrer"
+                              loading="lazy"
+                              onError={() => {
+                                setFailedImages((prev) => ({
+                                  ...prev,
+                                  [cat.id]: true,
+                                }));
+                              }}
+                              className="w-full h-full object-contain drop-shadow-sm"
+                            />
+                          ) : (
+                            <Package className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-600/75 dark:text-emerald-400/80 stroke-[1.6]" />
+                          )}
+                        </div>
+                        <span className="mt-2 text-center text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-[#059669] dark:group-hover:text-emerald-400 leading-snug line-clamp-2 transition-colors">
+                          {displayName}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         )}
       </div>

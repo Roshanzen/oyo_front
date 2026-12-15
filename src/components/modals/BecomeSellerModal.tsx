@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context';
-import { authService, vendorService, sellerOnboardingService } from '../../services';
-import { Vendor } from '../../types';
+import { sellerOnboardingService } from '../../services';
+import { Coordinates, Vendor } from '../../types';
+import { LeafletLocationPicker } from '../common/LeafletLocationPicker';
 import {
   X,
   Store,
@@ -18,8 +19,10 @@ import {
   Lock,
   FileText,
   ArrowRight,
-  ShieldCheck,
-  Sparkles
+  Upload,
+  Loader2,
+  Sparkles,
+  ShieldCheck
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -32,9 +35,13 @@ export default function BecomeSellerModal() {
   const [city, setCity] = useState('Kathmandu');
   const [area, setArea] = useState('');
   const [contactPerson, setContactPerson] = useState('');
-  const [username, setUsername] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [coords, setCoords] = useState<Coordinates>({ lat: 27.7172, lng: 85.324 });
+  const [logoUrl, setLogoUrl] = useState('');
+  const [docUrl, setDocUrl] = useState('');
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
 
   // Prefill customer credentials if logged in
   useEffect(() => {
@@ -50,11 +57,26 @@ export default function BecomeSellerModal() {
       }
     }
   }, [user, becomeSellerModalOpen]);
-  const [dailyOrders, setDailyOrders] = useState('20-50');
   const [password, setPassword] = useState('');
   const [panVatNumber, setPanVatNumber] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<{ success: boolean; message: string; vendor?: Vendor } | null>(null);
+
+  const handleFileUpload = async (file: File | undefined, kind: 'logo' | 'doc') => {
+    if (!file) return;
+    const setBusy = kind === 'logo' ? setUploadingLogo : setUploadingDoc;
+    setBusy(true);
+    try {
+      const asset = await sellerOnboardingService.uploadOnboardingDocument(file, 'seller_application');
+      if (kind === 'logo') setLogoUrl(asset.url);
+      else setDocUrl(asset.url);
+      showToast(`${file.name} uploaded cleanly.`, 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'File upload failed', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleClose = () => {
     setBecomeSellerModalOpen(false);
@@ -66,13 +88,13 @@ export default function BecomeSellerModal() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
     if (!storeName.trim() || !contactPerson.trim() || !phone.trim() || !area.trim()) {
       showToast('Please fill in all required store and contact fields.', 'error');
       return;
     }
-    if (!cleanUsername || !/^[a-zA-Z0-9_.-]{3,30}$/.test(cleanUsername)) {
-      showToast('Please choose a valid store username (3-30 characters: letters, numbers, ., _, -).', 'error');
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      showToast('Please enter a valid email address for Seller Portal login.', 'error');
       return;
     }
     if (!password || password.length < 6) {
@@ -82,13 +104,11 @@ export default function BecomeSellerModal() {
 
     setSubmitting(true);
     try {
-      const cleanEmail = email.trim().toLowerCase();
       const res = await sellerOnboardingService.submitApplication({
         full_name: contactPerson.trim(),
-        username: cleanUsername,
         password,
         confirm_password: password,
-        email: cleanEmail || undefined,
+        email: cleanEmail,
         phone: phone.trim(),
         business_name: storeName.trim(),
         business_category: category,
@@ -96,7 +116,11 @@ export default function BecomeSellerModal() {
         district: city,
         municipality: city,
         complete_address: `${area.trim()}, ${city}`,
+        latitude: Number(coords.lat.toFixed(6)),
+        longitude: Number(coords.lng.toFixed(6)),
         pan_vat_number: panVatNumber.trim() || undefined,
+        logo_url: logoUrl || undefined,
+        registration_doc_url: docUrl || undefined,
         declaration_confirmed: true,
       });
 
@@ -313,25 +337,25 @@ export default function BecomeSellerModal() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-bold text-slate-700 block mb-1">
-                    Store Login Username <span className="text-rose-500">*</span>
+                  <label className="text-sm font-bold text-slate-700 block mb-1 dark:text-slate-200">
+                    Store Login Email <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                     <input
-                      type="text"
+                      type="email"
                       required
                       autoComplete="off"
-                      value={username ?? ''}
-                      onChange={(e) => setUsername(e.target.value.replace(/\s+/g, '').toLowerCase())}
-                      placeholder="e.g. himalayan_mart"
-                      className="w-full pl-9 pr-3 py-2.5 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                      value={email ?? ''}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="owner@yourstore.com"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:focus:bg-slate-900"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-slate-700 block mb-1">
+                  <label className="text-sm font-bold text-slate-700 block mb-1 dark:text-slate-200">
                     Password (for Seller Portal) <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -344,47 +368,15 @@ export default function BecomeSellerModal() {
                       value={password ?? ''}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Min. 6 characters"
-                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:focus:bg-slate-900"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-bold text-slate-700 block mb-1">
-                    {t('become.email')} (Optional)
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                    <input
-                      type="email"
-                      value={email ?? ''}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Optional email"
-                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-sm font-bold text-slate-700 block mb-1">
-                    {t('become.dailyOrders')}
-                  </label>
-                  <select
-                    value={dailyOrders ?? '10-20'}
-                    onChange={(e) => setDailyOrders(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none cursor-pointer"
-                  >
-                    <option value="10-20">10 - 20 orders / day</option>
-                    <option value="20-50">20 - 50 orders / day</option>
-                    <option value="50-100">50 - 100 orders / day</option>
-                    <option value="100+">100+ orders / day</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-bold text-slate-700 block mb-1">
+                  <label className="text-sm font-bold text-slate-700 block mb-1 dark:text-slate-200">
                     PAN / VAT Number (Optional)
                   </label>
                   <div className="relative">
@@ -394,10 +386,44 @@ export default function BecomeSellerModal() {
                       value={panVatNumber ?? ''}
                       onChange={(e) => setPanVatNumber(e.target.value)}
                       placeholder="e.g. 601234567"
-                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white text-slate-900 focus:border-emerald-500 focus:outline-none dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:focus:bg-slate-900"
                     />
                   </div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="flex flex-col justify-center items-center px-2 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer hover:border-emerald-500">
+                    {uploadingLogo ? <Loader2 className="w-4 h-4 animate-spin text-emerald-600" /> : <Upload className="w-4 h-4 text-emerald-600" />}
+                    <span className="mt-1 truncate max-w-full">{logoUrl ? 'Logo Uploaded' : 'Store Logo'}</span>
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,image/*"
+                      onChange={(e) => handleFileUpload(e.target.files?.[0], 'logo')}
+                      className="hidden"
+                    />
+                  </label>
+                  <label className="flex flex-col justify-center items-center px-2 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer hover:border-emerald-500">
+                    {uploadingDoc ? <Loader2 className="w-4 h-4 animate-spin text-emerald-600" /> : <FileText className="w-4 h-4 text-emerald-600" />}
+                    <span className="mt-1 truncate max-w-full">{docUrl ? 'Doc Uploaded' : 'PDF/DOC/IMG'}</span>
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*"
+                      onChange={(e) => handleFileUpload(e.target.files?.[0], 'doc')}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block mb-1.5">
+                  Pin Store Physical Location ({coords.lat.toFixed(4)}, {coords.lng.toFixed(4)})
+                </label>
+                <LeafletLocationPicker
+                  coords={coords}
+                  onChangeCoords={setCoords}
+                  className="w-full h-40 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
+                />
               </div>
 
               <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -460,7 +486,7 @@ export default function BecomeSellerModal() {
                 <span>Status: Awaiting Admin Approval in /admin</span>
               </div>
               <p className="text-sm text-slate-500 max-w-md mx-auto mt-2">
-                Your store <strong>"{submittedData.vendor?.name || storeName}"</strong> (<span className="font-mono font-bold text-emerald-700">@{username.trim().toLowerCase()}</span>) has been registered with status <span className="font-bold text-amber-600">PENDING</span>.
+                Your store <strong>"{submittedData.vendor?.name || storeName}"</strong> (<span className="font-mono font-bold text-emerald-700">{email.trim().toLowerCase()}</span>) has been registered with status <span className="font-bold text-amber-600">PENDING</span>.
               </p>
             </div>
 
@@ -471,7 +497,7 @@ export default function BecomeSellerModal() {
               </div>
               <ul className="space-y-1.5 text-slate-600 list-disc pl-4 text-xs">
                 <li>An administrator will review and approve your store application in <span className="font-semibold">/admin</span>.</li>
-                <li>Once approved, sign straight into <span className="font-semibold">/seller</span> using username <span className="font-mono font-bold">@{username.trim().toLowerCase()}</span> and your password — no email needed.</li>
+                <li>Once approved, sign straight into <span className="font-semibold">/seller</span> using your store email <span className="font-mono font-bold">{email.trim().toLowerCase()}</span> and password.</li>
                 <li>Our team may contact <strong>{phone}</strong> if store verification is needed.</li>
               </ul>
             </div>
@@ -481,7 +507,7 @@ export default function BecomeSellerModal() {
                 type="button"
                 onClick={() => {
                   handleClose();
-                  navigate(`/seller/track?app=${encodeURIComponent(submittedData.vendor?.id || '')}&id=${encodeURIComponent(username.trim().toLowerCase() || email.trim())}`);
+                  navigate(`/seller/track?app=${encodeURIComponent(submittedData.vendor?.id || '')}&id=${encodeURIComponent(email.trim().toLowerCase())}`);
                 }}
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors cursor-pointer flex items-center gap-1.5"
               >

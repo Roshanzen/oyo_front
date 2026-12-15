@@ -1,6 +1,7 @@
-import React from 'react';
-import { Search, ShoppingBag } from 'lucide-react';
+import React, { useState } from 'react';
+import { Eye, Search, ShoppingBag } from 'lucide-react';
 import { AdminRiderItem, Order } from '../../types';
+import AdminOrderDetailModal from './AdminOrderDetailModal';
 
 interface AdminOrdersDispatchTabProps {
   orders: Order[];
@@ -20,6 +21,8 @@ interface AdminOrdersDispatchTabProps {
   onSelectRider: (orderId: string, riderId: number | string) => void;
   onAssignRider: (orderId: string, orderNumber: string) => void;
   formatPrice: (n: number) => string;
+  showToast?: (msg: string, type?: 'success' | 'error' | 'info') => void;
+  onRefresh?: () => void;
 }
 
 export default function AdminOrdersDispatchTab({
@@ -40,7 +43,10 @@ export default function AdminOrdersDispatchTab({
   onSelectRider,
   onAssignRider,
   formatPrice,
+  showToast = () => {},
+  onRefresh,
 }: AdminOrdersDispatchTabProps) {
+  const [inspectOrderId, setInspectOrderId] = useState<string | null>(null);
   return (
     <div className="space-y-4 font-sans antialiased">
       {/* Search & Status Filters */}
@@ -182,6 +188,14 @@ export default function AdminOrdersDispatchTab({
                   >
                     Assign Rider
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setInspectOrderId(ord.id)}
+                    className="h-9 px-3 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5 text-[#059669]" />
+                    <span>Details</span>
+                  </button>
                 </div>
               </div>
             );
@@ -214,6 +228,13 @@ export default function AdminOrdersDispatchTab({
           </div>
         </div>
       )}
+      <AdminOrderDetailModal
+        orderId={inspectOrderId}
+        onClose={() => setInspectOrderId(null)}
+        formatPrice={formatPrice}
+        showToast={showToast}
+        onUpdated={onRefresh}
+      />
     </div>
   );
 }

@@ -121,6 +121,7 @@ export interface SellerAnalyticsResponse {
 }
 
 export interface SellerFulfillmentItem {
+  id?: string | number;
   fulfillment_id: string | number;
   order_id: string;
   order_number: string;
@@ -133,6 +134,10 @@ export interface SellerFulfillmentItem {
   customer_area: string;
   delivery_address?: string;
   delivery_city?: string;
+  delivery_option?: string;
+  scheduled_date?: string | null;
+  scheduled_time_slot?: string;
+  alternate_phone?: string;
   notes?: string | null;
   payment_method: string;
   payment_status: string;
@@ -151,6 +156,7 @@ export interface SellerFulfillmentItem {
     total_price?: number;
     total?: number;
     image?: string;
+    image_url?: string;
     color?: string;
     size?: string;
     variant_name?: string;
@@ -173,11 +179,21 @@ export interface SellerDashboardStats {
   total_products: number;
   in_stock_count: number;
   low_stock_count: number;
+  pending_products?: number;
   total_orders: number;
   pending_orders: number;
+  processing_orders?: number;
+  completed_orders?: number;
+  cancelled_orders?: number;
+  today_sales?: number;
+  monthly_sales?: number;
+  total_sales?: number;
   total_revenue: number;
   total_commission: number;
   net_earnings: number;
+  available_balance?: number;
+  pending_payout?: number;
+  withdrawable_balance?: number;
   commission_rate: number;
 }
 
@@ -236,6 +252,15 @@ export interface StoreProfileData {
   area_ward: string;
   opening_time: string;
   closing_time: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  whatsapp_number?: string;
+  holiday_schedule?: string[];
+  is_closed_for_holiday?: boolean;
+  pickup_enabled?: boolean;
+  service_areas?: string[];
+  shipping_policy?: string;
+  return_policy?: string;
   logo_url: string;
   cover_banner_url: string;
   gallery_images: StoreGalleryImageItem[];
@@ -249,6 +274,118 @@ export interface StoreProfileData {
   contact_phone?: string;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface SellerWithdrawalMetrics {
+  total_revenue: number;
+  total_commission: number;
+  net_earnings: number;
+  available_balance: number;
+  withdrawable_balance: number;
+  pending_payment: number;
+  vat_estimate: number;
+  currency: string;
+}
+
+export interface SellerWithdrawalItem {
+  id: string;
+  request_number: string;
+  amount: number;
+  status: 'PENDING' | 'APPROVED' | 'PAID' | 'REJECTED' | string;
+  remarks?: string;
+  admin_note?: string;
+  created_at: string;
+}
+
+export interface SellerBankDetails {
+  bank_name: string;
+  bank_account_name: string;
+  bank_account_number: string;
+  bank_branch: string;
+  pan_vat_number: string;
+}
+
+export interface SellerWithdrawalsResponse {
+  success: boolean;
+  metrics: SellerWithdrawalMetrics;
+  bank: SellerBankDetails;
+  withdrawals: SellerWithdrawalItem[];
+  settlements: Array<{
+    id: string;
+    settlement_number: string;
+    gross_amount: number;
+    platform_commission: number;
+    net_payout: number;
+    status: string;
+    bank_reference?: string;
+    paid_at?: string | null;
+    created_at: string;
+  }>;
+}
+
+export interface SellerCustomerItem {
+  customer_id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  order_count: number;
+  is_repeat_customer: boolean;
+  total_spent: number;
+  last_order_at?: string | null;
+  orders: Array<{
+    sub_order_number: string;
+    order_number: string;
+    status: string;
+    total: number;
+    created_at: string | null;
+  }>;
+  complaints: Array<{
+    id: string;
+    rating: number;
+    title: string;
+    comment: string;
+    product_name: string;
+    created_at: string | null;
+  }>;
+}
+
+export interface SellerCouponItem {
+  id: string;
+  code: string;
+  discount_type: 'PERCENTAGE' | 'FIXED' | string;
+  discount_value: number;
+  min_order_amount: number;
+  usage_limit: number;
+  used_count: number;
+  is_active: boolean;
+  valid_from?: string | null;
+  valid_until?: string | null;
+}
+
+export interface SellerCampaignRequestItem {
+  id: string;
+  request_type: 'DISCOUNT_OFFER' | 'FESTIVAL_OFFER' | 'FEATURED_PRODUCT' | 'PROMO_BANNER' | string;
+  title: string;
+  description: string;
+  product_id?: string | null;
+  product_name?: string | null;
+  discount_percentage?: number | null;
+  banner_image_url?: string;
+  status: string;
+  created_at: string;
+}
+
+export interface SellerMarketingResponse {
+  success: boolean;
+  coupons: SellerCouponItem[];
+  campaigns: SellerCampaignRequestItem[];
+  best_selling: Array<{
+    product_id: string;
+    name: string;
+    image_url?: string | null;
+    units_sold: number;
+    revenue: number;
+  }>;
 }
 
 

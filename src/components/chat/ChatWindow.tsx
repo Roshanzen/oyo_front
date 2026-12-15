@@ -11,6 +11,9 @@ import {
   X,
   AlertCircle,
   RefreshCw,
+  Paperclip,
+  FileText,
+  Download,
 } from 'lucide-react';
 import { messagingService } from '../../services/messagingService';
 import {
@@ -47,8 +50,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [inputText, setInputText] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const pollingTimerRef = useRef<any>(null);
   const isComponentMounted = useRef(true);
@@ -143,11 +149,42 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     };
   }, [conversationId, asRole, scrollToBottom]);
 
+  const clearSelectedFile = useCallback(() => {
+    setSelectedFile(null);
+    if (filePreviewUrl) {
+      URL.revokeObjectURL(filePreviewUrl);
+      setFilePreviewUrl(null);
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [filePreviewUrl]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Attachment size must be 10 MB or less.');
+      e.target.value = '';
+      return;
+    }
+    setError(null);
+    if (filePreviewUrl) {
+      URL.revokeObjectURL(filePreviewUrl);
+    }
+    setSelectedFile(file);
+    if (file.type.startsWith('image/')) {
+      setFilePreviewUrl(URL.createObjectURL(file));
+    } else {
+      setFilePreviewUrl(null);
+    }
+  };
+
   // Handle send message
   const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const content = inputText.trim();
-    if (!content || sending) return;
+    if ((!content && !selectedFile) || sending) return;
 
     if (content.length > 2000) {
       setError('Message exceeds 2,000 character limit.');
@@ -158,10 +195,15 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     setError(null);
 
     try {
-      const newMsg = await messagingService.sendMessage(conversationId, { content }, asRole);
+      const newMsg = await messagingService.sendMessage(
+        conversationId,
+        { content, file: selectedFile },
+        asRole
+      );
       if (!isComponentMounted.current) return;
 
       setInputText('');
+      clearSelectedFile();
       setMessages((prev) => [...prev, newMsg]);
       setTimeout(() => scrollToBottom(true), 50);
 
@@ -337,7 +379,43 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                         : 'bg-white text-slate-800 border border-slate-200 rounded-bl-xs dark:bg-[#111827] dark:text-slate-200 dark:border-slate-800'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                    {msg.attachment_url && (
+                      <div className={msg.content ? 'mb-2' : ''}>
+                        {msg.attachment_type === 'image' ||
+                        /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(msg.attachment_url) ? (
+                          <a
+                            href={msg.attachment_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block rounded-xl overflow-hidden border border-black/10 dark:border-white/10"
+                          >
+                            <img
+                              src={msg.attachment_url}
+                              alt={msg.attachment_name || 'Chat attachment'}
+                              className="max-h-48 w-full object-cover"
+                            />
+                          </a>
+                        ) : (
+                          <a
+                            href={msg.attachment_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition ${
+                              isMine
+                                ? 'bg-emerald-700/60 border-emerald-400/40 text-white hover:bg-emerald-700'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200'
+                            }`}
+                          >
+                            <FileText className="w-4 h-4 shrink-0" />
+                            <span className="truncate max-w-[160px]">
+                              {msg.attachment_name || 'Attached Document'}
+                            </span>
+                            <Download className="w-3.5 h-3.5 shrink-0 ml-auto opacity-80" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                    {msg.content && <p className="whitespace-pre-wrap">{msg.content}</p>}
                     <div
                       className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
                         isMine ? 'text-emerald-100' : 'text-slate-400'
@@ -345,11 +423,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     >
                       <span>{formatMessageTime(msg.created_at)}</span>
                       {isMine && (
-                        msg.is_read ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" title="Read" />
-                        ) : (
-                          <Check className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" title="Delivered" />
-                        )
+                        <span title={msg.is_read ? 'Read' : 'Delivered'}>
+                          {msg.is_read ? (
+                            <CheckCheck className="w-3.5 h-3.5 text-emerald-100 dark:text-emerald-300" />
+                          ) : (
+                            <Check className="w-3.5 h-3.5 text-emerald-100 dark:text-emerald-300" />
+                          )}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -383,7 +463,46 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         onSubmit={handleSendMessage}
         className="p-3 bg-white border-t border-slate-200 shrink-0 dark:bg-[#111827] dark:border-slate-800"
       >
+        {selectedFile && (
+          <div className="mb-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-700/50 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              {filePreviewUrl ? (
+                <img src={filePreviewUrl} alt="Preview" className="w-8 h-8 rounded object-cover shrink-0" />
+              ) : (
+                <FileText className="w-4 h-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
+              )}
+              <span className="truncate font-medium text-emerald-900 dark:text-emerald-200">
+                {selectedFile.name}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={clearSelectedFile}
+              className="p-1 rounded hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 cursor-pointer"
+              aria-label="Remove attachment"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
         <div className="flex items-end gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={sending}
+            title="Attach photo or document (.jpg, .png, .pdf, .doc, .docx)"
+            aria-label="Attach photo or document"
+            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            <Paperclip className="w-4 h-4" />
+          </button>
           <textarea
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
@@ -392,13 +511,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             rows={compact ? 1 : 2}
             maxLength={2000}
             disabled={sending}
-            className="flex-1 resize-none px-3.5 py-2 rounded-xl text-sm bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 placeholder-slate-400 transition dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70"
+            className="flex-1 resize-none px-3.5 py-2 rounded-xl text-sm bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 placeholder-slate-400 transition dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400"
           />
           <button
             type="submit"
-            disabled={!inputText.trim() || sending}
+            disabled={(!inputText.trim() && !selectedFile) || sending}
             className={`p-2.5 sm:px-4 sm:py-2.5 rounded-xl text-white font-medium text-sm flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0 ${
-              !inputText.trim() || sending
+              (!inputText.trim() && !selectedFile) || sending
                 ? 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none dark:text-slate-400'
                 : 'bg-emerald-600 hover:bg-emerald-700 active:scale-95'
             }`}

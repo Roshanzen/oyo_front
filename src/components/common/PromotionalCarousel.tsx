@@ -190,12 +190,12 @@ export default function PromotionalCarousel({
 
   return (
     <div
-      className="w-full px-4 sm:px-6 lg:px-10 pt-4 select-none"
+      className="w-full px-4 sm:px-6 lg:px-10 pt-2 select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Responsive widescreen container matching the full width of the storefront grid */}
-      <div className="relative w-full rounded-2xl overflow-hidden shadow-2xs border border-slate-200/80 bg-white h-[220px] sm:h-[300px] md:h-[380px] lg:h-[440px] dark:bg-[#111827] dark:border-slate-800">
+      {/* Responsive widescreen hero reduced by 40% so Popular Categories sit above the fold */}
+      <div className="relative w-full rounded-2xl overflow-hidden shadow-2xs border border-slate-200/80 bg-white h-[132px] sm:h-[180px] md:h-[228px] lg:h-[264px] dark:bg-[#111827] dark:border-slate-800">
         {loading && displaySlides.length === 0 && (
           <div className="absolute inset-0 z-30 bg-slate-200/80 animate-pulse rounded-2xl dark:bg-slate-700" />
         )}

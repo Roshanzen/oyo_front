@@ -40,7 +40,12 @@ export function ProtectedRoute({
     );
   }
 
-  if (allowedRoles && user && !allowedRoles.includes(user.role || 'customer')) {
+  const normalizedRole = String(user?.role || 'customer').toUpperCase();
+  const hasAllowedRole =
+    !allowedRoles ||
+    allowedRoles.some((r) => String(r).toUpperCase() === normalizedRole);
+
+  if (allowedRoles && user && !hasAllowedRole) {
     return (
       <div className="min-h-[60vh] w-full flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 text-center shadow-lg space-y-3 dark:bg-[#111827] dark:border-slate-800">

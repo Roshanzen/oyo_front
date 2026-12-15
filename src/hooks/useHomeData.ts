@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { categoryService, productService, vendorService } from '../services';
-import { Advertisement, Category, Product, Vendor } from '../types';
+import { Advertisement, Brand, Category, Product, Vendor } from '../types';
 import { extractResultsArray } from '../utils/safeArray';
 
 export function useHomeData() {
   const [products, setProducts] = useState<Product[]>([]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [brands, setBrands] = useState<Brand[]>([]);
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,11 +24,12 @@ export function useHomeData() {
     try {
       setLoading(true);
       setError(null);
-      const [prodResult, vendorResult, catResult, adResult] = await Promise.allSettled([
+      const [prodResult, vendorResult, catResult, adResult, brandResult] = await Promise.allSettled([
         productService.getProducts({ page_size: 50, ordering: 'popularity' }, { signal: controller.signal }),
         vendorService.getVendors({ signal: controller.signal }),
         categoryService.getCategories({ signal: controller.signal }),
         vendorService.getAdvertisements(undefined, { signal: controller.signal }),
+        productService.getBrands({ signal: controller.signal }),
       ]);
 
       if (controller.signal.aborted) return;
@@ -54,6 +56,10 @@ export function useHomeData() {
 
       if (adResult.status === 'fulfilled') {
         setAdvertisements(extractResultsArray<Advertisement>(adResult.value));
+      }
+
+      if (brandResult.status === 'fulfilled') {
+        setBrands(extractResultsArray<Brand>(brandResult.value));
       }
 
       if (failures.length >= 3) {
@@ -101,15 +107,35 @@ export function useHomeData() {
       return bDate - aDate;
     });
 
+    const newestSorted = [...inStockProducts].sort((a, b) => {
+      const aDate = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const bDate = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return bDate - aDate;
+    });
+
+    const taggedFreshArrivals = newestSorted.filter(
+      (p) => (Array.isArray(p.sections) && p.sections.includes('fresh_arrivals')) || Boolean((p as any).is_new_arrival)
+    );
+    const taggedTopDeals = inStockProducts
+      .filter((p) => {
+        const discountPct = Number(p.discount_percentage || 0);
+        const orig = Number(p.original_price || 0);
+        const price = Number(p.price || 0);
+        return (
+          (Array.isArray(p.sections) && p.sections.includes('top_deals')) ||
+          discountPct > 0 ||
+          (orig > price && orig > 0)
+        );
+      })
+      .sort((a, b) => (b.discount_percentage || 0) - (a.discount_percentage || 0));
+
     return {
       trending: trendingSorted,
       bestSellers: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('best_sellers')),
-      freshArrivals: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('fresh_arrivals')),
+      freshArrivals: taggedFreshArrivals.length > 0 ? taggedFreshArrivals : newestSorted,
       recommended: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('recommended')),
       dailyEssentials: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('daily_essentials')),
-      topDeals: inStockProducts.filter(
-        (p) => (Array.isArray(p.sections) && p.sections.includes('top_deals')) || (p.discount_percentage || 0) >= 20
-      ),
+      topDeals: taggedTopDeals,
     };
   }, [products]);
 
@@ -119,6 +145,13 @@ export function useHomeData() {
   );
   const midAds = useMemo(
     () => advertisements.filter((a) => a.placement === 'homepage_mid'),
+    [advertisements]
+  );
+  const arrivalsDealsAds = useMemo(
+    () =>
+      advertisements.filter(
+        (a) => a.placement === 'homepage_between_arrivals_deals' && a.is_active !== false
+      ),
     [advertisements]
   );
   const bottomAds = useMemo(
@@ -134,10 +167,12 @@ export function useHomeData() {
     products,
     vendors,
     categories,
+    brands,
     advertisements,
     sections,
     topAds,
     midAds,
+    arrivalsDealsAds,
     bottomAds,
     loading,
     error,

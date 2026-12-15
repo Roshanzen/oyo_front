@@ -3,9 +3,11 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../../context';
 import { useProductDetail } from '../../hooks';
 import ProductCard from '../../components/common/ProductCard';
+import ProductZoomGallery from '../../components/products/ProductZoomGallery';
+import StoreComparisonPanel from '../../components/products/StoreComparisonPanel';
 import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 import { translateCategoryName } from '../../i18n';
-import { ProductVariant } from '../../types';
+import { Product, ProductVariant } from '../../types';
 import {
   isEdibleCategoryDescriptor,
   resolveMediaUrl,
@@ -60,6 +62,7 @@ export default function ProductDetailPage() {
     showToast,
     getDistanceToVendor,
     currentAddress,
+    currentCoordinates,
     t,
     formatPrice,
     language
@@ -68,6 +71,7 @@ export default function ProductDetailPage() {
   const {
     product,
     similarProducts,
+    storeOffers,
     reviews,
     avgRating,
     loading,
@@ -75,11 +79,9 @@ export default function ProductDetailPage() {
     reviewsError,
     reload: loadProductAndReviews,
     submitReview,
-  } = useProductDetail(id);
+  } = useProductDetail(id, currentCoordinates);
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [mainImgError, setMainImgError] = useState(false);
-  const [brokenThumbIdx, setBrokenThumbIdx] = useState<Record<number, boolean>>({});
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [selectedSize, setSelectedSize] = useState<string>('');
@@ -87,8 +89,10 @@ export default function ProductDetailPage() {
   const [sizeWarning, setSizeWarning] = useState(false);
 
   const [buyQuantity, setBuyQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'description' | 'reviews'>('description');
+  const [activeTab, setActiveTab] = useState<'specifications' | 'reviews'>('specifications');
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [bundleChecked, setBundleChecked] = useState<Record<string, boolean>>({});
+  const [addingBundle, setAddingBundle] = useState(false);
 
   // Review form state
   const [reviewRating, setReviewRating] = useState(5);
@@ -267,8 +271,6 @@ export default function ProductDetailPage() {
   // Initialize selected variants on product load
   useEffect(() => {
     setSelectedImageIndex(0);
-    setMainImgError(false);
-    setBrokenThumbIdx({});
     setColorWarning(false);
     setSizeWarning(false);
 
@@ -289,11 +291,72 @@ export default function ProductDetailPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product?.id, product?.variants]);
 
-  useEffect(() => {
-    setMainImgError(false);
-  }, [selectedImageIndex, product?.id]);
-
   const activeImage = galleryList[selectedImageIndex] || resolveOptionalMediaUrl(product?.image_url) || '';
+  const frames360List = useMemo(
+    () =>
+      (product?.frames_360 || [])
+        .map((f) => resolveOptionalMediaUrl(f.image_url))
+        .filter((u): u is string => Boolean(u)),
+    [product?.frames_360]
+  );
+
+  const frequentlyBoughtList: Product[] = useMemo(() => {
+    const raw =
+      product?.frequently_bought_together && product.frequently_bought_together.length > 0
+        ? product.frequently_bought_together
+        : similarProducts.slice(0, 3);
+    return raw.slice(0, 3);
+  }, [product?.frequently_bought_together, similarProducts]);
+
+  const similarItemsList: Product[] = useMemo(() => {
+    if (product?.similar_items && product.similar_items.length > 0) return product.similar_items;
+    return similarProducts;
+  }, [product?.similar_items, similarProducts]);
+
+  const youMightLikeList: Product[] = useMemo(() => {
+    if (product?.you_might_also_like && product.you_might_also_like.length > 0) {
+      return product.you_might_also_like;
+    }
+    return similarProducts;
+  }, [product?.you_might_also_like, similarProducts]);
+
+  useEffect(() => {
+    if (!product) return;
+    const init: Record<string, boolean> = { [product.id]: true };
+    frequentlyBoughtList.forEach((p) => {
+      init[p.id] = true;
+    });
+    setBundleChecked(init);
+  }, [product?.id, frequentlyBoughtList]);
+
+  const handleAddBundleToCart = async () => {
+    if (!product) return;
+    const chosen: { productId: string; variantId?: string }[] = [];
+    if (bundleChecked[product.id]) {
+      chosen.push({ productId: product.id, variantId: selectedVariant?.id });
+    }
+    frequentlyBoughtList.forEach((p) => {
+      if (bundleChecked[p.id]) {
+        const defaultVar = p.variants?.find((v) => v.is_default) || p.variants?.[0];
+        chosen.push({ productId: p.id, variantId: defaultVar?.id });
+      }
+    });
+    if (chosen.length === 0) {
+      showToast('Select at least one item in the bundle', 'info');
+      return;
+    }
+    setAddingBundle(true);
+    try {
+      for (const item of chosen) {
+        await addToCart(item.productId, 1, item.variantId, null);
+      }
+      showToast(`Added ${chosen.length} bundle items to basket!`, 'success');
+    } catch {
+      showToast('Some bundle items could not be added', 'error');
+    } finally {
+      setAddingBundle(false);
+    }
+  };
 
   // Only explicitly out of stock if stock is strictly 0 or in_stock/inStock is explicitly false
   const isOutOfStock = useMemo(() => {
@@ -597,131 +660,35 @@ export default function ProductDetailPage() {
               Product Media Gallery & Specifications
              ==================================================================== */}
           <div className="lg:col-span-7 space-y-8">
-            {/* Media Gallery Section */}
-            <div className="flex flex-col-reverse md:flex-row gap-4">
-              {/* Vertical Thumbnail Strip (Left, 72px wide) */}
-              {galleryList.length > 1 && (
-                <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto max-h-[500px] w-full md:w-[72px] shrink-0 py-1 md:py-0 no-scrollbar">
-                  {galleryList.map((img, idx) => {
-                    const isActive = selectedImageIndex === idx;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setSelectedImageIndex(idx)}
-                        className={`w-16 h-16 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-white border-2 transition-all duration-150 cursor-pointer shrink-0 p-1 flex items-center justify-center dark:bg-[#111827] ${
-                          isActive
-                            ? 'border-[#059669] shadow-sm ring-1 ring-emerald-500/30'
-                            : 'border-slate-200 opacity-70 hover:opacity-100 hover:border-slate-300 dark:border-slate-800'
-                        }`}
-                      >
-                        {!brokenThumbIdx[idx] && img ? (
-                          <img
-                            src={img}
-                            alt={`${product.name} thumbnail ${idx + 1}`}
-                            referrerPolicy="no-referrer"
-                            onError={() => setBrokenThumbIdx((prev) => ({ ...prev, [idx]: true }))}
-                            className="w-full h-full object-contain"
-                          />
-                        ) : (
-                          <Sparkles className="w-5 h-5 text-emerald-600" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+            {/* Media Gallery Section: Photos + Hover Zoom + 360° Spin + Video */}
+            <ProductZoomGallery
+              productName={product.name}
+              galleryList={galleryList}
+              activeImage={activeImage}
+              selectedImageIndex={selectedImageIndex}
+              onSelectImageIndex={setSelectedImageIndex}
+              frames360={frames360List}
+              videoUrl={product.video_url || ''}
+              wishlisted={wishlisted}
+              onToggleWishlist={() => toggleWishlist(product.id)}
+              onShare={handleShare}
+              onOpenLightbox={() => setIsLightboxOpen(true)}
+            />
 
-              {/* Main Image Showcase Card (Right) */}
-              <div className="relative flex-1 aspect-square rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden flex items-center justify-center p-6 sm:p-10 group dark:bg-[#111827] dark:border-slate-800">
-                {!mainImgError && activeImage ? (
-                  <img
-                    src={activeImage}
-                    alt={product.name}
-                    referrerPolicy="no-referrer"
-                    onError={() => setMainImgError(true)}
-                    className="w-full h-full object-contain max-h-[460px] transition-transform duration-300 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-emerald-50 to-slate-100 rounded-xl flex flex-col items-center justify-center p-6 text-center">
-                    <Sparkles className="w-12 h-12 text-emerald-600 mb-3" />
-                    <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{product.name}</span>
-                  </div>
-                )}
-
-                {/* Top-Right Floating Action Stack */}
-                <div className="absolute top-4 right-4 z-10 flex flex-col gap-2">
-                  <motion.button
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.92 }}
-                    type="button"
-                    onClick={() => toggleWishlist(product.id)}
-                    aria-label="Save to Wishlist"
-                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer transition-colors dark:bg-[#0F172A]/95 dark:border-slate-800"
-                  >
-                    <Heart className={`w-4.5 h-4.5 transition-colors ${wishlisted ? 'fill-rose-500 text-rose-500' : 'text-slate-500 hover:text-rose-500 dark:text-slate-400'}`} />
-                  </motion.button>
-
-                  <motion.button
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.92 }}
-                    type="button"
-                    onClick={handleShare}
-                    aria-label="Share product"
-                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer text-slate-600 hover:text-emerald-600 transition-colors dark:bg-[#0F172A]/95 dark:text-slate-400 dark:border-slate-800"
-                  >
-                    <Share2 className="w-4.5 h-4.5" />
-                  </motion.button>
-
-                  <motion.button
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.92 }}
-                    type="button"
-                    onClick={() => setIsLightboxOpen(true)}
-                    aria-label="View fullscreen image"
-                    className="w-9 h-9 rounded-full bg-white/95 shadow-md border border-slate-200/80 flex items-center justify-center cursor-pointer text-slate-600 hover:text-emerald-600 transition-colors dark:bg-[#0F172A]/95 dark:text-slate-400 dark:border-slate-800"
-                  >
-                    <Maximize2 className="w-4.5 h-4.5" />
-                  </motion.button>
-                </div>
-
-                {/* Bottom-Center Carousel Pill */}
-                {galleryList.length > 1 && (
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-200/80 shadow-sm flex items-center gap-1.5 dark:bg-slate-900/90 dark:border-slate-800">
-                    {galleryList.map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setSelectedImageIndex(idx)}
-                        aria-label={`Show slide ${idx + 1}`}
-                        className="p-0.5 cursor-pointer focus:outline-none"
-                      >
-                        <span
-                          className={`block h-1.5 rounded-full transition-all duration-200 ${
-                            idx === selectedImageIndex ? 'w-5 bg-[#059669]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
-                          }`}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Product Details Tabs (Below Gallery) */}
+            {/* Product Details Tabs (Specifications directly beside Customer Reviews) */}
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden dark:bg-[#111827] dark:border-slate-800">
               {/* Tab Header Bar */}
               <div className="flex border-b border-slate-200 px-6 pt-2 dark:border-slate-800">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('description')}
+                  onClick={() => setActiveTab('specifications')}
                   className={`pb-3.5 pt-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer mr-6 flex items-center gap-2 ${
-                    activeTab === 'description'
+                    activeTab === 'specifications'
                       ? 'border-[#059669] text-[#059669]'
                       : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
-                  <span>Description & Specifications</span>
+                  <span>Specifications</span>
                 </button>
                 <button
                   type="button"
@@ -741,7 +708,7 @@ export default function ProductDetailPage() {
 
               {/* Tab Content */}
               <div className="p-6">
-                {activeTab === 'description' ? (
+                {activeTab === 'specifications' ? (
                   <div className="space-y-6">
                     {/* Editorial Description */}
                     <div>
@@ -1400,16 +1367,108 @@ export default function ProductDetailPage() {
                 Outside the Valley: 3–5 days to major cities, 5–10 days elsewhere in Nepal.
               </p>
             </div>
+
+            {/* Multi-Store Comparison & Vendor Information */}
+            <StoreComparisonPanel
+              offers={storeOffers}
+              formatPrice={formatPrice}
+              onAddOfferToCart={(offer) =>
+                addToCart(offer.product_id, 1, offer.default_variant_id || undefined)
+              }
+            />
           </div>
         </div>
 
-        {/* Similar Products Recommendation Grid */}
-        {similarProducts.length > 0 && (
-          <div className="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800">
+        {/* 1. Frequently Bought Together Bundle */}
+        {frequentlyBoughtList.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight dark:text-slate-100">
+                  Frequently Bought Together
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5 dark:text-slate-400">
+                  Combine matching essentials from neighbourhood stores into your basket
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400">Bundle Total</span>
+                  <span className="text-base font-extrabold text-[#059669] dark:text-emerald-400 tabular-nums">
+                    {formatPrice(
+                      (bundleChecked[product.id] ? currentPrice : 0) +
+                        frequentlyBoughtList.reduce(
+                          (acc, p) => acc + (bundleChecked[p.id] ? Number(p.discounted_price || p.price || 0) : 0),
+                          0
+                        )
+                    )}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={addingBundle}
+                  onClick={handleAddBundleToCart}
+                  className="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  {addingBundle ? 'Adding...' : 'Add Bundle to Cart'}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {[product, ...frequentlyBoughtList].map((item, idx) => {
+                const isMain = idx === 0;
+                const priceVal = isMain ? currentPrice : Number(item.discounted_price || item.price || 0);
+                const imgSrc = resolveOptionalMediaUrl(item.image_url);
+                return (
+                  <label
+                    key={item.id}
+                    className={`p-3.5 rounded-2xl border flex items-center gap-3 cursor-pointer transition-all ${
+                      bundleChecked[item.id]
+                        ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700'
+                        : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(bundleChecked[item.id])}
+                      onChange={(e) =>
+                        setBundleChecked((prev) => ({ ...prev, [item.id]: e.target.checked }))
+                      }
+                      className="w-4 h-4 accent-[#059669] rounded cursor-pointer shrink-0"
+                    />
+                    <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                      {imgSrc ? (
+                        <img src={imgSrc} alt={item.name} className="w-full h-full object-contain" />
+                      ) : (
+                        <Sparkles className="w-4 h-4 text-[#059669]" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
+                        {isMain ? 'This Item' : 'Pair With'}
+                      </span>
+                      <span className="block text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                        {item.name}
+                      </span>
+                      <span className="block text-xs font-extrabold text-slate-700 dark:text-slate-300 tabular-nums mt-0.5">
+                        {formatPrice(priceVal)}
+                      </span>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 2. Similar Items Section */}
+        {similarItemsList.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight dark:text-slate-100">
-                  {t('pdp.similarTitle')}
+                  Similar Items
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5 dark:text-slate-400">
                   Customers who viewed this item also explored these products
@@ -1417,8 +1476,29 @@ export default function ProductDetailPage() {
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-              {similarProducts.map((p) => (
+              {similarItemsList.map((p) => (
                 <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 3. You might also like Section */}
+        {youMightLikeList.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight dark:text-slate-100">
+                  You might also like
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5 dark:text-slate-400">
+                  Popular neighbourhood picks tailored for your basket
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {youMightLikeList.map((p) => (
+                <ProductCard key={`like-${p.id}`} product={p} />
               ))}
             </div>
           </div>

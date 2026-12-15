@@ -18,10 +18,15 @@ import {
   Store,
   Upload,
   User,
-  AlertCircle
+  AlertCircle,
+  Loader2,
+  Check
 } from 'lucide-react';
 import { sellerOnboardingService, SellerApplicationPayload } from '../../services/sellerOnboardingService';
+import { geocodingService } from '../../services/geocodingService';
 import { useApp } from '../../context';
+import { Coordinates } from '../../types';
+import { LeafletLocationPicker } from '../../components/common/LeafletLocationPicker';
 
 const NEPAL_PROVINCES = [
   'Bagmati Province',
@@ -53,7 +58,6 @@ export default function BecomeSellerPage() {
   // Form State
   // A. Applicant & Login Credentials
   const [fullName, setFullName] = useState('');
-  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -92,11 +96,51 @@ export default function BecomeSellerPage() {
   const [wardNumber, setWardNumber] = useState('');
   const [completeAddress, setCompleteAddress] = useState('');
   const [postalCode, setPostalCode] = useState('');
+  const [coords, setCoords] = useState<Coordinates>({ lat: 27.7172, lng: 85.324 });
+
+  const handleMapPinChange = async (nextCoords: Coordinates) => {
+    setCoords(nextCoords);
+    try {
+      const geo = await geocodingService.reverseGeocode(nextCoords.lat, nextCoords.lng);
+      if (geo.district) {
+        setDistrict((prev) => (prev === 'Kathmandu' || !prev.trim() ? geo.district : prev));
+      }
+      if (geo.city) {
+        setMunicipality((prev) => (prev === 'Kathmandu Metropolitan' || !prev.trim() ? geo.city : prev));
+      }
+      if (!completeAddress.trim() && (geo.street || geo.area || geo.formattedAddress)) {
+        const line = [geo.street, geo.area].filter(Boolean).join(', ') || geo.formattedAddress;
+        if (line && line !== 'Coordinates unavailable') setCompleteAddress(line);
+      }
+      if (!postalCode.trim() && geo.postalCode) {
+        setPostalCode(geo.postalCode);
+      }
+    } catch {
+      // Keep manual address fields untouched if reverse geocoding is offline
+    }
+  };
 
   // D. Documents
   const [registrationDocUrl, setRegistrationDocUrl] = useState('');
   const [panVatDocUrl, setPanVatDocUrl] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [uploadingField, setUploadingField] = useState<'logo' | 'pan' | 'reg' | null>(null);
+
+  const handleFileUpload = async (file: File | undefined, field: 'logo' | 'pan' | 'reg') => {
+    if (!file) return;
+    setUploadingField(field);
+    try {
+      const asset = await sellerOnboardingService.uploadOnboardingDocument(file, 'seller_application');
+      if (field === 'logo') setLogoUrl(asset.url);
+      else if (field === 'pan') setPanVatDocUrl(asset.url);
+      else setRegistrationDocUrl(asset.url);
+      showToast(`${file.name} uploaded successfully.`, 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'File upload failed', 'error');
+    } finally {
+      setUploadingField(null);
+    }
+  };
 
   // E. Declaration
   const [declarationConfirmed, setDeclarationConfirmed] = useState(false);
@@ -107,7 +151,6 @@ export default function BecomeSellerPage() {
   const [submittedResult, setSubmittedResult] = useState<{
     application_number: string;
     business_name: string;
-    username: string;
     email: string;
   } | null>(null);
 
@@ -115,14 +158,14 @@ export default function BecomeSellerPage() {
     e.preventDefault();
     setFormError(null);
 
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
     // Validations
     if (!fullName.trim() || !phone.trim()) {
       setFormError('Please fill in your full name and mobile phone number.');
       return;
     }
-    if (!cleanUsername || !/^[a-zA-Z0-9_.-]{3,30}$/.test(cleanUsername)) {
-      setFormError('Please choose a valid store username (3-30 chars: letters, numbers, dot, underscore, or hyphen).');
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setFormError('Please enter a valid email address to use as your store login.');
       return;
     }
     if (!password || password.length < 6) {
@@ -148,20 +191,18 @@ export default function BecomeSellerPage() {
 
     setSubmitting(true);
     try {
-      const cleanEmail = email.trim().toLowerCase();
       const payload: SellerApplicationPayload = {
         full_name: fullName.trim(),
-        username: cleanUsername,
         password,
         confirm_password: confirmPassword,
-        email: cleanEmail || undefined,
+        email: cleanEmail,
         phone: phone.trim(),
         alt_phone: altPhone.trim() || undefined,
         business_name: businessName.trim(),
         business_category: businessCategory,
         business_description: businessDescription.trim() || undefined,
         business_contact_phone: businessContactPhone.trim() || phone.trim(),
-        business_contact_email: businessContactEmail.trim() || cleanEmail || undefined,
+        business_contact_email: businessContactEmail.trim() || cleanEmail,
         registration_number: registrationNumber.trim() || undefined,
         pan_vat_number: panVatNumber.trim() || undefined,
         province,
@@ -170,6 +211,8 @@ export default function BecomeSellerPage() {
         ward_number: wardNumber.trim() || undefined,
         complete_address: completeAddress.trim(),
         postal_code: postalCode.trim() || undefined,
+        latitude: Number(coords.lat.toFixed(6)),
+        longitude: Number(coords.lng.toFixed(6)),
         registration_doc_url: registrationDocUrl.trim() || undefined,
         pan_vat_doc_url: panVatDocUrl.trim() || undefined,
         logo_url: logoUrl.trim() || undefined,
@@ -180,7 +223,6 @@ export default function BecomeSellerPage() {
       setSubmittedResult({
         application_number: res.application_number,
         business_name: businessName.trim(),
-        username: cleanUsername,
         email: cleanEmail,
       });
       showToast('Seller application submitted successfully!', 'success');
@@ -228,27 +270,21 @@ export default function BecomeSellerPage() {
               <span className="font-semibold text-slate-800">{submittedResult.business_name}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">Store Login Username</span>
-              <span className="font-mono font-bold text-emerald-700">@{submittedResult.username}</span>
+              <span className="text-slate-500">Store Login Email</span>
+              <span className="font-mono font-bold text-emerald-700">{submittedResult.email}</span>
             </div>
-            {submittedResult.email && (
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">Contact Email</span>
-                <span className="font-semibold text-slate-800">{submittedResult.email}</span>
-              </div>
-            )}
           </div>
 
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-left flex items-start gap-3">
             <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <p>
-              Once an OyoPasal administrator approves your application in the Admin Portal, your store activates immediately. You can log straight into <span className="font-bold">/seller</span> using your username (<span className="font-mono font-bold">@{submittedResult.username}</span>) and password — no email verification required!
+              Once an OyoPasal administrator approves your application in the Admin Portal, your store activates immediately. You can log straight into <span className="font-bold">/seller</span> using your email (<span className="font-mono font-bold">{submittedResult.email}</span>) and password.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
             <Link
-              to={`/seller/track?app=${encodeURIComponent(submittedResult.application_number)}&id=${encodeURIComponent(submittedResult.username || submittedResult.email)}`}
+              to={`/seller/track?app=${encodeURIComponent(submittedResult.application_number)}&id=${encodeURIComponent(submittedResult.email)}`}
               className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-colors"
             >
               <span>Track Application Status</span>
@@ -340,7 +376,7 @@ export default function BecomeSellerPage() {
               </div>
               <div>
                 <h2 className="text-lg font-bold text-slate-900">A. Store Login Credentials &amp; Applicant Details</h2>
-                <p className="text-xs text-slate-500">Choose your username &amp; password for Seller Portal access (no email required)</p>
+                <p className="text-xs text-slate-500">Your email &amp; password will be used to sign into the Seller Portal</p>
               </div>
             </div>
 
@@ -361,18 +397,18 @@ export default function BecomeSellerPage() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Store Login Username <span className="text-rose-500">*</span>
+                  Store Login Email <span className="text-rose-500">*</span>
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  autoComplete="off"
-                  value={username ?? ''}
-                  onChange={(e) => setUsername(e.target.value.replace(/\s+/g, '').toLowerCase())}
-                  placeholder="e.g. himalayan_mart"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                  autoComplete="email"
+                  value={email ?? ''}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g. owner@yourstore.com"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">3-30 chars (letters, numbers, ., _, -). Used to log into /seller.</p>
+                <p className="text-[11px] text-slate-500 mt-1">Used directly as your login username for /seller.</p>
               </div>
 
               <div>
@@ -432,19 +468,6 @@ export default function BecomeSellerPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Email Address (Optional)
-                </label>
-                <input
-                  type="email"
-                  value={email ?? ''}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Optional: ramesh@gmail.com"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Alternative Contact Number (Optional)
                 </label>
@@ -642,6 +665,25 @@ export default function BecomeSellerPage() {
                 />
               </div>
             </div>
+
+            <div className="pt-2">
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Pin Store GPS Location on Map
+                </label>
+                <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                  {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+                </span>
+              </div>
+              <LeafletLocationPicker
+                coords={coords}
+                onChangeCoords={handleMapPinChange}
+                className="w-full h-56 sm:h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                Click or drag the map pin to your exact storefront entrance so hyperlocal delivery distance and ETA are calculated accurately.
+              </p>
+            </div>
           </div>
 
           {/* SECTION D: Business Documents */}
@@ -651,48 +693,111 @@ export default function BecomeSellerPage() {
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">D. Business Documents & Logo</h2>
-                <p className="text-xs text-slate-500">KYC verification files and storefront imagery</p>
+                <h2 className="text-lg font-bold text-slate-900">D. Business Documents &amp; Logo</h2>
+                <p className="text-xs text-slate-500">Upload documents (.pdf, .doc, .docx) or images (.jpg, .png, .webp)</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Store Logo Image URL
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-slate-700">
+                  Store Logo (Image or PDF/DOC)
+                </label>
+                <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:border-emerald-500 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {uploadingField === 'logo' ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-emerald-600 shrink-0" />
+                    ) : logoUrl ? (
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Upload className="w-4 h-4 text-slate-400 shrink-0" />
+                    )}
+                    <span className="text-xs font-semibold text-slate-700 truncate">
+                      {logoUrl ? 'Logo uploaded cleanly' : 'Choose logo file (.jpg, .png, .webp, .pdf)'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-emerald-600 shrink-0">Browse</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*"
+                    onChange={(e) => handleFileUpload(e.target.files?.[0], 'logo')}
+                    className="hidden"
+                  />
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   value={logoUrl ?? ''}
                   onChange={(e) => setLogoUrl(e.target.value)}
-                  placeholder="https://.../store-logo.jpg"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                  placeholder="or paste direct logo URL"
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  PAN / VAT Certificate Document URL
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-slate-700">
+                  PAN / VAT Certificate (.pdf, .doc, .docx, image)
+                </label>
+                <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:border-emerald-500 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {uploadingField === 'pan' ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-emerald-600 shrink-0" />
+                    ) : panVatDocUrl ? (
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Upload className="w-4 h-4 text-slate-400 shrink-0" />
+                    )}
+                    <span className="text-xs font-semibold text-slate-700 truncate">
+                      {panVatDocUrl ? 'PAN / VAT file uploaded' : 'Choose PAN/VAT (.pdf, .doc, .docx, img)'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-emerald-600 shrink-0">Browse</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*"
+                    onChange={(e) => handleFileUpload(e.target.files?.[0], 'pan')}
+                    className="hidden"
+                  />
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   value={panVatDocUrl ?? ''}
                   onChange={(e) => setPanVatDocUrl(e.target.value)}
-                  placeholder="https://.../pan-vat.pdf"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                  placeholder="or paste PAN/VAT file URL"
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Company Registration Certificate URL
+              <div className="sm:col-span-2 space-y-2">
+                <label className="block text-xs font-bold text-slate-700">
+                  Company Registration Certificate (.pdf, .doc, .docx, image)
+                </label>
+                <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:border-emerald-500 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {uploadingField === 'reg' ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-emerald-600 shrink-0" />
+                    ) : registrationDocUrl ? (
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Upload className="w-4 h-4 text-slate-400 shrink-0" />
+                    )}
+                    <span className="text-xs font-semibold text-slate-700 truncate">
+                      {registrationDocUrl ? 'Company registration file uploaded' : 'Choose registration file (.pdf, .doc, .docx, .jpg, .png, .webp)'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-emerald-600 shrink-0">Browse</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*"
+                    onChange={(e) => handleFileUpload(e.target.files?.[0], 'reg')}
+                    className="hidden"
+                  />
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   value={registrationDocUrl ?? ''}
                   onChange={(e) => setRegistrationDocUrl(e.target.value)}
-                  placeholder="https://.../company-registration.pdf"
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                  placeholder="or paste registration certificate URL"
+                  className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>

@@ -254,6 +254,68 @@ export default function AdminOverviewTab({
             </div>
           </div>
 
+          {/* Executive Profitability & Growth Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+              <span className="text-xs font-semibold text-slate-500 block">Average Order Value (AOV)</span>
+              <p className="mt-2 text-xl font-extrabold text-slate-900 font-mono tabular-nums">
+                {formatPrice(kpis.average_order_value ?? 0)}
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+              <span className="text-xs font-semibold text-slate-500 block">Gross Profit</span>
+              <p className="mt-2 text-xl font-extrabold text-[#059669] font-mono tabular-nums">
+                {formatPrice(kpis.gross_profit ?? 0)}
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+              <span className="text-xs font-semibold text-slate-500 block">Net Profit</span>
+              <p className="mt-2 text-xl font-extrabold text-slate-900 font-mono tabular-nums">
+                {formatPrice(kpis.net_profit ?? 0)}
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+              <span className="text-xs font-semibold text-slate-500 block">Sales Growth (%)</span>
+              <p className="mt-2 text-xl font-extrabold text-[#059669] font-mono tabular-nums">
+                {(kpis.sales_growth_percentage ?? 0) >= 0 ? '+' : ''}
+                {kpis.sales_growth_percentage ?? 0}%
+              </p>
+            </div>
+          </div>
+
+          {/* Top Performing Vendors Leaderboard */}
+          {Array.isArray(overview?.top_performing_vendors) && overview.top_performing_vendors.length > 0 && (
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+              <h2 className="text-base font-bold text-slate-900 mb-3">Top Performing Vendors</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-[#F8FAFC] text-slate-600 font-semibold">
+                      <th className="p-3">Merchant Store</th>
+                      <th className="p-3 text-center">Orders Fulfilled</th>
+                      <th className="p-3 text-right">Gross Sales</th>
+                      <th className="p-3 text-right">Commission Generated</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {overview.top_performing_vendors.map((tv) => (
+                      <tr key={tv.vendor_id}>
+                        <td className="p-3 font-bold text-slate-900">{tv.business_name}</td>
+                        <td className="p-3 text-center font-mono tabular-nums">{tv.orders_fulfilled}</td>
+                        <td className="p-3 text-right font-mono tabular-nums font-semibold">
+                          {formatPrice(Number(tv.total_sales || 0))}
+                        </td>
+                        <td className="p-3 text-right font-mono tabular-nums font-bold text-[#059669]">
+                          {formatPrice(Number(tv.platform_commission || 0))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {/* Daily Order Revenue Trend Chart Card */}
           <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
             <div className="flex items-center justify-between mb-4">

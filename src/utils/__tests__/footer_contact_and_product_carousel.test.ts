@@ -6,48 +6,31 @@ import path from 'node:path';
 describe('OYOPASAL – Footer Contact Information & Product Carousel Enhancement Suite', () => {
   const rootDir = process.cwd();
   const homePagePath = path.join(rootDir, 'src', 'pages', 'home', 'HomePage.tsx');
+  const footerPath = path.join(rootDir, 'src', 'components', 'layout', 'Footer.tsx');
   const productSectionPath = path.join(rootDir, 'src', 'components', 'common', 'ProductSection.tsx');
-  const backendViewsPath = path.join(rootDir, 'backend', 'apps', 'common', 'views.py');
+  const backendAdminViewsPath = path.join(rootDir, '..', 'backend', 'apps', 'common', 'admin_views.py');
 
-  it('1. Verifies Footer Official Support Contact Details in HomePage.tsx', () => {
-    assert.ok(fs.existsSync(homePagePath), 'HomePage.tsx must exist');
-    const content = fs.readFileSync(homePagePath, 'utf8');
+  it('1. Verifies 3-Tier Footer Official Contact Details and Brand Bar in Footer.tsx', () => {
+    assert.ok(fs.existsSync(footerPath), 'Footer.tsx must exist');
+    const content = fs.readFileSync(footerPath, 'utf8');
 
-    // Official Support Details
-    assert.ok(
-      content.includes('tel:+9779818638565'),
-      'Footer must have clickable phone link with tel:+9779818638565'
-    );
-    assert.ok(
-      content.includes('+977 9818638565'),
-      'Footer must display official helpline number +977 9818638565'
-    );
-    assert.ok(
-      content.includes('mailto:oyopasal@gmail.com'),
-      'Footer must have clickable email link with mailto:oyopasal@gmail.com'
-    );
-    assert.ok(
-      content.includes('oyopasal@gmail.com'),
-      'Footer must display official helpdesk email oyopasal@gmail.com'
-    );
-
-    // Matching Icons
-    assert.ok(content.includes('Phone'), 'Must import and render Phone icon');
-    assert.ok(content.includes('Mail'), 'Must import and render Mail icon');
+    assert.ok(content.includes('About Oyo Pasal') && content.includes('Shop &amp; Categories'));
+    assert.ok(content.includes('Customer Service') && content.includes('My Account') && content.includes('For Business'));
+    assert.ok(content.includes('eSewa') && content.includes('Khalti') && content.includes('Fonepay'));
+    assert.ok(content.includes('9843118830'), 'Footer must display official helpline number 9843118830');
+    assert.ok(content.includes('support@oyopasal.com'), 'Footer must display official helpdesk email support@oyopasal.com');
+    assert.ok(content.includes('Web Factory'), 'Footer must display Developed by Web Factory');
+    assert.ok(content.includes('A Proud Nepali Business'), 'Footer must display A Proud Nepali Business');
+    assert.ok(content.includes('Phone') && content.includes('Mail'), 'Must render Phone and Mail icons');
   });
 
-  it('2. Verifies backend platform support defaults in PublicSettingsView', () => {
-    assert.ok(fs.existsSync(backendViewsPath), 'backend/apps/common/views.py must exist');
-    const content = fs.readFileSync(backendViewsPath, 'utf8');
+  it('2. Verifies backend platform support defaults in PublicSettingsView / admin_views.py', () => {
+    assert.ok(fs.existsSync(backendAdminViewsPath), 'backend/apps/common/admin_views.py must exist');
+    const content = fs.readFileSync(backendAdminViewsPath, 'utf8');
 
-    assert.ok(
-      content.includes("'email': 'oyopasal@gmail.com'"),
-      "PublicSettingsView store_support must default email to 'oyopasal@gmail.com'"
-    );
-    assert.ok(
-      content.includes("'phone': '+977 9818638565'"),
-      "PublicSettingsView store_support must default phone to '+977 9818638565'"
-    );
+    assert.ok(content.includes("'email': 'support@oyopasal.com'"));
+    assert.ok(content.includes("'phone': '9843118830'"));
+    assert.ok(content.includes("'tagline': 'Delivered in Minutes'"));
   });
 
   it('3. Verifies ProductSection.tsx horizontal carousel track and responsive controls', () => {
@@ -131,7 +114,8 @@ describe('OYOPASAL – Footer Contact Information & Product Carousel Enhancement
       'Must track scrollability state for vendor carousel'
     );
     assert.ok(
-      content.includes("handleVendorScroll('left')") && content.includes("handleVendorScroll('right')"),
+      content.includes("handleHorizontalScroll(vendorScrollRef, 'left')") &&
+        content.includes("handleHorizontalScroll(vendorScrollRef, 'right')"),
       'Must provide left and right scroll handlers for vendor carousel'
     );
 

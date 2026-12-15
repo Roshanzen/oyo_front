@@ -9,9 +9,11 @@ const ProductDetailPage = lazy(() => import('../pages/products/ProductDetailPage
 const SearchPage = lazy(() => import('../pages/products/SearchPage'));
 const CategoryPage = lazy(() => import('../pages/categories/CategoryPage'));
 const CheckoutPage = lazy(() => import('../pages/checkout/CheckoutPage'));
+const PaymentCallbackPage = lazy(() => import('../pages/payments/PaymentCallbackPage'));
 const OrderTrackingPage = lazy(() => import('../pages/orders/OrderTrackingPage'));
 const AccountPage = lazy(() => import('../pages/profile/AccountPage'));
 const SellerPortalPage = lazy(() => import('../pages/seller/SellerPortalPage'));
+const StoresListPage = lazy(() => import('../pages/stores/StoresListPage'));
 const StoreDetailPage = lazy(() => import('../pages/stores/StoreDetailPage'));
 const AdminPortalPage = lazy(() => import('../pages/admin/AdminPortalPage'));
 const AdminFleetConsolePage = lazy(() => import('../pages/admin/AdminFleetConsolePage'));
@@ -25,6 +27,15 @@ const VendorActivationPage = lazy(() => import('../pages/seller/VendorActivation
 const CustomerPrivacyPolicyPage = lazy(() => import('../pages/legal/CustomerPrivacyPolicyPage'));
 const VendorPrivacyPolicyPage = lazy(() => import('../pages/legal/VendorPrivacyPolicyPage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+
+const STOREFRONT_ALLOWED_ROLES = [
+  'CUSTOMER',
+  'SUPER_ADMIN',
+  'ADMIN',
+  'OPERATIONS_ADMIN',
+  'FINANCE_ADMIN',
+  'SUPPORT_ADMIN',
+];
 
 function PageFallback() {
   return (
@@ -43,6 +54,8 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/product/:id" element={<ProductDetailPage />} />
+        <Route path="/stores" element={<StoresListPage />} />
+        <Route path="/outlets" element={<StoresListPage />} />
         <Route path="/stores/:slug" element={<StoreDetailPage />} />
         <Route path="/outlets/:slug" element={<StoreDetailPage />} />
         <Route path="/categories" element={<CategoryPage />} />
@@ -51,9 +64,12 @@ export function AppRoutes() {
         <Route path="/departments/:slug" element={<CategoryPage />} />
         <Route path="/department/:slug" element={<CategoryPage />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+        <Route path="/checkout" element={<ProtectedRoute allowedRoles={STOREFRONT_ALLOWED_ROLES}><CheckoutPage /></ProtectedRoute>} />
+        <Route path="/payment/callback" element={<ProtectedRoute allowedRoles={STOREFRONT_ALLOWED_ROLES}><PaymentCallbackPage /></ProtectedRoute>} />
+        <Route path="/checkout/success" element={<ProtectedRoute allowedRoles={STOREFRONT_ALLOWED_ROLES}><PaymentCallbackPage /></ProtectedRoute>} />
+        <Route path="/checkout/failure" element={<ProtectedRoute allowedRoles={STOREFRONT_ALLOWED_ROLES}><PaymentCallbackPage /></ProtectedRoute>} />
         <Route path="/orders/:id" element={<OrderTrackingPage />} />
-        <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+        <Route path="/account" element={<ProtectedRoute allowedRoles={STOREFRONT_ALLOWED_ROLES}><AccountPage /></ProtectedRoute>} />
         <Route path="/wishlist" element={<Navigate to="/account?tab=wishlist" replace />} />
         <Route path="/become-seller" element={<BecomeSellerPage />} />
         <Route path="/seller/apply" element={<BecomeSellerPage />} />
@@ -78,7 +94,7 @@ export function AppRoutes() {
         <Route path="/admin" element={<AdminPortalPage />} />
         <Route path="/admin/fleet" element={<AdminFleetConsolePage />} />
         <Route path="/admin/delivery" element={<AdminFleetConsolePage />} />
-        <Route path="/rider" element={<ProtectedRoute><RiderPortalPage /></ProtectedRoute>} />
+        <Route path="/rider" element={<RiderPortalPage />} />
         <Route path="/rider/apply" element={<RiderApplyPage />} />
         <Route path="/rider/track" element={<RiderTrackApplicationPage />} />
         <Route path="/rider/activate" element={<RiderActivationPage />} />

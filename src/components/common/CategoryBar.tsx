@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { categoryService } from '../../services';
 import { Category } from '../../types';
 import { useLanguage } from '../../hooks';
@@ -20,6 +20,9 @@ import {
   Palette,
   Laptop,
   Store,
+  ChevronRight,
+  ChevronDown,
+  ArrowRight,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -51,6 +54,10 @@ export default function CategoryBar() {
   const { language, t } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [hoveredCat, setHoveredCat] = useState<Category | null>(null);
+  const [canScrollRight, setCanScrollRight] = useState<boolean>(true);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -76,13 +83,12 @@ export default function CategoryBar() {
     window.addEventListener('categories:updated', handleCategoriesUpdated);
     return () => {
       window.removeEventListener('categories:updated', handleCategoriesUpdated);
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     };
   }, []);
 
   const currentPath = location.pathname;
 
-  // Deduplicate categories by normalized name: cat.name.trim().toLowerCase()
-  // Retains only the first occurrence while preserving the original category object, slug, ID, etc.
   const displayCategories = useMemo(() => {
     if (!Array.isArray(categories)) return [];
     const seenNames = new Set<string>();
@@ -99,13 +105,29 @@ export default function CategoryBar() {
           uniqueCategories.push(cat);
         }
       } else if (cat.id) {
-        // Safe fallback for records with missing name
         uniqueCategories.push(cat);
       }
     }
 
     return uniqueCategories;
   }, [categories]);
+
+  const updateScrollIndicator = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  };
+
+  useEffect(() => {
+    updateScrollIndicator();
+    window.addEventListener('resize', updateScrollIndicator);
+    return () => window.removeEventListener('resize', updateScrollIndicator);
+  }, [displayCategories.length, loading]);
+
+  const handleScrollRight = () => {
+    if (!scrollRef.current) return;
+    scrollRef.current.scrollBy({ left: 260, behavior: 'smooth' });
+  };
 
   const resolveIcon = (cat: Category) => {
     if (cat.icon && ICON_MAP[cat.icon]) return ICON_MAP[cat.icon];
@@ -116,71 +138,184 @@ export default function CategoryBar() {
     return Package;
   };
 
+  const openMegaMenu = (cat: Category) => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    if (Array.isArray(cat.subcategories) && cat.subcategories.length > 0) {
+      setHoveredCat(cat);
+    } else {
+      setHoveredCat(null);
+    }
+  };
+
+  const scheduleCloseMegaMenu = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => setHoveredCat(null), 140);
+  };
+
+  const cancelCloseMegaMenu = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+  };
+
   return (
     <nav
       aria-label="Category Navigation"
-      className="w-full bg-transparent transition-colors duration-200 select-none"
+      onMouseLeave={scheduleCloseMegaMenu}
+      className="relative w-full bg-white/95 dark:bg-[#0F172A]/95 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-200 select-none"
     >
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-start gap-2.5 overflow-x-auto no-scrollbar">
-        {/* All Stores Pill */}
+      <div className="relative w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-1.5 sm:py-2 flex items-center gap-2">
+        <div
+          ref={scrollRef}
+          onScroll={updateScrollIndicator}
+          className="relative flex-1 flex items-center justify-start gap-2 overflow-x-auto no-scrollbar pr-2"
+        >
+          {/* Fixed Left "All Stores" Pill (scrolling categories pass cleanly behind this z-20 pill) */}
+          <div className="sticky left-0 z-20 flex items-center pr-2 bg-white dark:bg-[#0F172A] shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/stores')}
+              onMouseEnter={() => setHoveredCat(null)}
+              className={`rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
+                currentPath === '/stores' || currentPath === '/'
+                  ? 'bg-[#059669] text-white shadow-xs'
+                  : 'bg-slate-100/90 text-slate-700 hover:border-emerald-300 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-emerald-500/60 hover:text-slate-900 dark:hover:text-white'
+              }`}
+              aria-current={currentPath === '/stores' ? 'page' : undefined}
+            >
+              <Store
+                className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                  currentPath === '/stores' || currentPath === '/' ? 'text-white' : 'text-[#009640]'
+                }`}
+              />
+              <span>{t('catbar.allStores') || 'All Stores'}</span>
+            </button>
+            <div className="w-2 h-full bg-gradient-to-r from-white dark:from-[#0F172A] to-transparent pointer-events-none" />
+          </div>
+
+          {loading ? (
+            Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-8 w-24 sm:w-28 bg-slate-200/70 rounded-full animate-pulse shrink-0 dark:bg-slate-700"
+              />
+            ))
+          ) : (
+            (displayCategories || []).map((cat) => {
+              const IconComp = resolveIcon(cat);
+              const isActive =
+                currentPath === `/category/${cat.slug}` ||
+                currentPath === `/categories/${cat.slug}` ||
+                currentPath === `/departments/${cat.slug}`;
+              const hasSubcategories = Array.isArray(cat.subcategories) && cat.subcategories.length > 0;
+
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onMouseEnter={() => openMegaMenu(cat)}
+                  onFocus={() => openMegaMenu(cat)}
+                  onClick={() => {
+                    setHoveredCat(null);
+                    navigate(`/category/${cat.slug}`);
+                  }}
+                  className={`relative z-10 rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
+                    isActive
+                      ? 'bg-[#059669] text-white shadow-xs'
+                      : 'bg-slate-100/90 text-slate-700 hover:border-emerald-300 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-emerald-500/60 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  <IconComp
+                    className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                      isActive ? 'text-white' : 'text-[#009640]'
+                    }`}
+                  />
+                  <span className="whitespace-nowrap">
+                    {translateCategoryName(cat.slug, cat.name, language)}
+                  </span>
+                  {hasSubcategories && (
+                    <ChevronDown className="w-3 h-3 opacity-70 shrink-0" />
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Right Scroll Chevron (>) Button */}
         <button
           type="button"
-          onClick={() => navigate('/')}
-          className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
-            currentPath === '/'
-              ? 'bg-[#059669] text-white shadow-xs'
-              : 'bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-500/60 hover:text-slate-900 dark:hover:text-white'
+          onClick={handleScrollRight}
+          aria-label="Scroll categories right"
+          data-testid="category-bar-scroll-right"
+          className={`shrink-0 z-20 w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-[#059669] flex items-center justify-center shadow-2xs transition-all cursor-pointer ${
+            canScrollRight ? 'opacity-100' : 'opacity-50'
           }`}
-          aria-current={currentPath === '/' ? 'page' : undefined}
         >
-          <Store
-            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors ${
-              currentPath === '/' ? 'text-white' : 'text-[#009640]'
-            }`}
-          />
-          <span>{t('catbar.allStores') || 'All Stores'}</span>
+          <ChevronRight className="w-4 h-4" />
         </button>
-
-        {loading ? (
-          Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="h-9 w-24 sm:w-28 bg-slate-200/70 rounded-full animate-pulse shrink-0 dark:bg-slate-700"
-            />
-          ))
-        ) : (
-          (displayCategories || []).map((cat) => {
-            const IconComp = resolveIcon(cat);
-            const isActive =
-              currentPath === `/category/${cat.slug}` ||
-              currentPath === `/categories/${cat.slug}` ||
-              currentPath === `/departments/${cat.slug}`;
-
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => navigate(`/category/${cat.slug}`)}
-                className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition-all duration-200 cursor-pointer border border-transparent ${
-                  isActive
-                    ? 'bg-[#059669] text-white shadow-xs'
-                    : 'bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:border-emerald-300 dark:hover:border-emerald-500/60 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <IconComp
-                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors ${
-                    isActive ? 'text-white' : 'text-[#009640]'
-                  }`}
-                />
-                <span className="whitespace-nowrap">
-                  {translateCategoryName(cat.slug, cat.name, language)}
-                </span>
-              </button>
-            );
-          })
-        )}
       </div>
+
+      {/* Multi-Column Category Hover Mega-Menu */}
+      {hoveredCat && Array.isArray(hoveredCat.subcategories) && hoveredCat.subcategories.length > 0 && (
+        <div
+          onMouseEnter={cancelCloseMegaMenu}
+          onMouseLeave={scheduleCloseMegaMenu}
+          data-testid="category-mega-menu"
+          className="hidden md:block absolute left-0 right-0 top-full z-40 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shadow-xl"
+        >
+          <div className="w-full max-w-[1600px] mx-auto px-6 lg:px-8 py-5">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                  {translateCategoryName(hoveredCat.slug, hoveredCat.name, language)}
+                </h3>
+                {hoveredCat.description && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                    {hoveredCat.description}
+                  </p>
+                )}
+              </div>
+              <Link
+                to={`/category/${hoveredCat.slug}`}
+                onClick={() => setHoveredCat(null)}
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#059669] dark:text-emerald-400 hover:underline"
+              >
+                <span>View All {translateCategoryName(hoveredCat.slug, hoveredCat.name, language)}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {hoveredCat.subcategories.map((sub) => (
+                <div key={sub.id} className="space-y-1.5">
+                  <Link
+                    to={`/category/${sub.slug}`}
+                    onClick={() => setHoveredCat(null)}
+                    className="block text-xs font-bold text-slate-800 dark:text-slate-100 hover:text-[#059669] dark:hover:text-emerald-400 transition-colors"
+                  >
+                    {translateCategoryName(sub.slug, sub.name, language)}
+                  </Link>
+                  {Array.isArray(sub.subcategories) && sub.subcategories.length > 0 && (
+                    <ul className="space-y-1 pl-2 border-l border-slate-200 dark:border-slate-800">
+                      {sub.subcategories.map((child) => (
+                        <li key={child.id}>
+                          <Link
+                            to={`/category/${child.slug}`}
+                            onClick={() => setHoveredCat(null)}
+                            className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-[#059669] dark:hover:text-emerald-400 transition-colors"
+                          >
+                            {translateCategoryName(child.slug, child.name, language)}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

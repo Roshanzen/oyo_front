@@ -77,8 +77,18 @@ export const deliveryService = {
   },
 
   // Protected document/proof authorized blob fetcher
-  async fetchProtectedBlobUrl(protectedPath: string): Promise<string> {
-    const token = httpClient.getToken();
+  async fetchProtectedBlobUrl(
+    protectedPath: string,
+    authScope: 'auto' | 'admin' | 'customer' = 'auto'
+  ): Promise<string> {
+    const isAdminContext =
+      authScope === 'admin' ||
+      (authScope === 'auto' &&
+        (protectedPath.includes('/admin/') ||
+          (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin'))));
+    const token = isAdminContext
+      ? httpClient.getAdminToken() || httpClient.getToken()
+      : httpClient.getToken() || httpClient.getAdminToken();
     const cleanPath = protectedPath.startsWith('/api/v1')
       ? protectedPath.replace(/^\/api\/v1/, '')
       : protectedPath;
@@ -353,7 +363,7 @@ export const deliveryService = {
     if (params?.to) qs.set('to', params.to);
     if (params?.rider_id) qs.set('rider_id', params.rider_id);
     if (params?.status) qs.set('status', params.status);
-    const token = httpClient.getToken();
+    const token = httpClient.getAdminToken() || httpClient.getToken();
     const res = await fetch(`${ENVIRONMENT.API_BASE_URL}/delivery/admin/reports/?${qs.toString()}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });

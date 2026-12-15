@@ -1,6 +1,8 @@
 import React from 'react';
-import { ShoppingCart, Star, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Package, ShoppingCart, Star, Zap } from 'lucide-react';
 import { ChatProductOffer, Language } from '../../types';
+import { resolveOptionalMediaUrl } from '../../utils';
 
 interface ChatOfferCardProps {
   offer: ChatProductOffer;
@@ -17,28 +19,53 @@ export default function ChatOfferCard({
   onAddToCart,
   onBuyNow,
 }: ChatOfferCardProps) {
+  const imgSrc = resolveOptionalMediaUrl(offer.image_url);
   return (
     <div className="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center gap-3 dark:bg-[#111827] dark:border-slate-800">
-      <img
-        src={offer.image_url}
-        alt={offer.name}
-        className="w-12 h-12 rounded-xl object-cover bg-[#F8FAFC] border border-slate-100 shrink-0 dark:bg-slate-800/70 dark:border-slate-800"
-      />
+      {imgSrc ? (
+        <img
+          src={imgSrc}
+          alt={offer.name}
+          className="w-12 h-12 rounded-xl object-cover bg-[#F8FAFC] border border-slate-100 shrink-0 dark:bg-slate-800/70 dark:border-slate-800"
+        />
+      ) : (
+        <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 dark:bg-slate-800 dark:border-slate-700 text-slate-400">
+          <Package className="w-5 h-5" />
+        </div>
+      )}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] dark:bg-emerald-950/60 dark:border-emerald-800/70">
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] dark:bg-emerald-950/60 dark:border-emerald-800/70 dark:text-emerald-300">
             {offer.recommended_badge}
           </span>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-semibold inline-flex items-center gap-0.5 tabular-nums dark:bg-amber-950/50 dark:border-amber-800/70">
-            <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-            {offer.vendor_rating}
-          </span>
+          {typeof offer.vendor_rating === 'number' && offer.vendor_rating > 0 && (
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-semibold inline-flex items-center gap-0.5 tabular-nums dark:bg-amber-950/50 dark:border-amber-800/70">
+              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+              {offer.vendor_rating}
+            </span>
+          )}
           <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
             {offer.distance_km} km · ~{offer.eta_mins}m
           </span>
+          {typeof offer.stock === 'number' && (
+            <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+              · {offer.stock} in stock
+            </span>
+          )}
         </div>
-        <div className="font-bold text-slate-900 text-xs truncate mt-1 dark:text-slate-100">
-          {offer.name} ({offer.unit})
+        <div className="flex items-center justify-between gap-2 mt-1">
+          <Link
+            to={`/product/${(offer as any).slug || offer.product_id}`}
+            className="font-bold text-slate-900 hover:text-[#059669] text-xs truncate dark:text-slate-100"
+          >
+            {offer.name} ({offer.unit})
+          </Link>
+          <Link
+            to={`/product/${(offer as any).slug || offer.product_id}#compare-stores`}
+            className="text-[10px] font-semibold text-[#059669] dark:text-emerald-400 hover:underline shrink-0"
+          >
+            Compare stores
+          </Link>
         </div>
         <div className="text-[11px] text-slate-500 truncate dark:text-slate-400">{offer.vendor_name}</div>
         <div className="flex items-center justify-between gap-2 mt-1.5">

@@ -101,19 +101,21 @@ export function useChatConcierge() {
 
   const effectiveLocation = useMemo(
     () => ({
-      latitude: currentAddress?.lat ?? (currentAddress as any)?.latitude ?? currentCoordinates?.lat ?? geoCoords?.latitude ?? 27.6986,
-      longitude: currentAddress?.lng ?? (currentAddress as any)?.longitude ?? currentCoordinates?.lng ?? geoCoords?.longitude ?? 85.3292,
-      area: currentAddress?.area || 'New Baneshwor',
-      street: currentAddress?.street || 'New Baneshwor Chowk',
-      city: currentAddress?.city || 'Kathmandu',
+      latitude: currentAddress?.lat ?? (currentAddress as any)?.latitude ?? currentCoordinates?.lat ?? geoCoords?.latitude,
+      longitude: currentAddress?.lng ?? (currentAddress as any)?.longitude ?? currentCoordinates?.lng ?? geoCoords?.longitude,
+      area: currentAddress?.area || '',
+      street: currentAddress?.street || '',
+      city: currentAddress?.city || '',
       addressId: currentAddress?.id,
     }),
     [currentAddress, currentCoordinates, geoCoords]
   );
 
   const assignedLocationLabel = currentAddress
-    ? `${currentAddress.title} – ${currentAddress.area}`
-    : `${effectiveLocation.area}, ${effectiveLocation.city}`;
+    ? `${currentAddress.title || currentAddress.area} – ${currentAddress.area}`
+    : effectiveLocation.area
+      ? `${effectiveLocation.area}${effectiveLocation.city ? `, ${effectiveLocation.city}` : ''}`
+      : 'Pinned GPS Location';
 
   const initiateInlinePaymentIfNeeded = useCallback(async (order: Order): Promise<PendingGatewayPayment | null> => {
     if (order.payment_method !== 'ESEWA' && order.payment_method !== 'KHALTI') {

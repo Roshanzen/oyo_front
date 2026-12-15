@@ -12,7 +12,10 @@ import { httpClient, RequestOptions } from './httpClient';
 export const orderService = {
   validateCheckout(payload?: {
     delivery_option?: string;
+    scheduled_date?: string;
+    scheduled_time_slot?: string;
     delivery_phone?: string;
+    alternate_phone?: string;
     phone_number?: string;
     phone?: string;
     address_id?: string;
@@ -31,9 +34,12 @@ export const orderService = {
     delivery_address?: Address;
     shipping_address?: Address;
     delivery_phone?: string;
+    alternate_phone?: string;
     phone_number?: string;
     payment_method: string;
     delivery_option?: string;
+    scheduled_date?: string;
+    scheduled_time_slot?: string;
     notes?: string;
     coupon_code?: string;
   }): Promise<Order> {
@@ -174,40 +180,47 @@ export const orderService = {
   },
 
   getDeliveryProfile(): Promise<DeliveryAgentProfile> {
-    return httpClient.request<DeliveryAgentProfile>('/delivery/agent/profile/');
+    return httpClient.request<DeliveryAgentProfile>('/delivery/rider/profile/');
   },
 
   updateDeliveryAvailability(
     availability_status: 'offline' | 'available' | 'busy'
   ): Promise<{ success: boolean; availability_status: string }> {
-    return httpClient.request('/delivery/agent/availability/', {
+    return httpClient.request('/delivery/rider/availability/', {
       method: 'PATCH',
       body: JSON.stringify({ availability_status }),
     });
   },
 
   getDeliveryAssignments(): Promise<{ count: number; results: DeliveryAssignmentItem[] }> {
-    return httpClient.request('/delivery/assignments/');
+    return httpClient.request('/delivery/rider/assignments/');
   },
 
   pushDeliveryLocation(
-    assignmentId: number,
+    assignmentId: number | string,
     payload: { lat: number; lng: number; speed_kmh?: number; eta_minutes?: number; status_note?: string }
   ): Promise<{ success: boolean; lat: number; lng: number }> {
-    return httpClient.request(`/delivery/assignments/${assignmentId}/location/`, {
+    return httpClient.request('/delivery/rider/location/', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, assignment_id: assignmentId }),
     });
   },
 
   updateDeliveryStatus(
-    assignmentId: number,
+    assignmentId: number | string,
     status: 'accepted' | 'picked_up' | 'in_transit' | 'delivered' | 'failed',
     proof_note?: string
   ): Promise<{ success: boolean; status: string; order_status: string | null }> {
-    return httpClient.request(`/delivery/assignments/${assignmentId}/status/`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status, proof_note }),
+    const actionMap: Record<typeof status, string> = {
+      accepted: 'accept',
+      picked_up: 'pickup',
+      in_transit: 'start-delivery',
+      delivered: 'complete',
+      failed: 'failed',
+    };
+    return httpClient.request(`/delivery/rider/assignments/${assignmentId}/${actionMap[status]}/`, {
+      method: 'POST',
+      body: JSON.stringify({ notes: proof_note, reason_note: proof_note }),
     });
   },
 };

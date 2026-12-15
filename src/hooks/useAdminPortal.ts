@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../context';
 import { adminService, categoryService, supportService } from '../services';
 import { isUserAdmin } from '../utils';
+import { playNewOrderAlertChime } from '../utils/soundAlert';
 import {
   AdminAuditLogItem,
   AdminCouponItem,
@@ -29,9 +30,12 @@ export type AdminTab =
   | 'sellers'
   | 'orders'
   | 'products'
+  | 'customers'
   | 'cms'
   | 'ads'
+  | 'commissions'
   | 'payments'
+  | 'accounting'
   | 'refunds'
   | 'fleet'
   | 'settlements'
@@ -46,9 +50,12 @@ export const ADMIN_TAB_IDS: readonly AdminTab[] = [
   'sellers',
   'orders',
   'products',
+  'customers',
   'cms',
   'ads',
+  'commissions',
   'payments',
+  'accounting',
   'refunds',
   'fleet',
   'settlements',
@@ -199,7 +206,7 @@ export function useAdminPortal() {
   const [adSubtitle, setAdSubtitle] = useState('');
   const [adImageUrl, setAdImageUrl] = useState('');
   const [adDestUrl, setAdDestUrl] = useState('/search');
-  const [adPlacement, setAdPlacement] = useState('homepage_mid');
+  const [adPlacement, setAdPlacement] = useState('homepage_between_arrivals_deals');
   const [adPriority, setAdPriority] = useState(1);
   const [uploadingAdImg, setUploadingAdImg] = useState(false);
 
@@ -225,6 +232,25 @@ export function useAdminPortal() {
   const [savingSettingKey, setSavingSettingKey] = useState<string | null>(null);
 
   const isAdmin = isUserAdmin(adminUser);
+  const prevAdminOrderCountRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const poll = setInterval(() => {
+      adminService
+        .getAdminOverview()
+        .then((res) => {
+          const cnt = res?.kpis?.total_orders ?? 0;
+          if (prevAdminOrderCountRef.current !== null && cnt > prevAdminOrderCountRef.current) {
+            playNewOrderAlertChime();
+            showToast('New customer order alert received!', 'info');
+          }
+          prevAdminOrderCountRef.current = cnt;
+        })
+        .catch(() => {});
+    }, 25000);
+    return () => clearInterval(poll);
+  }, [isAdmin, showToast]);
 
   const loadTabData = useCallback(async () => {
     if (!isAdmin) return;
@@ -259,8 +285,14 @@ export function useAdminPortal() {
         setOrdersTotalPages(Math.max(1, Number(ordRes.meta?.total_pages ?? Math.ceil((ordRes.count || 1) / 20))));
         setRiders(riderRes.results || []);
       } else if (activeTab === 'products') {
-        const res = await adminService.getAdminProducts();
-        setProducts(res.results || []);
+        const [prodRes, catRes, selRes] = await Promise.all([
+          adminService.getAdminProducts(),
+          categoryService.getCategories({ bypassCache: true }).catch(() => ({ results: [] })),
+          adminService.getAdminSellers({ page_size: 100 }).catch(() => ({ results: [] })),
+        ]);
+        setProducts(prodRes.results || []);
+        setCategories(catRes.results || []);
+        if (selRes.results?.length) setSellers(selRes.results);
       } else if (activeTab === 'cms') {
         const [catRes, promoRes, couponRes] = await Promise.all([
           categoryService.getCategories(),
@@ -438,9 +470,21 @@ export function useAdminPortal() {
     }
   };
 
-  const handleToggleProductActive = async (productId: number, isActive: boolean) => {
+  const handleToggleProductActive = async (productId: string | number, isActive: boolean) => {
     await adminService.moderateAdminProduct(productId, { is_active: !isActive });
     showToast('Product visibility updated', 'info');
+    loadTabData();
+  };
+
+  const handleModerateProduct = async (productId: string | number, approvalStatus: 'approved' | 'rejected') => {
+    await adminService.moderateAdminProduct(productId, { approval_status: approvalStatus });
+    showToast(`Product ${approvalStatus}`, approvalStatus === 'approved' ? 'success' : 'info');
+    loadTabData();
+  };
+
+  const handleDeleteProduct = async (productId: string | number, name: string) => {
+    await adminService.deleteAdminProduct(productId);
+    showToast(`Removed "${name}" from catalog`, 'info');
     loadTabData();
   };
 
@@ -596,6 +640,8 @@ export function useAdminPortal() {
     handleToggleCommissionRate,
     handleAssignRider,
     handleToggleProductActive,
+    handleModerateProduct,
+    handleDeleteProduct,
     handleSaveSetting,
     handleReplyTicket,
   };

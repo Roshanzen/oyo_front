@@ -1,9 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCheckout, useLanguage } from '../../hooks';
+import { resolveOptionalMediaUrl } from '../../utils';
 import {
   ShieldCheck,
   Clock,
+  CalendarDays,
   MapPin,
   CreditCard,
   Banknote,
@@ -17,7 +19,19 @@ import {
   CheckCircle2,
   RefreshCw,
   Phone,
+  Package,
+  ExternalLink,
+  XCircle,
 } from 'lucide-react';
+
+const SCHEDULED_TIME_SLOTS = [
+  '08:00 AM - 10:00 AM',
+  '10:00 AM - 12:00 PM',
+  '12:00 PM - 02:00 PM',
+  '02:00 PM - 04:00 PM',
+  '04:00 PM - 06:00 PM',
+  '06:00 PM - 08:00 PM',
+];
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
@@ -28,8 +42,14 @@ export default function CheckoutPage() {
     currentAddress,
     deliveryPhone,
     setDeliveryPhone,
+    alternatePhone,
+    setAlternatePhone,
     deliveryOption,
     setDeliveryOption,
+    scheduledDate,
+    setScheduledDate,
+    scheduledTimeSlot,
+    setScheduledTimeSlot,
     maxDistanceKm,
     maxAllowedExpressKm,
     isOutsideExpressZone,
@@ -43,76 +63,159 @@ export default function CheckoutPage() {
     activeCoupons,
     submittingOrder,
     verifyingPayment,
+    cancellingPayment,
     validationError,
     paymentChallenge,
     handleApplyCoupon,
     removeCoupon,
     handlePlaceOrder,
     handleVerifyGateway,
+    handleCancelGateway,
     setLoginModalOpen,
     setLocationModalOpen,
   } = useCheckout();
 
   if (paymentChallenge) {
+    const hasEsewaForm = Boolean(
+      paymentChallenge.actionUrl &&
+      paymentChallenge.fields &&
+      Object.keys(paymentChallenge.fields).length > 0
+    );
+    const hasKhaltiUrl = Boolean(paymentChallenge.paymentUrl);
+
+    const submitEsewaForm = () => {
+      if (!paymentChallenge.actionUrl || !paymentChallenge.fields) return;
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = paymentChallenge.actionUrl;
+      Object.entries(paymentChallenge.fields).forEach(([key, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = String(value ?? '');
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      form.submit();
+      document.body.removeChild(form);
+    };
 
     return (
-      <div className="min-h-screen w-full bg-[#F8FAFC] py-12 px-4 dark:bg-slate-800/70">
+      <div className="min-h-screen w-full bg-[#F8FAFC] py-12 px-4 dark:bg-[#0B1120]">
         <div className="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-md space-y-5 dark:bg-[#111827] dark:border-slate-800">
           <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto dark:bg-emerald-950/60 dark:text-emerald-400">
             <Lock className="w-7 h-7" />
           </div>
           <div className="text-center space-y-1">
-            <span className="text-xs font-extrabold text-emerald-600">
-              {paymentChallenge.method} · HMAC-SHA256 Gateway
+            <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+              {paymentChallenge.method} · HMAC-SHA256 / v2 Gateway
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900 font-display dark:text-slate-100">
-              {language === 'ne' ? 'भुक्तानी प्रमाणीकरण पूरा गर्नुहोस्' : 'Verify & Authorize Payment'}
+              {language === 'ne' ? 'भुक्तानी प्रमाणीकरण पूरा गर्नुहोस्' : 'Authorize & Complete Payment'}
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Order <strong>{paymentChallenge.orderNumber}</strong>
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-sm dark:bg-slate-800/70 dark:border-slate-800">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-sm dark:bg-slate-800/70 dark:border-slate-700">
             <div className="flex justify-between">
               <span className="text-slate-500 dark:text-slate-400">Payable Amount</span>
-              <span className="font-extrabold text-emerald-600 text-lg">
+              <span className="font-extrabold text-emerald-600 dark:text-emerald-400 text-lg">
                 {formatPrice(paymentChallenge.amount)}
               </span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">Transaction UUID</span>
+              <span className="text-slate-500 dark:text-slate-400">Transaction Reference</span>
               <span className="tabular-nums text-slate-700 truncate max-w-[220px] dark:text-slate-200">
                 {paymentChallenge.transactionUuid}
               </span>
             </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">Merchant Code</span>
-              <span className="tabular-nums text-slate-700 dark:text-slate-200">{paymentChallenge.productCode}</span>
-            </div>
+            {paymentChallenge.productCode && (
+              <div className="flex justify-between text-xs">
+                <span className="text-slate-500 dark:text-slate-400">Merchant Code</span>
+                <span className="tabular-nums text-slate-700 dark:text-slate-200">{paymentChallenge.productCode}</span>
+              </div>
+            )}
+            {paymentChallenge.pidx && (
+              <div className="flex justify-between text-xs">
+                <span className="text-slate-500 dark:text-slate-400">Khalti PIDX</span>
+                <span className="tabular-nums text-slate-700 truncate max-w-[220px] dark:text-slate-200">
+                  {paymentChallenge.pidx}
+                </span>
+              </div>
+            )}
           </div>
 
-          <button
-            type="button"
-            disabled={verifyingPayment}
-            onClick={handleVerifyGateway}
-            className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {verifyingPayment ? (
-              <RefreshCw className="w-5 h-5 animate-spin" />
-            ) : (
-              <CheckCircle2 className="w-5 h-5" />
-            )}
-            <span>{verifyingPayment ? 'Verifying Signature...' : `Confirm & Verify ${paymentChallenge.method} Payment`}</span>
-          </button>
+          {paymentChallenge.gatewayError && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2.5 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{paymentChallenge.gatewayError}</span>
+            </div>
+          )}
+
+          {hasEsewaForm && (
+            <button
+              type="button"
+              onClick={submitEsewaForm}
+              className="w-full py-3.5 px-4 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+            >
+              <ExternalLink className="w-5 h-5" />
+              <span>{language === 'ne' ? 'eSewa मा भुक्तानी गर्नुहोस्' : 'Pay via eSewa Gateway'}</span>
+            </button>
+          )}
+
+          {hasKhaltiUrl && (
+            <button
+              type="button"
+              onClick={() => {
+                if (paymentChallenge.paymentUrl) {
+                  window.location.href = paymentChallenge.paymentUrl;
+                }
+              }}
+              className="w-full py-3.5 px-4 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+            >
+              <ExternalLink className="w-5 h-5" />
+              <span>{language === 'ne' ? 'Khalti मा भुक्तानी गर्नुहोस्' : 'Pay via Khalti Gateway'}</span>
+            </button>
+          )}
 
           <button
             type="button"
-            onClick={() => navigate(`/orders/${paymentChallenge.orderId}`)}
-            className="w-full py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-700 cursor-pointer dark:text-slate-400 dark:hover:text-slate-100"
+            disabled={verifyingPayment || cancellingPayment}
+            onClick={handleVerifyGateway}
+            className="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
-            {language === 'ne' ? 'अर्डर ट्र्याक पृष्ठमा जानुहोस्' : 'Continue to Order Tracking (Pending Payment)'}
+            {verifyingPayment ? (
+              <RefreshCw className="w-4 h-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4" />
+            )}
+            <span>
+              {verifyingPayment
+                ? 'Verifying Signature...'
+                : `Verify ${paymentChallenge.method} Payment Status`}
+            </span>
           </button>
+
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            <button
+              type="button"
+              disabled={cancellingPayment}
+              onClick={handleCancelGateway}
+              className="flex-1 py-2.5 px-3 rounded-xl border border-rose-200 text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-center gap-1.5 cursor-pointer dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
+            >
+              <XCircle className="w-4 h-4" />
+              <span>{cancellingPayment ? 'Cancelling...' : 'Cancel & Release Stock'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/orders/${paymentChallenge.orderId}`)}
+              className="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 border border-slate-200 cursor-pointer dark:text-slate-300 dark:border-slate-700 dark:hover:text-white"
+            >
+              {language === 'ne' ? 'अर्डर ट्र्याक पृष्ठमा जानुहोस्' : 'View Order Status'}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -229,25 +332,47 @@ export default function CheckoutPage() {
               )}
 
               {/* Mandatory Delivery Mobile Phone Input (required for Email / Google Sign-In orders) */}
-              <div className="pt-2">
-                <label htmlFor="checkout-delivery-phone" className="block text-xs font-bold text-slate-700 mb-1.5 dark:text-slate-200">
-                  Delivery Mobile Number <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
-                  <input
-                    id="checkout-delivery-phone"
-                    type="tel"
-                    required
-                    value={deliveryPhone ?? ''}
-                    onChange={(e) => setDeliveryPhone(e.target.value)}
-                    placeholder="e.g. 9801234567"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70 dark:focus:bg-slate-900"
-                  />
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="checkout-delivery-phone" className="block text-xs font-bold text-slate-700 mb-1.5 dark:text-slate-200">
+                    Delivery Mobile Number <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                    <input
+                      id="checkout-delivery-phone"
+                      type="tel"
+                      required
+                      value={deliveryPhone ?? ''}
+                      onChange={(e) => setDeliveryPhone(e.target.value)}
+                      placeholder="e.g. 9801234567"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:focus:bg-slate-900"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1 dark:text-slate-400">
+                    Required for doorstep coordination (98XXXXXXXX / 97XXXXXXXX).
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1 dark:text-slate-400">
-                  Required so our delivery rider &amp; store can coordinate doorstep delivery (10-digit Nepal mobile: 98XXXXXXXX / 97XXXXXXXX).
-                </p>
+
+                <div>
+                  <label htmlFor="checkout-alternate-phone" className="block text-xs font-bold text-slate-700 mb-1.5 dark:text-slate-200">
+                    Alternate Contact No. (Optional)
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                    <input
+                      id="checkout-alternate-phone"
+                      type="tel"
+                      value={alternatePhone ?? ''}
+                      onChange={(e) => setAlternatePhone(e.target.value)}
+                      placeholder="e.g. 9841234567"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#059669] dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:focus:bg-slate-900"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1 dark:text-slate-400">
+                    Backup number in case primary number is unreachable.
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -257,7 +382,7 @@ export default function CheckoutPage() {
                 <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">2</span>
                 <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight dark:text-slate-100">{t('checkout.step2Title')}</h2>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
                   type="button"
                   disabled={isOutsideExpressZone}
@@ -281,7 +406,7 @@ export default function CheckoutPage() {
                     </div>
                     {isOutsideExpressZone ? (
                       <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold mt-1 leading-relaxed">
-                        Instant delivery is unavailable for this location (Outside {maxAllowedExpressKm} km express radius, {maxDistanceKm.toFixed(1)} km away) — Switched to Standard Delivery
+                        Instant delivery is unavailable ({maxDistanceKm.toFixed(1)} km &gt; {maxAllowedExpressKm} km)
                       </p>
                     ) : (
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t('checkout.instantSub')}</p>
@@ -305,7 +430,60 @@ export default function CheckoutPage() {
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t('checkout.eveningSub')}</p>
                   </div>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDeliveryOption('SCHEDULED_DELIVERY')}
+                  className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 cursor-pointer ${deliveryOption === 'SCHEDULED_DELIVERY'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
+                    : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
+                    }`}
+                >
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${deliveryOption === 'SCHEDULED_DELIVERY' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                    <CalendarDays className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-sm font-bold text-slate-900 dark:text-white">Scheduled Delivery</span>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Choose exact date &amp; time slot</p>
+                  </div>
+                </button>
               </div>
+
+              {deliveryOption === 'SCHEDULED_DELIVERY' && (
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="checkout-scheduled-date" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                      Delivery Date <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="checkout-scheduled-date"
+                      type="date"
+                      min={new Date().toISOString().split('T')[0]}
+                      value={scheduledDate}
+                      onChange={(e) => setScheduledDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#059669]"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="checkout-scheduled-slot" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                      Delivery Time Slot <span className="text-rose-500">*</span>
+                    </label>
+                    <select
+                      id="checkout-scheduled-slot"
+                      value={scheduledTimeSlot}
+                      onChange={(e) => setScheduledTimeSlot(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#059669]"
+                    >
+                      {SCHEDULED_TIME_SLOTS.map((slot) => (
+                        <option key={slot} value={slot}>
+                          {slot}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Step 3 */}
@@ -328,26 +506,45 @@ export default function CheckoutPage() {
                         {(group?.delivery_fee ?? 0) === 0 ? t('common.freeDelivery') : t('cart.deliveryLabel', { amount: formatPrice(group?.delivery_fee ?? 0) })}
                       </span>
                     </div>
-                    <div className="space-y-2">
-                      {(group.items || []).map((item) => (
-                        <div key={item.id} className="flex items-center justify-between text-sm py-1">
-                          <div className="flex flex-col truncate pr-2">
-                            <span className="text-slate-800 truncate font-semibold dark:text-slate-200">
-                              {item.quantity}x {item.product?.name || (item as any)?.product_name || 'Product'} ({item.product?.unit || 'piece'})
-                            </span>
-                            {(item.color || item.size || item.variant_name) && (
-                              <span className="text-xs text-slate-500 font-medium dark:text-slate-400">
-                                {[
-                                  item.color ? `Color: ${item.color}` : '',
-                                  item.size ? `Size: ${item.size}` : '',
-                                  !item.color && !item.size && item.variant_name && item.variant_name !== 'Standard' ? item.variant_name : ''
-                                ].filter(Boolean).join(' • ')}
-                              </span>
-                            )}
+                    <div className="space-y-2.5">
+                      {(group.items || []).map((item) => {
+                        const thumbUrl = resolveOptionalMediaUrl(
+                          item.product?.image_url || (item as any)?.image_url
+                        );
+                        return (
+                          <div key={item.id} className="flex items-center justify-between gap-3 text-sm py-1.5">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-11 h-11 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                                {thumbUrl ? (
+                                  <img
+                                    src={thumbUrl}
+                                    alt={item.product?.name || 'Ordered product'}
+                                    referrerPolicy="no-referrer"
+                                    className="w-full h-full object-contain"
+                                  />
+                                ) : (
+                                  <Package className="w-4 h-4 text-slate-400" />
+                                )}
+                              </div>
+                              <div className="flex flex-col min-w-0 pr-2">
+                                <span className="text-slate-800 truncate font-semibold dark:text-slate-200">
+                                  {item.quantity}x {item.product?.name || (item as any)?.product_name || 'Product'} ({item.product?.unit || 'piece'})
+                                </span>
+                                {(item.color || item.size || item.variant_name) && (
+                                  <span className="text-xs text-slate-500 font-medium dark:text-slate-400">
+                                    {[
+                                      item.color ? `Color: ${item.color}` : '',
+                                      item.size ? `Size: ${item.size}` : '',
+                                      !item.color && !item.size && item.variant_name && item.variant_name !== 'Standard' ? item.variant_name : ''
+                                    ].filter(Boolean).join(' • ')}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <span className="font-extrabold text-slate-900 tabular-nums shrink-0 dark:text-slate-100">{formatPrice(item.total_price)}</span>
                           </div>
-                          <span className="font-extrabold text-slate-900 tabular-nums shrink-0 dark:text-slate-100">{formatPrice(item.total_price)}</span>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -379,8 +576,12 @@ export default function CheckoutPage() {
 
                 <button
                   type="button"
-                  disabled
-                  className="p-4 rounded-2xl border text-left flex items-center justify-between gap-3 opacity-60 cursor-not-allowed bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700"
+                  onClick={() => setPaymentMethod('ESEWA')}
+                  className={`p-4 rounded-2xl border text-left flex items-center justify-between gap-3 cursor-pointer ${
+                    paymentMethod === 'ESEWA'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
+                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
+                  }`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-green-600 text-white flex items-center justify-center shrink-0 font-extrabold text-sm">eS</div>
@@ -389,13 +590,19 @@ export default function CheckoutPage() {
                       <span className="text-xs text-slate-600 dark:text-slate-300">{t('checkout.esewaSub')}</span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Coming Soon</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950/70 text-green-700 dark:text-green-300">
+                    eSewa v2
+                  </span>
                 </button>
 
                 <button
                   type="button"
-                  disabled
-                  className="p-4 rounded-2xl border text-left flex items-center justify-between gap-3 opacity-60 cursor-not-allowed bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700"
+                  onClick={() => setPaymentMethod('KHALTI')}
+                  className={`p-4 rounded-2xl border text-left flex items-center justify-between gap-3 cursor-pointer ${
+                    paymentMethod === 'KHALTI'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
+                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
+                  }`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-purple-700 text-white flex items-center justify-center shrink-0 font-extrabold text-sm">Kh</div>
@@ -404,7 +611,9 @@ export default function CheckoutPage() {
                       <span className="text-xs text-slate-600 dark:text-slate-300">{t('checkout.khaltiSub')}</span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Coming Soon</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300">
+                    Khalti v2
+                  </span>
                 </button>
 
                 <button

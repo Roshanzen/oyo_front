@@ -4,9 +4,14 @@ dist/
 coverage/
 .DS_Store
 *.log
+*.zip
 .env*
 !.env.example
+!.env.production.example
 *.sqlite3
+.pytest_cache/
+scratch/
+database/
 database/backups/*.sql
 database/backups/*.json
 backend_express_deprecated/
