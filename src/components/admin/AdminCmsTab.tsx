@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Check, Pencil, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { adminService, categoryService } from '../../services';
 import { AdminCouponItem, Category, Promotion } from '../../types';
-import { resolveMediaUrl } from '../../utils';
+import { isEdibleCategoryDescriptor, matchesEdibleSlugOrName, resolveMediaUrl } from '../../utils';
 import AdminHeroBannersTab from './AdminHeroBannersTab';
 
 interface AdminCmsTabProps {
@@ -113,6 +113,8 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
   const [couponUsageLimit, setCouponUsageLimit] = useState<string>('');
   const [couponStartsAt, setCouponStartsAt] = useState<string>('');
   const [couponExpiresAt, setCouponExpiresAt] = useState<string>('');
+  const [catIsEdible, setCatIsEdible] = useState<boolean>(false);
+  const [editCatIsEdible, setEditCatIsEdible] = useState<boolean>(false);
 
   return (
     <div className="space-y-8 font-sans antialiased">
@@ -135,6 +137,8 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                     slug: catSlug.trim(),
                     description: catDesc.trim(),
                     image_url: catImageUrl.trim() || undefined,
+                    is_edible: catIsEdible,
+                    category_group: catIsEdible ? 'fresh_food' : 'retail',
                   };
                   await categoryService.createCategory(createPayload);
                   setCatName('');
@@ -142,6 +146,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                   setCatSlug('');
                   setCatDesc('');
                   setCatImageUrl('');
+                  setCatIsEdible(false);
                   showToast('Category created', 'success');
                   await onRefresh();
                 } catch (err) {
@@ -154,7 +159,13 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
               <input
                 required
                 value={catName}
-                onChange={(e) => setCatName(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setCatName(next);
+                  if (matchesEdibleSlugOrName(catSlug, next)) {
+                    setCatIsEdible(true);
+                  }
+                }}
                 placeholder="Name (English)"
                 className={inputCls}
               />
@@ -199,6 +210,15 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                   className={inputCls}
                 />
               </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer py-1">
+                <input
+                  type="checkbox"
+                  checked={catIsEdible}
+                  onChange={(e) => setCatIsEdible(e.target.checked)}
+                  className="w-4 h-4 accent-[#059669] rounded"
+                />
+                <span>Edible / Fresh Produce Category</span>
+              </label>
               <button
                 type="submit"
                 className="h-9 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
@@ -225,6 +245,15 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                         placeholder="Image URL"
                         className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                       />
+                      <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editCatIsEdible}
+                          onChange={(e) => setEditCatIsEdible(e.target.checked)}
+                          className="w-3.5 h-3.5 accent-[#059669] rounded"
+                        />
+                        <span>Edible / Fresh Produce Category</span>
+                      </label>
                       <div className="flex gap-2">
                         <button
                           type="button"
@@ -234,6 +263,8 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                               await categoryService.updateCategory(catKey, {
                                 name: editCatName.trim(),
                                 image_url: editCatImg.trim() || '',
+                                is_edible: editCatIsEdible,
+                                category_group: editCatIsEdible ? 'fresh_food' : 'retail',
                               });
                               setEditingCatId(null);
                               showToast('Category updated', 'success');
@@ -262,7 +293,14 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                           <img src={resolveMediaUrl(cat.image_url)} alt="" className="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0" />
                         )}
                         <div className="min-w-0">
-                          <span className="font-semibold text-slate-900 block truncate">{cat.name}</span>
+                          <span className="font-semibold text-slate-900 flex items-center gap-1.5 truncate">
+                            <span className="truncate">{cat.name}</span>
+                            {isEdibleCategoryDescriptor(cat) && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[10px] font-bold shrink-0">
+                                Fresh
+                              </span>
+                            )}
+                          </span>
                           <span className="text-slate-500 tabular-nums">
                             /{cat.slug} · {cat.item_count} items
                           </span>
@@ -276,6 +314,7 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                               setEditingCatId(catKey);
                               setEditCatName(cat.name);
                               setEditCatImg(cat.image_url || '');
+                              setEditCatIsEdible(isEdibleCategoryDescriptor(cat));
                             }}
                             className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer"
                           >
@@ -405,6 +444,15 @@ export default function AdminCmsTab(props: AdminCmsTabProps) {
                   />
                 </div>
               </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer py-1">
+                <input
+                  type="checkbox"
+                  checked={catIsEdible}
+                  onChange={(e) => setCatIsEdible(e.target.checked)}
+                  className="w-4 h-4 accent-[#059669] rounded"
+                />
+                <span>Edible / Fresh Produce Category</span>
+              </label>
               <button
                 type="submit"
                 className="h-9 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer"

@@ -7,6 +7,8 @@ export interface CreateCategoryPayload {
   parent_id?: string | null;
   ordering?: number;
   is_active?: boolean;
+  is_edible?: boolean;
+  category_group?: 'fresh_food' | 'retail' | string;
   description?: string;
   icon_url?: string;
   image_url?: string;
@@ -57,6 +59,12 @@ export function buildCategoryRequestBody(
     }
     if (payload.is_active !== undefined) {
       formData.append('is_active', String(Boolean(payload.is_active)));
+    }
+    if (payload.is_edible !== undefined) {
+      formData.append('is_edible', String(Boolean(payload.is_edible)));
+      formData.append('category_group', payload.is_edible ? 'fresh_food' : 'retail');
+    } else if (payload.category_group !== undefined) {
+      formData.append('category_group', payload.category_group);
     }
     if (payload.description !== undefined) formData.append('description', payload.description);
     if (payload.icon_url !== undefined) formData.append('icon_url', payload.icon_url);

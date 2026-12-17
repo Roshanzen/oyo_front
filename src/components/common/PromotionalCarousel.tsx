@@ -58,8 +58,8 @@ const slideVariants: Variants = {
 export default function PromotionalCarousel({
   banners: propBanners,
   loading: propLoading,
-  error: _propError,
-  onRetry: _onRetry,
+  error: propError,
+  onRetry: propRetry,
 }: PromotionalCarouselProps) {
   const isControlled = propBanners !== undefined;
   const fallback = useHeroBanners({ enabled: !isControlled });
@@ -194,8 +194,22 @@ export default function PromotionalCarousel({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Responsive widescreen hero reduced by 40% so Popular Categories sit above the fold */}
-      <div className="relative w-full rounded-2xl overflow-hidden shadow-2xs border border-slate-200/80 bg-white h-[132px] sm:h-[180px] md:h-[228px] lg:h-[264px] dark:bg-[#111827] dark:border-slate-800">
+      {/* Responsive widescreen hero (+~9% height while keeping mobile balanced & Popular Categories visible) */}
+      <div className="relative w-full rounded-2xl overflow-hidden shadow-2xs border border-slate-200/80 bg-white h-[144px] sm:h-[196px] md:h-[248px] lg:h-[288px] dark:bg-[#111827] dark:border-slate-800">
+        {propError && rawBanners.length === 0 && (
+          <div className="absolute top-2.5 right-3 z-30 flex items-center gap-2 rounded-full bg-slate-900/75 text-white px-3 py-1 text-[11px] backdrop-blur-xs">
+            <span>Unable to refresh banners</span>
+            {propRetry && (
+              <button
+                type="button"
+                onClick={propRetry}
+                className="underline font-bold cursor-pointer"
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
         {loading && displaySlides.length === 0 && (
           <div className="absolute inset-0 z-30 bg-slate-200/80 animate-pulse rounded-2xl dark:bg-slate-700" />
         )}

@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { httpClient } from '../services';
 import { Coordinates } from '../types';
-import { calculateDistanceInKm } from '../utils';
+import { calculateDistanceInKm, CustomerActiveLocation } from '../utils';
+import { createHmrContext } from './createHmrContext';
 import { AuthProvider, useAuthContext } from './AuthContext';
 import { CartProvider, useCartContext } from './CartContext';
 import { LanguageProvider, useLanguageContext } from './LanguageContext';
@@ -18,7 +19,7 @@ interface SearchStateContextType {
   setSearchQuery: (q: string) => void;
 }
 
-const SearchStateContext = createContext<SearchStateContextType | undefined>(undefined);
+const SearchStateContext = createHmrContext<SearchStateContextType>('SearchStateContext');
 
 function SearchStateProvider({ children }: { children: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -87,8 +88,23 @@ export function useApp() {
   }
 
   const setDeliveryLocationFromMap = useCallback(
-    (coords: Coordinates, areaName?: string, streetName?: string) => {
-      locationCtx.setDeliveryLocationFromMap(coords, areaName, streetName, authCtx.user || undefined);
+    (
+      coords: Coordinates,
+      areaName?: string,
+      streetName?: string,
+      recipientFallback?: { full_name?: string; phone?: string; city?: string; district?: string; country?: string },
+      source?: CustomerActiveLocation['source']
+    ) => {
+      locationCtx.setDeliveryLocationFromMap(
+        coords,
+        areaName,
+        streetName,
+        {
+          ...(authCtx.user || {}),
+          ...(recipientFallback || {}),
+        },
+        source
+      );
     },
     [locationCtx, authCtx.user]
   );

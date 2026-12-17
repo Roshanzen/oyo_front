@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { APP_CONFIG } from '../config';
 import { createTranslator, formatPrice as formatPriceHelper, Language, TranslationKey } from '../i18n';
 import { safeStorage } from '../utils';
+import { createHmrContext } from './createHmrContext';
 import { useToastContext } from './ToastContext';
 
 export interface LanguageContextType {
@@ -12,7 +13,7 @@ export interface LanguageContextType {
   formatPrice: (amount: number | string) => string;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LanguageContext = createHmrContext<LanguageContextType>('LanguageContext');
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToastContext();
@@ -49,8 +50,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     });
   }, [showToast]);
 
+  const value = useMemo(
+    () => ({ language, setLanguage, toggleLanguage, t, formatPrice }),
+    [language, setLanguage, toggleLanguage, t, formatPrice]
+  );
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, toggleLanguage, t, formatPrice }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

@@ -15,7 +15,7 @@ function resolveRepoPath(relPath: string): string {
   return path.resolve(process.cwd(), '..', relPath);
 }
 
-test('HomePage section order: Nearby Stores -> Nearby Products -> Popular Categories -> Trending Products -> New Arrivals -> Hot Deals -> Top Brands', () => {
+test('HomePage section order: Nearby Stores -> Nearby Products -> Popular Categories -> Trending Products -> New Arrivals -> Hot Deals (Top Brands removed)', () => {
   const homeContent = fs.readFileSync(
     resolveFrontPath('src/pages/home/HomePage.tsx'),
     'utf-8'
@@ -27,7 +27,6 @@ test('HomePage section order: Nearby Stores -> Nearby Products -> Popular Catego
   const trendingIdx = homeContent.indexOf('4. Trending Products Section');
   const newArrivalsIdx = homeContent.indexOf('5. New Arrivals Section');
   const hotDealsIdx = homeContent.indexOf('6. Hot Deals Section');
-  const topBrandsIdx = homeContent.indexOf('7. Top Brands Section');
 
   assert.ok(nearbyStoresIdx !== -1, 'HomePage must render Section 1 Nearby Stores');
   assert.ok(nearbyProductsIdx !== -1, 'HomePage must render Section 2 Nearby Products');
@@ -35,16 +34,15 @@ test('HomePage section order: Nearby Stores -> Nearby Products -> Popular Catego
   assert.ok(trendingIdx !== -1, 'HomePage must render Section 4 Trending Products');
   assert.ok(newArrivalsIdx !== -1, 'HomePage must render Section 5 New Arrivals');
   assert.ok(hotDealsIdx !== -1, 'HomePage must render Section 6 Hot Deals');
-  assert.ok(topBrandsIdx !== -1, 'HomePage must render Section 7 Top Brands');
+  assert.equal(homeContent.indexOf('top-brands-section'), -1, 'HomePage must not render Top Brands section on customer storefront');
 
   assert.ok(
     nearbyStoresIdx < nearbyProductsIdx &&
       nearbyProductsIdx < categoryIdx &&
       categoryIdx < trendingIdx &&
       trendingIdx < newArrivalsIdx &&
-      newArrivalsIdx < hotDealsIdx &&
-      hotDealsIdx < topBrandsIdx,
-    'HomePage sections must render in exact 1->7 vertical order'
+      newArrivalsIdx < hotDealsIdx,
+    'HomePage sections must render in exact 1->6 vertical order'
   );
 
   assert.ok(homeContent.includes('Explore All Stores') && homeContent.includes("t('home.exploreMaps')"));
@@ -70,9 +68,13 @@ test('ProductCard renders store name, distance km, and delivery ETA', () => {
   assert.ok(cardContent.includes('product.is_organic === true'));
 });
 
-test('Seller Add Product form omits manual Showcase Placement buttons and sends empty sections arrays', () => {
+test('Seller Add Product form includes Storefront Target Sections card and sends placement flags', () => {
   const addTabContent = fs.readFileSync(
     resolveFrontPath('src/components/seller/SellerAddProductTab.tsx'),
+    'utf-8'
+  );
+  const placementCardContent = fs.readFileSync(
+    resolveFrontPath('src/components/seller/StorefrontPlacementCard.tsx'),
     'utf-8'
   );
   const sellerHookContent = fs.readFileSync(
@@ -80,23 +82,17 @@ test('Seller Add Product form omits manual Showcase Placement buttons and sends 
     'utf-8'
   );
 
-  assert.equal(
-    addTabContent.includes('seller.placementSections'),
-    false,
-    'SellerAddProductTab must not render Showcase Placement Sections label'
-  );
-  for (const key of ['fresh_arrivals', 'best_sellers', 'top_deals', 'trending', 'recommended']) {
-    assert.equal(
-      addTabContent.includes(key),
-      false,
-      `SellerAddProductTab must not render manual placement toggle "${key}"`
-    );
+  assert.match(addTabContent, /StorefrontPlacementCard/);
+  for (const title of ['Nearby Products', 'Trending Products', 'New Arrivals', 'Hot Deals']) {
+    assert.ok(placementCardContent.includes(title), `StorefrontPlacementCard must render "${title}"`);
   }
-
   assert.ok(
-    sellerHookContent.includes('sections: []') &&
-      sellerHookContent.includes('showcase_sections: []'),
-    'useSellerPortal createSellerProduct payload must send sections: [] and showcase_sections: []'
+    sellerHookContent.includes('show_in_nearby:') &&
+      sellerHookContent.includes('is_trending:') &&
+      sellerHookContent.includes('is_new_arrival:') &&
+      sellerHookContent.includes('is_hot_deal:') &&
+      sellerHookContent.includes('storefront_sections:'),
+    'useSellerPortal must persist all four storefront target flags and storefront_sections'
   );
 });
 
@@ -211,7 +207,7 @@ test('Nearby Stores mobile header stacks cleanly and Ai Assistant clears View Ba
   );
 });
 
-test('Advertising Banner section sits between New Arrivals and Hot Deals and links to Admin Advertisements', () => {
+test('Advertising Banner section sits between Trending Products and New Arrivals and links to Admin Advertisements', () => {
   const homePage = fs.readFileSync(resolveFrontPath('src/pages/home/HomePage.tsx'), 'utf-8');
   const homeData = fs.readFileSync(resolveFrontPath('src/hooks/useHomeData.ts'), 'utf-8');
   const adminAdsTab = fs.readFileSync(
@@ -220,23 +216,23 @@ test('Advertising Banner section sits between New Arrivals and Hot Deals and lin
   );
   const adminHook = fs.readFileSync(resolveFrontPath('src/hooks/useAdminPortal.ts'), 'utf-8');
 
-  const newArrivalsIdx = homePage.indexOf('5. New Arrivals Section');
+  const trendingIdx = homePage.indexOf('4. Trending Products Section');
   const betweenAdIdx = homePage.indexOf('arrivalsDealsAds.length > 0');
-  const hotDealsIdx = homePage.indexOf('6. Hot Deals Section');
+  const newArrivalsIdx = homePage.indexOf('5. New Arrivals Section');
   assert.ok(
-    newArrivalsIdx !== -1 &&
+    trendingIdx !== -1 &&
       betweenAdIdx !== -1 &&
-      hotDealsIdx !== -1 &&
-      newArrivalsIdx < betweenAdIdx &&
-      betweenAdIdx < hotDealsIdx,
-    'Advertising banner section must render strictly between New Arrivals and Hot Deals'
+      newArrivalsIdx !== -1 &&
+      trendingIdx < betweenAdIdx &&
+      betweenAdIdx < newArrivalsIdx,
+    'Advertising banner section must render strictly between Trending Products and New Arrivals'
   );
 
   assert.ok(homeData.includes("placement === 'homepage_between_arrivals_deals'"));
   assert.ok(homeData.includes('arrivalsDealsAds'));
   assert.ok(
     adminAdsTab.includes('value="homepage_between_arrivals_deals"') &&
-      adminAdsTab.includes('Between New Arrivals')
+      adminAdsTab.includes('Between Trending Products')
   );
   assert.ok(adminHook.includes("useState('homepage_between_arrivals_deals')"));
 });

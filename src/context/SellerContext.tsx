@@ -1,8 +1,9 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { APP_CONFIG } from '../config';
 import { ApiRequestError, authService, httpClient, sellerService } from '../services';
 import { SellerLoginPayload, Vendor } from '../types';
 import { isUserVendor, safeStorage } from '../utils';
+import { createHmrContext } from './createHmrContext';
 import { useAuthContext } from './AuthContext';
 import { useLanguageContext } from './LanguageContext';
 import { useToastContext } from './ToastContext';
@@ -21,7 +22,7 @@ export interface SellerContextType {
   refreshSellerSession: () => Promise<void>;
 }
 
-const SellerContext = createContext<SellerContextType | undefined>(undefined);
+const SellerContext = createHmrContext<SellerContextType>('SellerContext');
 
 export function SellerProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuthContext();

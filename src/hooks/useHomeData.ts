@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocationContext } from '../context/LocationContext';
 import { categoryService, productService, vendorService } from '../services';
-import { Advertisement, Brand, Category, Product, Vendor } from '../types';
+import { Advertisement, Category, Product, Vendor } from '../types';
 import { extractResultsArray } from '../utils/safeArray';
 
 export function useHomeData() {
+  const { customerCoordinates } = useLocationContext();
   const [products, setProducts] = useState<Product[]>([]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const custLat = customerCoordinates?.lat;
+  const custLng = customerCoordinates?.lng;
 
   const loadHomeData = useCallback(async () => {
     if (abortControllerRef.current) {
@@ -21,15 +24,22 @@ export function useHomeData() {
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
+    const coordsParam =
+      typeof custLat === 'number' && typeof custLng === 'number'
+        ? { lat: custLat, lng: custLng }
+        : undefined;
+
     try {
       setLoading(true);
       setError(null);
-      const [prodResult, vendorResult, catResult, adResult, brandResult] = await Promise.allSettled([
-        productService.getProducts({ page_size: 50, ordering: 'popularity' }, { signal: controller.signal }),
-        vendorService.getVendors({ signal: controller.signal }),
+      const [prodResult, vendorResult, catResult, adResult] = await Promise.allSettled([
+        productService.getProducts(
+          { page_size: 50, ordering: 'popularity', ...(coordsParam || {}) },
+          { signal: controller.signal }
+        ),
+        vendorService.getVendors({ signal: controller.signal }, coordsParam || null),
         categoryService.getCategories({ signal: controller.signal }),
         vendorService.getAdvertisements(undefined, { signal: controller.signal }),
-        productService.getBrands({ signal: controller.signal }),
       ]);
 
       if (controller.signal.aborted) return;
@@ -58,10 +68,6 @@ export function useHomeData() {
         setAdvertisements(extractResultsArray<Advertisement>(adResult.value));
       }
 
-      if (brandResult.status === 'fulfilled') {
-        setBrands(extractResultsArray<Brand>(brandResult.value));
-      }
-
       if (failures.length >= 3) {
         setError(failures[0] || 'Unable to load storefront catalog from server.');
       } else if (prodResult.status === 'rejected' && prodResult.reason?.name !== 'AbortError') {
@@ -75,7 +81,7 @@ export function useHomeData() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [custLat, custLng]);
 
   useEffect(() => {
     loadHomeData();
@@ -113,29 +119,58 @@ export function useHomeData() {
       return bDate - aDate;
     });
 
-    const taggedFreshArrivals = newestSorted.filter(
-      (p) => (Array.isArray(p.sections) && p.sections.includes('fresh_arrivals')) || Boolean((p as any).is_new_arrival)
+    const taggedTrending = trendingSorted.filter(
+      (p) =>
+        Boolean(p.is_trending) ||
+        (Array.isArray(p.sections) && (p.sections.includes('trending') || p.sections.includes('best_sellers')))
     );
-    const taggedTopDeals = inStockProducts
+    const trendingFinal =
+      taggedTrending.length >= 4
+        ? taggedTrending
+        : [
+            ...taggedTrending,
+            ...trendingSorted.filter((p) => !taggedTrending.some((t) => t.id === p.id)),
+          ];
+
+    const taggedFreshArrivals = newestSorted.filter(
+      (p) =>
+        p.is_new_arrival === true ||
+        (Array.isArray(p.sections) && (p.sections.includes('new_arrivals') || p.sections.includes('fresh_arrivals')))
+    );
+    const freshArrivalsFinal =
+      taggedFreshArrivals.length >= 4
+        ? taggedFreshArrivals
+        : [
+            ...taggedFreshArrivals,
+            ...newestSorted.filter((p) => !taggedFreshArrivals.some((t) => t.id === p.id)),
+          ];
+
+    const discountedPool = inStockProducts
       .filter((p) => {
         const discountPct = Number(p.discount_percentage || 0);
         const orig = Number(p.original_price || 0);
         const price = Number(p.price || 0);
         return (
-          (Array.isArray(p.sections) && p.sections.includes('top_deals')) ||
+          Boolean(p.is_hot_deal) ||
+          (Array.isArray(p.sections) && (p.sections.includes('hot_deals') || p.sections.includes('top_deals'))) ||
           discountPct > 0 ||
           (orig > price && orig > 0)
         );
       })
-      .sort((a, b) => (b.discount_percentage || 0) - (a.discount_percentage || 0));
+      .sort((a, b) => {
+        const aHot = a.is_hot_deal ? 1 : 0;
+        const bHot = b.is_hot_deal ? 1 : 0;
+        if (bHot !== aHot) return bHot - aHot;
+        return (b.discount_percentage || 0) - (a.discount_percentage || 0);
+      });
 
     return {
-      trending: trendingSorted,
+      trending: trendingFinal,
       bestSellers: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('best_sellers')),
-      freshArrivals: taggedFreshArrivals.length > 0 ? taggedFreshArrivals : newestSorted,
+      freshArrivals: freshArrivalsFinal,
       recommended: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('recommended')),
       dailyEssentials: inStockProducts.filter((p) => Array.isArray(p.sections) && p.sections.includes('daily_essentials')),
-      topDeals: taggedTopDeals,
+      topDeals: discountedPool,
     };
   }, [products]);
 
@@ -167,7 +202,6 @@ export function useHomeData() {
     products,
     vendors,
     categories,
-    brands,
     advertisements,
     sections,
     topAds,

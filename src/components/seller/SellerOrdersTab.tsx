@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { AlertCircle, MessageCircle, Navigation, Phone, Printer, RefreshCw, Truck } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Eye, MessageCircle, Navigation, Phone, Printer, RefreshCw, Search, Truck } from 'lucide-react';
 import { translateOrderStatus, TranslatorFn } from '../../i18n';
 import { Language, SellerFulfillmentItem } from '../../types';
 import { formatNepalPhoneDisplay, getTelHref, getWhatsAppHref, resolveMediaUrl } from '../../utils';
 import SellerOrderTrackingModal from './SellerOrderTrackingModal';
 import SellerOrderInvoiceModal from './SellerOrderInvoiceModal';
+import SellerOrderDetailModal from './SellerOrderDetailModal';
 
 export type SellerOrderFilterType = 'all' | 'pending' | 'packed' | 'dispatched' | 'completed' | 'cancelled' | 'refunded';
 
@@ -44,6 +45,10 @@ export default function SellerOrdersTab({
 }: SellerOrdersTabProps) {
   const [trackingFulfillment, setTrackingFulfillment] = useState<SellerFulfillmentItem | null>(null);
   const [invoiceFulfillment, setInvoiceFulfillment] = useState<SellerFulfillmentItem | null>(null);
+  const [detailFulfillment, setDetailFulfillment] = useState<SellerFulfillmentItem | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
   const safeOrders = Array.isArray(sellerOrders) ? sellerOrders : [];
 
   const urlOrderId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('order_id') : null;
@@ -111,7 +116,19 @@ export default function SellerOrdersTab({
       return ord.status === 'REFUNDED' || ord.payment_status === 'REFUNDED';
     }
     return true;
+  }).filter((ord) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      String(ord.order_number || '').toLowerCase().includes(q) ||
+      String(ord.customer_name || '').toLowerCase().includes(q) ||
+      String(ord.customer_phone || '').toLowerCase().includes(q)
+    );
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedOrders = filteredOrders.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-5 font-sans antialiased">
@@ -130,14 +147,29 @@ export default function SellerOrdersTab({
             <p className="text-xs text-slate-500 mt-0.5">{t('seller.liveDispatchSub')}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="px-3.5 py-2 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loadingOrders ? 'animate-spin text-[#059669]' : ''}`} />
-          <span>{language === 'ne' ? 'अर्डर रिफ्रेस' : 'Refresh Queue'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search order # or buyer..."
+              className="h-9 pl-9 pr-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-500"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onRefresh}
+            className="h-9 px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loadingOrders ? 'animate-spin text-[#059669]' : ''}`} />
+            <span>{language === 'ne' ? 'अर्डर रिफ्रेस' : 'Refresh Queue'}</span>
+          </button>
+        </div>
       </div>
 
       {ordersError && (
@@ -163,6 +195,47 @@ export default function SellerOrdersTab({
             </button>
           </div>
         </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-600">
+          <span className="tabular-nums">
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredOrders.length)} of {filteredOrders.length} orders
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer inline-flex items-center gap-1 font-semibold"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" /> Prev
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer inline-flex items-center gap-1 font-semibold"
+            >
+              Next <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {detailFulfillment && (
+        <SellerOrderDetailModal
+          fulfillment={detailFulfillment}
+          vendorName={vendorName}
+          language={language}
+          formatPrice={formatPrice}
+          onClose={() => setDetailFulfillment(null)}
+          onPrintInvoice={() => {
+            const target = detailFulfillment;
+            setDetailFulfillment(null);
+            setInvoiceFulfillment(target);
+          }}
+        />
       )}
 
       <div className="flex items-center gap-2 flex-wrap">
@@ -199,7 +272,7 @@ export default function SellerOrdersTab({
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredOrders.map((ord) => {
+          {pagedOrders.map((ord) => {
             const isTargetOrder = Boolean(
               urlOrderId && (
                 ord.order_number?.toLowerCase() === urlOrderId.toLowerCase() ||
@@ -368,6 +441,15 @@ export default function SellerOrdersTab({
                   )}
                   <button
                     type="button"
+                    onClick={() => setDetailFulfillment(ord)}
+                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    title="View Complete Order Details"
+                  >
+                    <Eye className="w-3.5 h-3.5 text-[#059669]" />
+                    <span>View Details</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setInvoiceFulfillment(ord)}
                     className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                     title="Print Order Invoice"
@@ -389,6 +471,47 @@ export default function SellerOrdersTab({
             );
           })}
         </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-600">
+          <span className="tabular-nums">
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredOrders.length)} of {filteredOrders.length} orders
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer inline-flex items-center gap-1 font-semibold"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" /> Prev
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer inline-flex items-center gap-1 font-semibold"
+            >
+              Next <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {detailFulfillment && (
+        <SellerOrderDetailModal
+          fulfillment={detailFulfillment}
+          vendorName={vendorName}
+          language={language}
+          formatPrice={formatPrice}
+          onClose={() => setDetailFulfillment(null)}
+          onPrintInvoice={() => {
+            const target = detailFulfillment;
+            setDetailFulfillment(null);
+            setInvoiceFulfillment(target);
+          }}
+        />
       )}
 
       {trackingFulfillment && (

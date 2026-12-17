@@ -40,6 +40,14 @@ export interface Order {
     items: {
       id?: string | number;
       product_id?: string | null;
+      product_slug?: string;
+      variant_id?: string;
+      variant_sku?: string;
+      variant_name?: string;
+      color?: string;
+      size?: string;
+      weight?: string;
+      attributes?: Record<string, any>;
       product_name: string;
       unit: string;
       quantity: number;
@@ -51,6 +59,7 @@ export interface Order {
   }[];
   subtotal: number;
   delivery_fee: number;
+  tax_total?: number;
   handling_fee: number;
   coupon_discount: number;
   total_amount: number;

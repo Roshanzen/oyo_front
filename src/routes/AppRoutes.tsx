@@ -22,6 +22,7 @@ const RiderApplyPage = lazy(() => import('../pages/rider/RiderOnboardingPages').
 const RiderTrackApplicationPage = lazy(() => import('../pages/rider/RiderOnboardingPages').then((m) => ({ default: m.RiderTrackApplicationPage })));
 const RiderActivationPage = lazy(() => import('../pages/rider/RiderOnboardingPages').then((m) => ({ default: m.RiderActivationPage })));
 const BecomeSellerPage = lazy(() => import('../pages/seller/BecomeSellerPage'));
+const BecomeSellerLoginPage = lazy(() => import('../pages/seller/BecomeSellerLoginPage'));
 const TrackApplicationPage = lazy(() => import('../pages/seller/TrackApplicationPage'));
 const VendorActivationPage = lazy(() => import('../pages/seller/VendorActivationPage'));
 const CustomerPrivacyPolicyPage = lazy(() => import('../pages/legal/CustomerPrivacyPolicyPage'));
@@ -71,7 +72,7 @@ export function AppRoutes() {
         <Route path="/orders/:id" element={<OrderTrackingPage />} />
         <Route path="/account" element={<ProtectedRoute allowedRoles={STOREFRONT_ALLOWED_ROLES}><AccountPage /></ProtectedRoute>} />
         <Route path="/wishlist" element={<Navigate to="/account?tab=wishlist" replace />} />
-        <Route path="/become-seller" element={<BecomeSellerPage />} />
+        <Route path="/become-seller" element={<BecomeSellerLoginPage />} />
         <Route path="/seller/apply" element={<BecomeSellerPage />} />
         <Route path="/seller/track" element={<TrackApplicationPage />} />
         <Route path="/track-application" element={<TrackApplicationPage />} />

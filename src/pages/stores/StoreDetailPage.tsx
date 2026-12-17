@@ -278,14 +278,19 @@ export default function StoreDetailPage() {
 
   // Distance computation
   const distanceInfo = useMemo(() => {
-    if (store?.id) {
-      return getDistanceToVendor(store.id);
+    if (store) {
+      return getDistanceToVendor({
+        id: store.id,
+        slug: store.slug,
+        latitude: store.latitude,
+        longitude: store.longitude,
+      });
     }
     if (matchedVendorFromContext) {
-      return getDistanceToVendor(matchedVendorFromContext.id);
+      return getDistanceToVendor(matchedVendorFromContext);
     }
-    return { etaText: '10-15 mins', distanceText: '1.2 km', distanceKm: 1.2 };
-  }, [store?.id, matchedVendorFromContext, getDistanceToVendor]);
+    return getDistanceToVendor('');
+  }, [store, matchedVendorFromContext, getDistanceToVendor]);
 
   // Photo Gallery list for lightbox
   const galleryPhotos = useMemo(() => {
@@ -552,8 +557,8 @@ export default function StoreDetailPage() {
                 </span>
 
                 {/* Distance Badge */}
-                <span className="bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200/80 shrink-0 dark:bg-emerald-950/60 dark:border-emerald-800/70 dark:text-emerald-400">
-                  {distanceInfo.distanceText || '1.6 km'}
+                <span className="bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200/80 shrink-0 tabular-nums dark:bg-emerald-950/60 dark:border-emerald-800/70 dark:text-emerald-400">
+                  {distanceInfo.distanceLabel}
                 </span>
               </div>
 
@@ -572,9 +577,9 @@ export default function StoreDetailPage() {
                   </span>
                 </span>
 
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold tabular-nums dark:bg-emerald-950/60 dark:border-emerald-800/70">
-                  <Clock className="w-3 h-3 text-[#059669]" />
-                  <span>{store?.delivery_time_mins || distanceInfo.etaText || '10–15 mins'}</span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-semibold tabular-nums dark:bg-emerald-950/60 dark:border-emerald-800/70 dark:text-emerald-400">
+                  <Clock className="w-3 h-3 text-[#059669] dark:text-emerald-400" />
+                  <span>{distanceInfo.hasStoreLocation && distanceInfo.hasCustomerLocation ? distanceInfo.etaLabel : distanceInfo.distanceLabel}</span>
                 </span>
 
                 <span className="flex items-center gap-1 text-slate-600 truncate max-w-xs sm:max-w-md font-medium dark:text-slate-400">

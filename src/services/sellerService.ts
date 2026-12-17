@@ -128,6 +128,15 @@ export const sellerService = {
     return httpClient.request(`/seller/orders/${qs}`, options, true);
   },
 
+  getSellerOrderDetail(
+    fulfillmentId: string | number,
+    vendorId?: string,
+    options?: RequestOptions
+  ): Promise<{ success: boolean; order: SellerFulfillmentItem }> {
+    const qs = vendorId ? `?vendor_id=${encodeURIComponent(vendorId)}` : '';
+    return httpClient.request(`/seller/orders/${encodeURIComponent(String(fulfillmentId))}/${qs}`, options, true);
+  },
+
   updateSellerFulfillmentStatus(
     fulfillmentId: string | number,
     status: 'CONFIRMED_BY_VENDOR' | 'PACKED_BY_VENDOR' | 'READY_FOR_RIDER_PICKUP' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'REJECTED' | string,
@@ -271,17 +280,68 @@ export const sellerService = {
   getSellerCustomers(params?: {
     search?: string;
     repeat_only?: boolean;
+    page?: number;
+    page_size?: number;
   }): Promise<{
     success: boolean;
     count: number;
+    page?: number;
+    page_size?: number;
     repeat_count: number;
     customers: import('../types').SellerCustomerItem[];
   }> {
     const qs = new URLSearchParams();
     if (params?.search) qs.set('search', params.search);
     if (params?.repeat_only) qs.set('repeat_only', 'true');
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.page_size) qs.set('page_size', String(params.page_size));
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return httpClient.request(`/seller/customers/${suffix}`, { bypassCache: true }, true);
+  },
+
+  exportSellerCustomers(params?: {
+    search?: string;
+    repeat_only?: boolean;
+    format?: 'xlsx' | 'csv';
+  }): Promise<void> {
+    const qs = new URLSearchParams();
+    const fmt = params?.format || 'xlsx';
+    qs.set('file_format', fmt);
+    if (params?.search) qs.set('search', params.search);
+    if (params?.repeat_only) qs.set('repeat_only', 'true');
+    return httpClient.downloadFile(
+      `/seller/customers/export/?${qs.toString()}`,
+      `oyopasal-customers.${fmt}`,
+      true
+    );
+  },
+
+  importSellerCustomers(file: File): Promise<{
+    success: boolean;
+    imported_count: number;
+    updated_count: number;
+    skipped_count: number;
+    errors?: string[];
+    message: string;
+  }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return httpClient.request(
+      '/seller/customers/import/',
+      {
+        method: 'POST',
+        body: formData,
+      },
+      true
+    );
+  },
+
+  downloadSellerCustomersTemplate(): Promise<void> {
+    return httpClient.downloadFile(
+      '/seller/customers/import-template/',
+      'oyopasal-customer-import-template.xlsx',
+      true
+    );
   },
 
   getSellerMarketing(): Promise<import('../types').SellerMarketingResponse> {

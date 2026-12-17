@@ -62,7 +62,8 @@ export default function ProductDetailPage() {
     showToast,
     getDistanceToVendor,
     currentAddress,
-    currentCoordinates,
+    customerCoordinates,
+    setLocationModalOpen,
     t,
     formatPrice,
     language
@@ -79,17 +80,19 @@ export default function ProductDetailPage() {
     reviewsError,
     reload: loadProductAndReviews,
     submitReview,
-  } = useProductDetail(id, currentCoordinates);
+  } = useProductDetail(id, customerCoordinates);
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedExtraAttrs, setSelectedExtraAttrs] = useState<Record<string, string>>({});
   const [colorWarning, setColorWarning] = useState(false);
   const [sizeWarning, setSizeWarning] = useState(false);
 
   const [buyQuantity, setBuyQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'specifications' | 'reviews'>('specifications');
+  const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews'>('description');
+  const similarScrollRef = React.useRef<HTMLDivElement | null>(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [bundleChecked, setBundleChecked] = useState<Record<string, boolean>>({});
   const [addingBundle, setAddingBundle] = useState(false);
@@ -185,9 +188,36 @@ export default function ProductDetailPage() {
     return Array.from(sizes);
   }, [product?.variants]);
 
+  // 2b. Extra multi-attribute axes (Weight, Capacity, custom attributes)
+  const extraAttributeAxes = useMemo(() => {
+    const SKIP_KEYS = new Set([
+      'name', 'unit', 'color', 'color_name', 'color_code', 'color_value', 'size', 'image_url',
+    ]);
+    const axesMap = new Map<string, Set<string>>();
+    product?.variants?.forEach((v) => {
+      if (v.weight && String(v.weight).trim()) {
+        if (!axesMap.has('Weight')) axesMap.set('Weight', new Set());
+        axesMap.get('Weight')!.add(String(v.weight).trim());
+      }
+      const attrs = v.attributes || {};
+      Object.entries(attrs).forEach(([k, val]) => {
+        if (SKIP_KEYS.has(k.toLowerCase()) || val === undefined || val === null) return;
+        const cleanVal = String(val).trim();
+        if (!cleanVal) return;
+        const axisLabel = k.charAt(0).toUpperCase() + k.slice(1);
+        if (!axesMap.has(axisLabel)) axesMap.set(axisLabel, new Set());
+        axesMap.get(axisLabel)!.add(cleanVal);
+      });
+    });
+    return Array.from(axesMap.entries())
+      .map(([name, values]) => ({ name, values: Array.from(values) }))
+      .filter((ax) => ax.values.length > 0);
+  }, [product?.variants]);
+
   const hasColorVariants = colorOptions.length > 0;
   const hasSizeVariants = allSizeOptions.length > 0;
-  const hasGenericVariants = !hasColorVariants && !hasSizeVariants && (product?.variants?.length || 0) > 1;
+  const hasExtraAttrVariants = extraAttributeAxes.length > 0;
+  const hasGenericVariants = !hasColorVariants && !hasSizeVariants && !hasExtraAttrVariants && (product?.variants?.length || 0) > 1;
 
   // 3. Size availability dynamically computed based on selected color
   const sizeAvailabilityForColor = useMemo(() => {
@@ -209,34 +239,31 @@ export default function ProductDetailPage() {
     return map;
   }, [product?.variants, allSizeOptions, selectedColor]);
 
-  // 4. Resolve Active Selected Variant
+  // 4. Resolve Active Selected Variant matching all chosen attributes
+  const getVariantExtraValue = (v: ProductVariant, axisName: string): string => {
+    if (axisName.toLowerCase() === 'weight' && v.weight) return String(v.weight).trim();
+    const attrs = v.attributes || {};
+    const key = Object.keys(attrs).find((k) => k.toLowerCase() === axisName.toLowerCase());
+    return key && attrs[key] !== undefined && attrs[key] !== null ? String(attrs[key]).trim() : '';
+  };
+
   const selectedVariant = useMemo(() => {
     if (!product?.variants || product.variants.length === 0) return null;
 
-    if (hasColorVariants && hasSizeVariants) {
-      const match = product.variants.find((v) => {
-        const cName = v.color || v.color_name || v.attributes?.color || v.attributes?.color_name;
-        const sName = v.size || v.attributes?.size;
-        return cName === selectedColor && sName === selectedSize;
-      });
-      if (match) return match;
-    }
+    const matchesAttrs = (v: ProductVariant) => {
+      const cName = v.color || v.color_name || v.attributes?.color || v.attributes?.color_name || '';
+      const sName = v.size || v.attributes?.size || '';
+      if (hasColorVariants && selectedColor && cName !== selectedColor) return false;
+      if (hasSizeVariants && selectedSize && sName !== selectedSize) return false;
+      for (const ax of extraAttributeAxes) {
+        const chosen = selectedExtraAttrs[ax.name];
+        if (chosen && getVariantExtraValue(v, ax.name) !== chosen) return false;
+      }
+      return true;
+    };
 
-    if (hasColorVariants && !hasSizeVariants) {
-      const match = product.variants.find((v) => {
-        const cName = v.color || v.color_name || v.attributes?.color || v.attributes?.color_name;
-        return cName === selectedColor;
-      });
-      if (match) return match;
-    }
-
-    if (!hasColorVariants && hasSizeVariants) {
-      const match = product.variants.find((v) => {
-        const sName = v.size || v.attributes?.size;
-        return sName === selectedSize;
-      });
-      if (match) return match;
-    }
+    const exactMatch = product.variants.find(matchesAttrs);
+    if (exactMatch) return exactMatch;
 
     return (
       product.variants.find((v) => v.id === selectedVariantId) ||
@@ -244,7 +271,7 @@ export default function ProductDetailPage() {
       product.variants[0] ||
       null
     );
-  }, [product?.variants, hasColorVariants, hasSizeVariants, selectedColor, selectedSize, selectedVariantId]);
+  }, [product?.variants, hasColorVariants, hasSizeVariants, extraAttributeAxes, selectedColor, selectedSize, selectedExtraAttrs, selectedVariantId]);
 
   // Gallery list incorporating primary image, gallery images, and variant-specific images
   const galleryList = useMemo(() => {
@@ -281,15 +308,31 @@ export default function ProductDetailPage() {
       const initialSize = preferredVar.size || preferredVar.attributes?.size || '';
       setSelectedColor(initialColor);
       setSelectedSize(initialSize);
+      const initExtras: Record<string, string> = {};
+      extraAttributeAxes.forEach((ax) => {
+        const val = getVariantExtraValue(preferredVar, ax.name);
+        if (val) initExtras[ax.name] = val;
+      });
+      setSelectedExtraAttrs(initExtras);
       setSelectedVariantId(preferredVar.id);
     } else {
       setSelectedColor('');
       setSelectedSize('');
+      setSelectedExtraAttrs({});
       setSelectedVariantId('');
     }
     setBuyQuantity(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product?.id, product?.variants]);
+
+  // Update main image when active selectedVariant has a dedicated image
+  useEffect(() => {
+    const vImg = resolveOptionalMediaUrl(selectedVariant?.image_url || selectedVariant?.attributes?.image_url);
+    if (vImg) {
+      const idx = galleryList.indexOf(vImg);
+      if (idx !== -1) setSelectedImageIndex(idx);
+    }
+  }, [selectedVariant?.id]);
 
   const activeImage = galleryList[selectedImageIndex] || resolveOptionalMediaUrl(product?.image_url) || '';
   const frames360List = useMemo(
@@ -300,25 +343,30 @@ export default function ProductDetailPage() {
     [product?.frames_360]
   );
 
+  // Exact Sec 10 Recommendation Data Sources (no fabricated fallback overlap)
   const frequentlyBoughtList: Product[] = useMemo(() => {
-    const raw =
-      product?.frequently_bought_together && product.frequently_bought_together.length > 0
-        ? product.frequently_bought_together
-        : similarProducts.slice(0, 3);
-    return raw.slice(0, 3);
-  }, [product?.frequently_bought_together, similarProducts]);
+    const raw = Array.isArray(product?.frequently_bought_together) ? product!.frequently_bought_together! : [];
+    return raw.slice(0, 4);
+  }, [product?.frequently_bought_together]);
+
+  const sameStoreList: Product[] = useMemo(() => {
+    const raw = Array.isArray(product?.same_store_products) ? product!.same_store_products! : [];
+    return raw.filter((p) => p.id !== product?.id).slice(0, 8);
+  }, [product?.same_store_products, product?.id]);
 
   const similarItemsList: Product[] = useMemo(() => {
-    if (product?.similar_items && product.similar_items.length > 0) return product.similar_items;
-    return similarProducts;
-  }, [product?.similar_items, similarProducts]);
+    if (Array.isArray(product?.similar_items) && product!.similar_items!.length > 0) {
+      return product!.similar_items!;
+    }
+    return similarProducts.filter((p) => p.id !== product?.id);
+  }, [product?.similar_items, similarProducts, product?.id]);
 
   const youMightLikeList: Product[] = useMemo(() => {
-    if (product?.you_might_also_like && product.you_might_also_like.length > 0) {
-      return product.you_might_also_like;
+    if (Array.isArray(product?.you_might_also_like) && product!.you_might_also_like!.length > 0) {
+      return product!.you_might_also_like!.slice(0, 10);
     }
-    return similarProducts;
-  }, [product?.you_might_also_like, similarProducts]);
+    return [];
+  }, [product?.you_might_also_like]);
 
   useEffect(() => {
     if (!product) return;
@@ -385,7 +433,9 @@ export default function ProductDetailPage() {
     ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
     : (product?.discount_percentage || 0);
 
-  const distanceInfo = product?.vendor ? getDistanceToVendor(product) : { etaText: '10-15 mins', distanceText: '1.2 km' };
+  const distanceInfo = product
+    ? getDistanceToVendor(product)
+    : getDistanceToVendor('');
 
   const cartItem = cart?.items.find(
     (item) => item.product_id === product?.id && item.selected_variant_id === (selectedVariant?.id || selectedVariantId || undefined)
@@ -675,12 +725,26 @@ export default function ProductDetailPage() {
               onOpenLightbox={() => setIsLightboxOpen(true)}
             />
 
-            {/* Product Details Tabs (Specifications directly beside Customer Reviews) */}
+            {/* Product Details Three Main Tabs: Description | Specifications | Customer Reviews */}
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden dark:bg-[#111827] dark:border-slate-800">
-              {/* Tab Header Bar */}
-              <div className="flex border-b border-slate-200 px-6 pt-2 dark:border-slate-800">
+              <div className="flex flex-wrap border-b border-slate-200 px-6 pt-2 dark:border-slate-800" role="tablist">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'description'}
+                  onClick={() => setActiveTab('description')}
+                  className={`pb-3.5 pt-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer mr-6 flex items-center gap-2 ${
+                    activeTab === 'description'
+                      ? 'border-[#059669] text-[#059669]'
+                      : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
+                  }`}
+                >
+                  <span>Description</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'specifications'}
                   onClick={() => setActiveTab('specifications')}
                   className={`pb-3.5 pt-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer mr-6 flex items-center gap-2 ${
                     activeTab === 'specifications'
@@ -692,6 +756,8 @@ export default function ProductDetailPage() {
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'reviews'}
                   onClick={() => setActiveTab('reviews')}
                   className={`pb-3.5 pt-3 px-2 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
                     activeTab === 'reviews'
@@ -706,83 +772,95 @@ export default function ProductDetailPage() {
                 </button>
               </div>
 
-              {/* Tab Content */}
               <div className="p-6">
-                {activeTab === 'specifications' ? (
-                  <div className="space-y-6">
-                    {/* Editorial Description */}
-                    <div>
-                      <h3 className="text-xs font-bold text-slate-400 mb-2">About this product</h3>
-                      <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line dark:text-slate-400">
-                        {product.description || 'No detailed description provided for this item.'}
+                {activeTab === 'description' ? (
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Product Overview
+                    </h3>
+                    {product.description ? (
+                      <div className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                        {product.description}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        No detailed product description has been added by the seller yet.
                       </p>
-                    </div>
-
-                    {/* Structured Key-Value Specification Table */}
-                    <div>
-                      <h3 className="text-xs font-bold text-slate-400 dark:text-slate-400 mb-3">Specifications</h3>
-                      <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/70">
-                          <span className="text-slate-600 dark:text-slate-300 font-medium">Brand / Merchant</span>
-                          <Link
-                            to={`/stores/${product.vendor?.slug || product.vendor?.id || ''}`}
-                            className="font-bold text-[#059669] dark:text-emerald-400 hover:underline flex items-center gap-1.5 mt-1 sm:mt-0"
+                    )}
+                  </div>
+                ) : activeTab === 'specifications' ? (
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Technical &amp; Product Specifications
+                    </h3>
+                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                      {[
+                        {
+                          label: 'Store / Merchant',
+                          value: product.vendor?.name || product.store_name || '',
+                          isVendorLink: true,
+                        },
+                        {
+                          label: 'SKU',
+                          value: selectedVariant?.sku || product.base_sku || '',
+                        },
+                        {
+                          label: 'Brand',
+                          value:
+                            typeof product.brand === 'string'
+                              ? product.brand
+                              : product.brand?.name || '',
+                        },
+                        {
+                          label: 'Category',
+                          value: product.category?.name
+                            ? translateCategoryName(product.category?.slug || '', product.category.name, language)
+                            : '',
+                        },
+                        {
+                          label: 'Unit / Pack',
+                          value: selectedVariant?.unit || product.unit_label || product.unit || '',
+                        },
+                        ...(selectedVariant?.weight
+                          ? [{ label: 'Weight / Volume', value: selectedVariant.weight }]
+                          : []),
+                        ...(product.origin ? [{ label: 'Origin', value: product.origin }] : []),
+                        ...(product.specifications?.warranty
+                          ? [{ label: 'Warranty', value: String(product.specifications.warranty) }]
+                          : []),
+                        ...(Array.isArray(product.specifications?.items)
+                          ? product.specifications.items
+                              .filter((row: any) => row && row.label && row.value)
+                              .map((row: any) => ({
+                                label: String(row.label),
+                                value: String(row.value),
+                              }))
+                          : []),
+                      ]
+                        .filter((r) => Boolean(r.value))
+                        .map((row, rIdx) => (
+                          <div
+                            key={`${row.label}-${rIdx}`}
+                            className={`flex flex-col sm:flex-row sm:items-center justify-between p-3.5 ${
+                              rIdx % 2 === 0 ? 'bg-slate-50 dark:bg-slate-800/70' : 'bg-white dark:bg-[#111827]'
+                            }`}
                           >
-                            <Store className="w-3.5 h-3.5" />
-                            <span>{product.vendor?.name || 'Verified Merchant'}</span>
-                          </Link>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white dark:bg-[#111827]">
-                          <span className="text-slate-600 dark:text-slate-300 font-medium">Category</span>
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
-                            {translateCategoryName(product.category?.slug || '', product.category?.name || '', language)}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/70">
-                          <span className="text-slate-600 dark:text-slate-300 font-medium">Product Unit / Pack</span>
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
-                            {selectedVariant ? selectedVariant.unit : (product.unit || 'Standard Unit')}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white dark:bg-[#111827]">
-                          <span className="text-slate-600 dark:text-slate-300 font-medium">Origin</span>
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
-                            {product.origin || 'Kathmandu, Nepal'}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/70">
-                          <span className="text-slate-600 dark:text-slate-300 font-medium">Warranty & Guarantee</span>
-                          <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
-                            100% Genuine • 7 Days Return Guarantee
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-white dark:bg-[#111827]">
-                          <span className="text-slate-600 dark:text-slate-300 font-medium">Key Features</span>
-                          <div className="flex flex-wrap gap-1.5 mt-1 sm:mt-0">
-                            {product.is_organic === true &&
-                              isEdibleCategoryDescriptor(
-                                product.category as any,
-                                product.category_slug,
-                                product.category?.name
-                              ) && (
-                              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
-                                100% Organic
+                            <span className="text-slate-600 dark:text-slate-300 font-medium">{row.label}</span>
+                            {(row as any).isVendorLink ? (
+                              <Link
+                                to={`/stores/${product.vendor?.slug || product.vendor?.id || ''}`}
+                                className="font-bold text-[#059669] dark:text-emerald-400 hover:underline flex items-center gap-1.5 mt-1 sm:mt-0"
+                              >
+                                <Store className="w-3.5 h-3.5" />
+                                <span>{row.value}</span>
+                              </Link>
+                            ) : (
+                              <span className="font-semibold text-slate-900 dark:text-slate-100 mt-1 sm:mt-0">
+                                {row.value}
                               </span>
                             )}
-                            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                              Fast Hyperlocal Delivery
-                            </span>
-                            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                              Direct from Farmer / Maker
-                            </span>
                           </div>
-                        </div>
-                      </div>
+                        ))}
                     </div>
                   </div>
                 ) : (
@@ -897,17 +975,38 @@ export default function ProductDetailPage() {
           <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24 h-fit">
             {/* Brand & Title Header Card */}
             <div className="space-y-3">
-              {/* Verified Store Pill Badge */}
-              <Link
-                to={`/stores/${product.vendor?.slug || product.vendor?.id || ''}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-[#059669] hover:border-emerald-400 transition-colors cursor-pointer group/badge dark:bg-emerald-950/60 dark:border-emerald-800/70"
-              >
-                <Store className="w-3.5 h-3.5 text-[#059669]" />
-                <span className="font-bold group-hover/badge:underline">{product.vendor?.name || 'Verified Merchant'}</span>
-                <span className="inline-flex items-center gap-0.5 text-[#059669] font-semibold">
-                  <Check className="w-3 h-3 stroke-[3]" /> Verified Store
-                </span>
-              </Link>
+              {/* Verified Store & Dynamic Distance / ETA Badges */}
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  to={`/stores/${product.vendor?.slug || product.vendor?.id || ''}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-[#059669] hover:border-emerald-400 transition-colors cursor-pointer group/badge dark:bg-emerald-950/60 dark:border-emerald-800/70 dark:text-emerald-400"
+                >
+                  <Store className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
+                  <span className="font-bold group-hover/badge:underline">{product.vendor?.name || 'Verified Merchant'}</span>
+                  <span className="inline-flex items-center gap-0.5 text-[#059669] dark:text-emerald-400 font-semibold">
+                    <Check className="w-3 h-3 stroke-[3]" /> Verified Store
+                  </span>
+                </Link>
+                {distanceInfo.needsLocation ? (
+                  <button
+                    type="button"
+                    onClick={() => setLocationModalOpen(true)}
+                    className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums hover:underline cursor-pointer"
+                  >
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span>{distanceInfo.distanceLabel}</span>
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    <span>
+                      {distanceInfo.hasStoreLocation
+                        ? `${distanceInfo.distanceLabel} · ${distanceInfo.etaLabel}`
+                        : distanceInfo.distanceLabel}
+                    </span>
+                  </span>
+                )}
+              </div>
 
               {/* Product Title */}
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug dark:text-slate-100">
@@ -1085,6 +1184,62 @@ export default function ProductDetailPage() {
                 </div>
               </div>
             )}
+
+            {/* 2b. Additional Variation Attributes (Weight, Capacity, etc.) */}
+            {extraAttributeAxes.map((axis) => {
+              const selectedAxisVal = selectedExtraAttrs[axis.name] || '';
+              return (
+                <div
+                  key={axis.name}
+                  className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs dark:bg-[#111827] dark:border-slate-800"
+                >
+                  <div className="flex items-center justify-between mb-2.5">
+                    <label className="text-xs font-bold text-slate-500 flex items-center gap-1.5 dark:text-slate-400">
+                      <span>Select {axis.name}:</span>
+                      <span className="text-slate-900 font-extrabold text-xs normal-case dark:text-slate-100">
+                        {selectedAxisVal || `Choose ${axis.name}`}
+                      </span>
+                    </label>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {axis.values.map((val) => {
+                      const isSel = selectedAxisVal === val;
+                      const matchingVariant = (product?.variants || []).find((v) => {
+                        const vVal = getVariantExtraValue(v, axis.name);
+                        if (vVal !== val) return false;
+                        const cName = v.color || v.color_name || v.attributes?.color || v.attributes?.color_name || '';
+                        const sName = v.size || v.attributes?.size || '';
+                        if (hasColorVariants && selectedColor && cName !== selectedColor) return false;
+                        if (hasSizeVariants && selectedSize && sName !== selectedSize) return false;
+                        return true;
+                      });
+                      const isAvail = matchingVariant
+                        ? (matchingVariant.stock ?? 0) > 0 && matchingVariant.in_stock !== false && matchingVariant.is_available !== false
+                        : (product?.variants || []).some(
+                            (v) => getVariantExtraValue(v, axis.name) === val && (v.stock ?? 0) > 0 && v.in_stock !== false
+                          );
+                      return (
+                        <button
+                          key={val}
+                          type="button"
+                          disabled={!isAvail}
+                          onClick={() => setSelectedExtraAttrs((prev) => ({ ...prev, [axis.name]: val }))}
+                          className={`min-w-[48px] h-10 px-3.5 py-1.5 rounded-xl border text-xs sm:text-sm font-bold transition-all flex items-center justify-center cursor-pointer ${
+                            isSel
+                              ? 'bg-[#ECFDF5] border-[#059669] text-emerald-900 shadow-2xs ring-1 ring-emerald-500/50 dark:text-emerald-300'
+                              : isAvail
+                              ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 dark:bg-[#111827] dark:text-slate-200 dark:border-slate-800'
+                              : 'opacity-40 border-dashed border-slate-300 text-slate-400 line-through bg-slate-50 cursor-not-allowed dark:bg-slate-800/70 dark:border-slate-800'
+                          }`}
+                        >
+                          <span>{val}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
 
             {/* 3. Generic Variant fallback for products with non-standard options */}
             {hasGenericVariants && (
@@ -1304,11 +1459,19 @@ export default function ProductDetailPage() {
                     <span className="text-[10px] font-extrabold">Estimated Delivery</span>
                   </div>
                   <div>
-                    <p className="text-xs font-extrabold text-[#059669] dark:text-emerald-400">
-                      {deliveryEstimateDate}
+                    <p className="text-xs font-extrabold text-[#059669] dark:text-emerald-400 tabular-nums">
+                      {distanceInfo.hasCustomerLocation && distanceInfo.hasStoreLocation
+                        ? distanceInfo.etaLabel
+                        : distanceInfo.needsLocation
+                        ? 'Set location for ETA'
+                        : distanceInfo.distanceLabel}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Kathmandu Valley
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                      {distanceInfo.hasCustomerLocation && distanceInfo.hasStoreLocation
+                        ? `${distanceInfo.distanceLabel} away (${deliveryEstimateDate})`
+                        : distanceInfo.needsLocation
+                        ? 'Tap location pill to calculate'
+                        : 'Distance unavailable'}
                     </p>
                   </div>
                 </div>
@@ -1462,10 +1625,40 @@ export default function ProductDetailPage() {
           </div>
         )}
 
-        {/* 2. Similar Items Section */}
+        {/* 2. More Products from Same Store */}
+        {sameStoreList.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800" data-testid="same-store-products-section">
+            <div className="flex items-center justify-between mb-5 gap-3">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight dark:text-slate-100">
+                  More Products from Same Store
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5 dark:text-slate-400">
+                  Explore other items stocked by {product.vendor?.name || product.store_name || 'this store'}
+                </p>
+              </div>
+              {product.vendor?.slug && (
+                <Link
+                  to={`/stores/${product.vendor.slug}`}
+                  className="text-xs sm:text-sm font-semibold text-[#059669] dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  <span>Visit Store</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {sameStoreList.map((p) => (
+                <ProductCard key={`store-${p.id}`} product={p} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 3. Similar Items Section (Single Horizontal Carousel Row with Left/Right Arrows) */}
         {similarItemsList.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between mb-6">
+          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800" data-testid="similar-items-section">
+            <div className="flex items-center justify-between mb-5 gap-3">
               <div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight dark:text-slate-100">
                   Similar Items
@@ -1474,18 +1667,41 @@ export default function ProductDetailPage() {
                   Customers who viewed this item also explored these products
                 </p>
               </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => similarScrollRef.current?.scrollBy({ left: -320, behavior: 'smooth' })}
+                  aria-label="Scroll similar items left"
+                  className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-[#059669] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => similarScrollRef.current?.scrollBy({ left: 320, behavior: 'smooth' })}
+                  aria-label="Scroll similar items right"
+                  className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-[#059669] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            <div
+              ref={similarScrollRef}
+              className="flex items-stretch gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2"
+            >
               {similarItemsList.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <div key={`sim-${p.id}`} className="w-[175px] sm:w-[215px] lg:w-[235px] shrink-0 snap-start flex flex-col h-auto">
+                  <ProductCard product={p} />
+                </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* 3. You might also like Section */}
+        {/* 4. You might also like Section (2-Row Layout) */}
         {youMightLikeList.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800">
+          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800" data-testid="you-might-like-section">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display tracking-tight dark:text-slate-100">

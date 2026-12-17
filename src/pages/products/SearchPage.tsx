@@ -22,6 +22,7 @@ export default function SearchPage() {
 
   const query = searchParams.get('q') || '';
   const categoryParam = searchParams.get('category') || '';
+  const brandParam = searchParams.get('brand') || '';
   const vendorParam = searchParams.get('vendor') || '';
   const sectionParam = searchParams.get('section') || '';
 
@@ -29,6 +30,7 @@ export default function SearchPage() {
   const [ordering, setOrdering] = useState<string>('popularity');
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam);
+  const [selectedBrand, setSelectedBrand] = useState<string>(brandParam);
   const [selectedVendor, setSelectedVendor] = useState<string>(vendorParam);
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
@@ -36,9 +38,10 @@ export default function SearchPage() {
   // Sync state with URL params
   useEffect(() => {
     setSelectedCategory(categoryParam);
+    setSelectedBrand(brandParam);
     setSelectedVendor(vendorParam);
     setPage(1);
-  }, [categoryParam, vendorParam, query, sectionParam]);
+  }, [categoryParam, brandParam, vendorParam, query, sectionParam]);
 
   const minVal = minPrice ? Number(minPrice) : undefined;
   const maxVal = maxPrice ? Number(maxPrice) : undefined;
@@ -56,6 +59,7 @@ export default function SearchPage() {
   } = useProductSearch({
     search: query || undefined,
     category: selectedCategory || undefined,
+    brand: selectedBrand || undefined,
     vendor: selectedVendor || undefined,
     section: sectionParam || undefined,
     ordering: ordering !== 'popularity' ? ordering : undefined,
@@ -68,6 +72,7 @@ export default function SearchPage() {
 
   const handleClearFilters = () => {
     setSelectedCategory('');
+    setSelectedBrand('');
     setSelectedVendor('');
     setInStockOnly(false);
     setMinPrice('');
@@ -78,7 +83,7 @@ export default function SearchPage() {
   };
 
   const hasActiveFilters = Boolean(
-    selectedCategory || selectedVendor || inStockOnly || minPrice || maxPrice || ordering !== 'popularity'
+    selectedCategory || selectedBrand || selectedVendor || inStockOnly || minPrice || maxPrice || ordering !== 'popularity'
   );
 
   return (
@@ -272,6 +277,22 @@ export default function SearchPage() {
                     )
                   })}
                   <button onClick={() => setSelectedCategory('')} className="cursor-pointer"><X className="w-3 h-3" /></button>
+                </span>
+              )}
+              {selectedBrand && (
+                <span className="inline-flex items-center gap-1 bg-indigo-50 border border-indigo-200 text-[#4F46E5] text-[11px] px-2.5 py-0.5 rounded-full font-semibold dark:bg-slate-800/80 dark:text-indigo-300">
+                  Brand: {selectedBrand}
+                  <button
+                    onClick={() => {
+                      setSelectedBrand('');
+                      const next = new URLSearchParams(searchParams);
+                      next.delete('brand');
+                      setSearchParams(next);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
                 </span>
               )}
               {selectedVendor && (

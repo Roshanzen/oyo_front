@@ -328,11 +328,15 @@ export interface SellerCustomerItem {
   full_name: string;
   email: string;
   phone: string;
+  delivery_address: string;
+  registration_date?: string | null;
   order_count: number;
   is_repeat_customer: boolean;
   total_spent: number;
   last_order_at?: string | null;
   orders: Array<{
+    fulfillment_id?: string;
+    order_id?: string;
     sub_order_number: string;
     order_number: string;
     status: string;

@@ -27,7 +27,7 @@ import {
 import { Category } from '../../types';
 import { translateCategoryName } from '../../i18n';
 import { useLanguage } from '../../hooks';
-import { resolveCategoryImageUrl } from '../../utils';
+import { isEdibleCategoryDescriptor, matchesEdibleSlugOrName, resolveCategoryImageUrl } from '../../utils';
 
 export interface ManageCategoriesModalProps {
   isOpen: boolean;
@@ -64,6 +64,7 @@ export default function ManageCategoriesModal({
   const [parentId, setParentId] = useState<string>('');
   const [ordering, setOrdering] = useState<number>(0);
   const [isActive, setIsActive] = useState<boolean>(true);
+  const [isEdible, setIsEdible] = useState<boolean>(false);
 
   // Image Upload & Optional Direct URL State
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
@@ -105,6 +106,7 @@ export default function ManageCategoriesModal({
     setParentId(initialParentSlug || '');
     setOrdering(nextOrdering ?? 0);
     setIsActive(true);
+    setIsEdible(false);
     setSelectedImageFile(null);
     setImageUrl('');
     setImageUrlError(null);
@@ -122,7 +124,9 @@ export default function ManageCategoriesModal({
     const val = e.target.value;
     setName(val);
     if (!isManualSlug && !editingCategory) {
-      setSlug(slugifyText(val));
+      const nextSlug = slugifyText(val);
+      setSlug(nextSlug);
+      setIsEdible(matchesEdibleSlugOrName(nextSlug, val));
     }
   };
 
@@ -183,6 +187,7 @@ export default function ManageCategoriesModal({
     setParentId(String(cat.parent_id || cat.parent || ''));
     setOrdering(cat.ordering ?? 0);
     setIsActive(cat.is_active !== false);
+    setIsEdible(isEdibleCategoryDescriptor(cat));
     setSelectedImageFile(null);
     setClearExistingImage(false);
     setImageUrl(isExternalUrl && existingResolved ? existingResolved : '');
@@ -265,6 +270,8 @@ export default function ManageCategoriesModal({
         const updatePayload: Partial<CreateCategoryPayload> = {
           ordering: Number(ordering) || 0,
           is_active: isActive,
+          is_edible: isEdible,
+          category_group: isEdible ? 'fresh_food' : 'retail',
         };
 
         if (trimmedName !== (editingCategory.name || '').trim()) {
@@ -309,6 +316,8 @@ export default function ManageCategoriesModal({
           parent_id: parentId.trim() ? parentId.trim() : null,
           ordering: Number(ordering) || 0,
           is_active: isActive,
+          is_edible: isEdible,
+          category_group: isEdible ? 'fresh_food' : 'retail',
         };
 
         if (selectedImageFile) {
@@ -639,6 +648,24 @@ export default function ManageCategoriesModal({
                     </div>
                   )}
                 </div>
+
+                {/* Edible / Fresh Produce Toggle */}
+                <label className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 cursor-pointer">
+                  <div>
+                    <span className="text-xs font-bold text-slate-900 block">
+                      Edible / Fresh Produce Category
+                    </span>
+                    <span className="text-[11px] text-slate-500">
+                      Enables express Fresh Food &amp; Farm Produce storefront experience
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={isEdible}
+                    onChange={(e) => setIsEdible(e.target.checked)}
+                    className="w-4 h-4 accent-[#059669] rounded"
+                  />
+                </label>
 
                 {/* Ordering & Active Toggle Grid */}
                 <div className="grid grid-cols-2 gap-3 pt-1">

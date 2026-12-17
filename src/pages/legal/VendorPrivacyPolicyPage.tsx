@@ -29,6 +29,7 @@ import {
   Scale,
   Briefcase,
   Users,
+  Eye,
 } from 'lucide-react';
 
 interface VendorPolicySection {

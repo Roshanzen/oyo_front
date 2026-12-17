@@ -6,11 +6,9 @@ import {
   Heart,
   MapPin,
   Menu,
-  Moon,
   Percent,
   ShoppingBag,
   Store,
-  Sun,
   User,
   X,
 } from 'lucide-react';
@@ -20,6 +18,7 @@ import { categoryService, notificationService } from '../../services';
 import { messagingService } from '../../services/messagingService';
 import { Category, NotificationItem } from '../../types';
 import { translateCategoryName } from '../../i18n';
+import { isEdibleCategoryDescriptor } from '../../utils';
 import HeaderSearchBar from './header/HeaderSearchBar';
 import UserMenuDropdown from './header/UserMenuDropdown';
 import BrandLogo from '../common/BrandLogo';
@@ -30,6 +29,7 @@ export default function Header() {
     cartLoading,
     setCartDrawerOpen,
     currentAddress,
+    activeCustomerLocation,
     setLocationModalOpen,
     setBecomeSellerModalOpen,
     currentSeller,
@@ -137,85 +137,15 @@ export default function Header() {
   }, [user?.id]);
 
   const unreadCount = (Array.isArray(notifications) ? notifications : []).filter((n) => Boolean(n && !n.read)).length;
-  const totalItems = cart ? cart.item_count : 0;
-  const cartTotal = cart ? cart.total : 0;
+  const totalItems = Number(cart?.item_count ?? 0) || 0;
+  const cartTotal = Number(cart?.total ?? 0) || 0;
 
   return (
     <header className="w-full bg-transparent border-b border-slate-200/60 dark:border-slate-800/80 transition-colors duration-200">
       <div className="w-full px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
         <div className="flex flex-wrap md:flex-nowrap items-center gap-x-2 sm:gap-x-3.5 md:gap-x-4 gap-y-2 md:gap-y-2.5 py-2 md:py-0 md:h-[68px]">
-          {/* 1. Brand Logo + Scroll Hamburger Menu Row */}
+          {/* 1. Brand Logo Row */}
           <div className="order-1 w-full md:w-auto flex items-center justify-between md:justify-start gap-2 shrink-0 relative">
-            {/* Scroll Hamburger Trigger (activated on scroll past lower CategoryBar) */}
-            <div
-              className="relative"
-              onMouseEnter={() => scrolledPastCategoryBar && setNavMenuOpen(true)}
-              onMouseLeave={() => setNavMenuOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setNavMenuOpen((prev) => !prev)}
-                data-testid="header-hamburger-btn"
-                aria-label="All Stores & Categories menu"
-                aria-expanded={navMenuOpen}
-                className={`inline-flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
-                  scrolledPastCategoryBar
-                    ? 'w-9 h-9 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-[#059669] dark:text-emerald-400 opacity-100'
-                    : 'md:w-0 md:overflow-hidden md:opacity-0 md:border-0 md:p-0 w-9 h-9 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
-                }`}
-              >
-                {navMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
-
-              {navMenuOpen && (
-                <div
-                  data-testid="header-hamburger-drawer"
-                  className="absolute left-0 top-full mt-2 w-[320px] sm:w-[540px] max-h-[70vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl p-4 z-50"
-                >
-                  <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100 dark:border-slate-800">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      All Stores &amp; Categories
-                    </span>
-                    <Link
-                      to="/stores"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-bold"
-                    >
-                      <Store className="w-3.5 h-3.5" />
-                      <span>All Stores</span>
-                    </Link>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {headerCategories.map((cat) => (
-                      <div key={cat.id} className="space-y-1">
-                        <Link
-                          to={`/category/${cat.slug}`}
-                          onClick={() => setNavMenuOpen(false)}
-                          className="block text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-[#059669] dark:hover:text-emerald-400"
-                        >
-                          {translateCategoryName(cat.slug, cat.name, language)}
-                        </Link>
-                        {Array.isArray(cat.subcategories) && cat.subcategories.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {cat.subcategories.slice(0, 6).map((sub) => (
-                              <Link
-                                key={sub.id}
-                                to={`/category/${sub.slug}`}
-                                onClick={() => setNavMenuOpen(false)}
-                                className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#059669] dark:hover:text-emerald-400"
-                              >
-                                {translateCategoryName(sub.slug, sub.name, language)}
-                              </Link>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
             <Link
               to="/"
               className="flex items-center gap-1 sm:gap-2 group shrink-0 select-none rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
@@ -256,7 +186,7 @@ export default function Header() {
                 DELIVERING TO
               </span>
               <span className="text-[13px] font-bold text-[#111827] dark:text-slate-100 truncate leading-tight mt-0.5 max-w-[120px] sm:max-w-[150px] xl:max-w-[190px]">
-                {currentAddress ? `${currentAddress.title} – ${currentAddress.area}` : 'Select Location'}
+                {activeCustomerLocation?.label || (currentAddress ? `${currentAddress.title} – ${currentAddress.area}` : 'Select Location')}
               </span>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] dark:text-slate-400 shrink-0" />
@@ -282,10 +212,10 @@ export default function Header() {
               </div>
               <div className="flex flex-col text-left leading-none pr-0.5">
                 <span className="text-[9px] font-bold text-emerald-700/80 dark:text-emerald-400/90 leading-none">
-                  BECOME A
+                  SELLER HUB
                 </span>
                 <span className="text-[13px] font-bold text-[#111827] dark:text-slate-100 leading-tight mt-0.5">
-                  Seller
+                  Become a Seller
                 </span>
               </div>
               <ChevronRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
@@ -302,20 +232,10 @@ export default function Header() {
                     <span>OYO PASAL PARTNER</span>
                   </span>
                   <h4 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-snug">
-                    Become a Seller &amp; Grow your Business in Minutes
+                    Seller Portal Login &amp; Partner Store Access
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Join OYO PASAL &amp; connect your business with neighbourhood buyers, showcase your products, boost sales, expand your reach, and grow bigger!
-                  </p>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/70">
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-900 dark:text-amber-300">
-                    <Percent className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                    <span>0% Commission (30 Days)</span>
-                  </div>
-                  <p className="text-[11px] text-amber-800 dark:text-amber-200 mt-0.5 leading-snug">
-                    Easy setup, transparent low commission, and next-day automated payouts.
+                    Sign in to your Seller Dashboard to manage inventory, variations, live orders, and earnings.
                   </p>
                 </div>
 
@@ -328,14 +248,14 @@ export default function Header() {
                     }}
                     className="flex-1 py-2 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer transition-colors"
                   >
-                    Quick Apply
+                    Seller Login
                   </button>
                   <Link
-                    to="/become-seller"
+                    to="/seller/apply"
                     onClick={() => setSellerHoverOpen(false)}
                     className="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    Full Form
+                    Apply Now
                   </Link>
                 </div>
               </div>
@@ -361,30 +281,128 @@ export default function Header() {
                   DELIVERING TO
                 </span>
                 <span className="text-[12px] font-bold text-[#111827] dark:text-slate-100 truncate leading-tight mt-0.5">
-                  {currentAddress ? `${currentAddress.title} – ${currentAddress.area}` : 'Select Location'}
+                  {activeCustomerLocation?.label || (currentAddress ? `${currentAddress.title} – ${currentAddress.area}` : 'Select Location')}
                 </span>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] dark:text-slate-400 shrink-0" />
             </button>
 
             <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0">
-              {/* 0b. Theme Toggle (Desktop Header; Mobile moves into Account/Profile) */}
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.92 }}
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? t('header.lightTheme') : t('header.darkTheme')}
-                title={theme === 'dark' ? t('header.lightTheme') : t('header.darkTheme')}
-                data-testid="customer-theme-toggle"
-                className="hidden md:inline-flex w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] items-center justify-center bg-[#F3F4F6] dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-[#111827] dark:text-amber-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+              {/* 0b. All Stores & Categories Hamburger Menu Button (placed in header action slot; Dark Mode lives inside Account) */}
+              <div
+                className="relative"
+                onMouseEnter={() => scrolledPastCategoryBar && setNavMenuOpen(true)}
+                onMouseLeave={() => setNavMenuOpen(false)}
               >
-                {theme === 'dark' ? (
-                  <Sun className="w-5 h-5 stroke-[1.9]" />
-                ) : (
-                  <Moon className="w-5 h-5 text-[#111827] stroke-[1.8] dark:text-slate-100" />
+                <button
+                  type="button"
+                  onClick={() => setNavMenuOpen((prev) => !prev)}
+                  data-testid="header-hamburger-btn"
+                  aria-label="All Stores & Categories menu"
+                  aria-expanded={navMenuOpen}
+                  title="All Stores & Categories"
+                  className={`inline-flex w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-[12px] items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A] ${
+                    scrolledPastCategoryBar || navMenuOpen
+                      ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#059669] dark:text-emerald-400'
+                      : 'bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 text-[#111827] dark:text-slate-100'
+                  }`}
+                >
+                  {navMenuOpen ? <X className="w-5 h-5 stroke-[1.8]" /> : <Menu className="w-5 h-5 stroke-[1.8]" />}
+                </button>
+
+                {navMenuOpen && (
+                  <div
+                    data-testid="header-hamburger-drawer"
+                    className="absolute right-0 top-full mt-2 w-[310px] sm:w-[540px] max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl p-4 z-50"
+                  >
+                    <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100 dark:border-slate-800">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        All Stores &amp; Categories
+                      </span>
+                      <Link
+                        to="/stores"
+                        onClick={() => setNavMenuOpen(false)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-bold"
+                      >
+                        <Store className="w-3.5 h-3.5" />
+                        <span>All Stores</span>
+                      </Link>
+                    </div>
+                    <div className="space-y-3">
+                      {headerCategories.some((c) => isEdibleCategoryDescriptor(c)) && (
+                        <div>
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#059669] dark:text-emerald-400 text-[10px] font-bold">
+                              Fresh Food, Fruits &amp; Organic Produce
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                            {headerCategories
+                              .filter((c) => isEdibleCategoryDescriptor(c))
+                              .map((cat) => (
+                                <div key={cat.id} className="space-y-1">
+                                  <Link
+                                    to={`/category/${cat.slug}`}
+                                    onClick={() => setNavMenuOpen(false)}
+                                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-[#059669] dark:hover:text-emerald-400"
+                                  >
+                                    <span>{translateCategoryName(cat.slug, cat.name, language)}</span>
+                                    <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#059669] dark:text-emerald-400 text-[9px] font-bold">
+                                      Express
+                                    </span>
+                                  </Link>
+                                  {Array.isArray(cat.subcategories) && cat.subcategories.length > 0 && (
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {cat.subcategories.map((sub) => (
+                                        <Link
+                                          key={sub.id}
+                                          to={`/category/${sub.slug}`}
+                                          onClick={() => setNavMenuOpen(false)}
+                                          className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#059669] dark:hover:text-emerald-400"
+                                        >
+                                          {translateCategoryName(sub.slug, sub.name, language)}
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {headerCategories
+                          .filter((c) => !isEdibleCategoryDescriptor(c))
+                          .map((cat) => (
+                            <div key={cat.id} className="space-y-1">
+                              <Link
+                                to={`/category/${cat.slug}`}
+                                onClick={() => setNavMenuOpen(false)}
+                                className="block text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-[#059669] dark:hover:text-emerald-400"
+                              >
+                                {translateCategoryName(cat.slug, cat.name, language)}
+                              </Link>
+                              {Array.isArray(cat.subcategories) && cat.subcategories.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {cat.subcategories.map((sub) => (
+                                    <Link
+                                      key={sub.id}
+                                      to={`/category/${sub.slug}`}
+                                      onClick={() => setNavMenuOpen(false)}
+                                      className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#059669] dark:hover:text-emerald-400"
+                                    >
+                                      {translateCategoryName(sub.slug, sub.name, language)}
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </motion.button>
+              </div>
 
               {/* 1. Wishlist */}
               <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.92 }}>
@@ -392,7 +410,7 @@ export default function Header() {
                   to="/account?tab=wishlist"
                   aria-label={`Wishlist with ${wishlistIds.length} items`}
                   title={wishlistIds.length > 0 ? `Wishlist (${wishlistIds.length} items)` : 'Wishlist'}
-                  className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+                  className="relative w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
                 >
                   <Heart
                     className={`w-5 h-5 stroke-[1.8] transition-colors ${wishlistIds.length > 0
@@ -426,7 +444,7 @@ export default function Header() {
                   onClick={() => setLoginModalOpen(true)}
                   aria-label={t('header.login')}
                   title={t('header.login')}
-                  className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+                  className="relative w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
                 >
                   <User className="w-5 h-5 text-[#111827] dark:text-slate-100 stroke-[1.8]" />
                 </motion.button>
@@ -460,7 +478,7 @@ export default function Header() {
                 onClick={() => setCartDrawerOpen(true)}
                 aria-label={`Shopping cart with ${totalItems} items, total ${formatPrice(cartTotal)}`}
                 title={`Shopping cart (${totalItems} items)`}
-                className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] bg-[#00875A] hover:bg-[#00734c] text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm shadow-[#00875A]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+                className="relative w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-[12px] bg-[#00875A] hover:bg-[#00734c] text-white flex items-center justify-center transition-colors cursor-pointer shadow-sm shadow-[#00875A]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
               >
                 <ShoppingBag className="w-5 h-5 text-white stroke-[2]" />
                 <AnimatePresence>

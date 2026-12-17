@@ -44,8 +44,8 @@ test('OyoPasal New Branding 3: Underneath tagline displays Delivered in Minutes'
     'Must display exact tagline: Delivered in Minutes'
   );
   assert.ok(
-    brandLogoContent.includes('tracking-[0.14em]') || brandLogoContent.includes('tracking-[0.16em]'),
-    'Tagline must have wide tracking'
+    brandLogoContent.includes('tracking-[0.14em]') && brandLogoContent.includes('[text-align-last:justify]'),
+    'Tagline must span the full OYO PASAL wordmark line'
   );
 });
 

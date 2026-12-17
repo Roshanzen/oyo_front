@@ -8,7 +8,7 @@ export function useProductDetail(id?: string, coords?: { lat: number; lng: numbe
   const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
   const [storeOffers, setStoreOffers] = useState<StoreOfferComparison[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
-  const [avgRating, setAvgRating] = useState<number>(5);
+  const [avgRating, setAvgRating] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
@@ -53,11 +53,12 @@ export function useProductDetail(id?: string, coords?: { lat: number; lng: numbe
         }
 
         if (revRes.status === 'fulfilled') {
-          setReviews(extractResultsArray<ReviewItem>(revRes.value));
-          setAvgRating(revRes.value.average_rating || prod.rating || 5);
+          const parsedReviews = extractResultsArray<ReviewItem>(revRes.value);
+          setReviews(parsedReviews);
+          setAvgRating(parsedReviews.length > 0 ? (revRes.value.average_rating || prod.rating || 0) : 0);
         } else {
           setReviewsError('Unable to load customer reviews right now.');
-          setAvgRating(prod.rating || 5);
+          setAvgRating(prod.rating || 0);
         }
       } else {
         if (prodRes.reason?.name !== 'AbortError') {

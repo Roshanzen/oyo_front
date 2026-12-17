@@ -9,7 +9,7 @@ import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 
 export default function StoresListPage() {
   const navigate = useNavigate();
-  const { getDistanceToVendor, currentCoordinates } = useApp();
+  const { getDistanceToVendor, currentCoordinates, setLocationModalOpen } = useApp();
   const { vendors, loading, error, reload } = useHomeData();
   const [searchQuery, setSearchQuery] = useState('');
   const [vendorMapOpen, setVendorMapOpen] = useState(false);
@@ -32,7 +32,7 @@ export default function StoresListPage() {
         return hay.includes(q);
       })
       .map((v) => {
-        const vDist = getDistanceToVendor(v.id);
+        const vDist = getDistanceToVendor(v);
         const distanceKm =
           typeof vDist?.distanceKm === 'number' && Number.isFinite(vDist.distanceKm)
             ? vDist.distanceKm
@@ -126,7 +126,6 @@ export default function StoresListPage() {
           {approvedStores.map(({ vendor, vDist }) => {
             const coverSrc = resolveOptionalMediaUrl(vendor.cover_image_url || vendor.image || vendor.logo_url);
             const logoSrc = resolveOptionalMediaUrl(vendor.logo_url || vendor.image);
-            const etaDisplay = vendor.delivery_time_mins || vDist.etaText || '10-15 mins';
 
             return (
               <div
@@ -193,11 +192,29 @@ export default function StoresListPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-                  <span className="inline-flex items-center gap-1.5 truncate">
-                    <MapPin className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
-                    <span className="truncate">{vDist.distanceText} · {etaDisplay}</span>
-                  </span>
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs font-medium tabular-nums">
+                  {vDist.needsLocation ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLocationModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 rounded-full px-2.5 py-0.5 text-[11px] font-semibold hover:underline cursor-pointer truncate"
+                    >
+                      <MapPin className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{vDist.distanceLabel}</span>
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 rounded-full px-2.5 py-0.5 text-[11px] font-semibold truncate">
+                      <MapPin className="w-3 h-3 shrink-0" />
+                      <span className="truncate">
+                        {vDist.hasStoreLocation
+                          ? `${vDist.distanceLabel} · ${vDist.etaLabel}`
+                          : vDist.distanceLabel}
+                      </span>
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-0.5 text-[#059669] dark:text-emerald-400 font-bold shrink-0">
                     <span>Visit</span>
                     <ArrowRight className="w-3.5 h-3.5" />

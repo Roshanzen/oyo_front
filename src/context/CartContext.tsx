@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { cartService } from '../services';
 import { CartSummary } from '../types';
+import { createHmrContext } from './createHmrContext';
 import { useLanguageContext } from './LanguageContext';
 import { useToastContext } from './ToastContext';
 
@@ -18,7 +19,7 @@ export interface CartContextType {
   removeCoupon: () => Promise<void>;
 }
 
-const CartContext = createContext<CartContextType | undefined>(undefined);
+const CartContext = createHmrContext<CartContextType>('CartContext');
 
 function normalizeCart(data: unknown): CartSummary {
   const c =
@@ -190,25 +191,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [showToast, t]);
 
-  return (
-    <CartContext.Provider
-      value={{
-        cart,
-        cartLoading,
-        cartDrawerOpen,
-        setCartDrawerOpen,
-        refreshCart,
-        addToCart,
-        updateCartQuantity,
-        removeCartItem,
-        clearCart,
-        applyCoupon,
-        removeCoupon,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+  const value = useMemo(
+    () => ({
+      cart,
+      cartLoading,
+      cartDrawerOpen,
+      setCartDrawerOpen,
+      refreshCart,
+      addToCart,
+      updateCartQuantity,
+      removeCartItem,
+      clearCart,
+      applyCoupon,
+      removeCoupon,
+    }),
+    [
+      cart,
+      cartLoading,
+      cartDrawerOpen,
+      refreshCart,
+      addToCart,
+      updateCartQuantity,
+      removeCartItem,
+      clearCart,
+      applyCoupon,
+      removeCoupon,
+    ]
   );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCartContext(): CartContextType {

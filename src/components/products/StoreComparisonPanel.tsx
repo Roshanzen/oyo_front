@@ -74,11 +74,13 @@ export default function StoreComparisonPanel({
               </div>
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1 tabular-nums">
                   <Clock className="w-3 h-3 text-[#059669]" />
-                  <span>{offer.delivery_time}</span>
-                  {offer.distance_km !== null && (
-                    <span className="tabular-nums">({offer.distance_km.toFixed(1)} km)</span>
+                  <span>{offer.delivery_time || 'Set location for ETA'}</span>
+                  {offer.distance_km !== null && offer.distance_km !== undefined && (
+                    <span>
+                      ({offer.distance_km < 1 ? `${Math.round(offer.distance_km * 1000)} m` : `${offer.distance_km.toFixed(1)} km`})
+                    </span>
                   )}
                 </span>
                 <span

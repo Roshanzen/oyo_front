@@ -27,6 +27,8 @@ export interface Category {
   product_count?: number;
   accent?: string;
   description: string;
+  is_edible?: boolean;
+  category_group?: 'fresh_food' | 'retail' | string;
   is_active?: boolean;
   subcategories?: Category[];
 }
@@ -52,11 +54,13 @@ export interface ProductVariant {
   stock_quantity?: number;
   in_stock?: boolean;
   is_available?: boolean;
+  is_active?: boolean;
   is_default?: boolean;
   color?: string;
   color_name?: string;
   color_code?: string;
   size?: string;
+  weight?: string;
   image_url?: string | null;
   attributes?: Record<string, any>;
 }
@@ -70,7 +74,12 @@ export interface Product {
   brand?: string | { id: string | number; name: string; slug: string } | null;
   status?: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'REJECTED' | string;
   category: { id: string; name: string; slug: string };
+  categories?: Array<{ id: string; name: string; slug: string; parent_slug?: string | null; parent_name?: string | null }>;
+  category_ids?: string[];
+  category_slugs?: string[];
   category_slug?: string;
+  product_type?: 'SIMPLE' | 'VARIABLE' | string;
+  variation_attributes?: Array<{ name: string; values: string[] }>;
   vendor: {
     id: string;
     name: string;
@@ -93,10 +102,14 @@ export interface Product {
   regular_price?: number;
   discount_percentage: number;
   unit: string;
+  unit_label?: string;
   stock: number;
   low_stock_threshold?: number;
   in_stock: boolean;
   is_organic: boolean;
+  is_edible?: boolean;
+  is_veg?: boolean | null;
+  prep_or_harvest_note?: string;
   rating: number;
   reviews_count: number;
   order_count?: number;
@@ -109,11 +122,16 @@ export interface Product {
   meta_title?: string;
   meta_description?: string;
   video_url?: string;
+  show_in_nearby?: boolean;
+  is_trending?: boolean;
   is_best_selling?: boolean;
   is_new_arrival?: boolean;
+  is_hot_deal?: boolean;
+  storefront_sections?: string[];
   frames_360?: { id: string | number; image_url: string; frame_order: number }[];
-  specifications?: Record<string, string | boolean>;
+  specifications?: Record<string, any>;
   frequently_bought_together?: Product[];
+  same_store_products?: Product[];
   similar_items?: Product[];
   you_might_also_like?: Product[];
   variants: ProductVariant[];

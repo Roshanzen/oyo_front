@@ -544,6 +544,24 @@ export default function SellerPortalPage() {
               setStockCount={s.setStockCount}
               isOrganic={s.isOrganic}
               setIsOrganic={s.setIsOrganic}
+              unitLabel={s.unitLabel}
+              setUnitLabel={s.setUnitLabel}
+              isVeg={s.isVeg}
+              setIsVeg={s.setIsVeg}
+              prepOrHarvestNote={s.prepOrHarvestNote}
+              setPrepOrHarvestNote={s.setPrepOrHarvestNote}
+              placementFlags={{
+                showInNearby: s.showInNearby,
+                isTrending: s.isTrending,
+                isNewArrival: s.isNewArrival,
+                isHotDeal: s.isHotDeal,
+              }}
+              setPlacementFlags={(next) => {
+                s.setShowInNearby(next.showInNearby);
+                s.setIsTrending(next.isTrending);
+                s.setIsNewArrival(next.isNewArrival);
+                s.setIsHotDeal(next.isHotDeal);
+              }}
               hasVariants={s.hasVariants}
               setHasVariants={s.setHasVariants}
               variantsList={Array.isArray(s.variantsList) ? s.variantsList : []}
@@ -621,6 +639,7 @@ export default function SellerPortalPage() {
                 onOpenGallery={(prod) => s.setGalleryModalProduct(prod)}
                 onManageVariants={(prod) => setVariantsModalProduct(prod)}
                 onEditProduct={(prod) => setEditingProduct(prod)}
+                onUpdateProduct={s.updateLocalProduct}
                 showToast={s.showToast}
               />
             </div>

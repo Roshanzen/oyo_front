@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { wishlistService } from '../services';
 import { extractResultsArray, toSafeArray } from '../utils/safeArray';
+import { createHmrContext } from './createHmrContext';
 import { useLanguageContext } from './LanguageContext';
 import { useToastContext } from './ToastContext';
 
@@ -11,7 +12,7 @@ export interface WishlistContextType {
   refreshWishlist: () => Promise<void>;
 }
 
-const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
+const WishlistContext = createHmrContext<WishlistContextType>('WishlistContext');
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const { t } = useLanguageContext();

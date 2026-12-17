@@ -343,7 +343,7 @@ export default function SellerVariantsModal({
               {currentVariants.length === 0 ? (
                 <div className="p-8 text-center bg-[#F8FAFC] border border-slate-200/80 rounded-2xl space-y-3">
                   <Palette className="w-10 h-10 text-slate-500 mx-auto" />
-                  <h4 className="text-base font-bold text-white">No Color or Size Variants Configured</h4>
+                  <h4 className="text-base font-bold text-slate-900">No Color or Size Variants Configured</h4>
                   <p className="text-xs text-slate-400 max-w-md mx-auto">
                     This item is currently sold as a single product. Switch to the <strong>Color & Size Builder</strong> tab to create selectable colors and sizes!
                   </p>
@@ -402,13 +402,13 @@ export default function SellerVariantsModal({
                                     className="w-4 h-4 rounded-full border border-white/20 shrink-0 shadow-xs"
                                     style={{ backgroundColor: cCode }}
                                   />
-                                  <span className="font-semibold text-white text-xs">{cName}</span>
+                                  <span className="font-semibold text-slate-900 text-xs">{cName}</span>
                                 </div>
                               </td>
 
                               {/* Size */}
                               <td className="py-3 px-4">
-                                <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-200">
+                                <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
                                   {v.size || 'One Size'}
                                 </span>
                               </td>

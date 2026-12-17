@@ -1,14 +1,14 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { APP_CONFIG } from '../config';
 import { authService, httpClient } from '../services';
 import { CustomerLoginPayload, CustomerRegisterPayload, UserProfile } from '../types';
-import { safeStorage } from '../utils';
+import { safeStorage, isUserAdmin } from '../utils';
+import { createHmrContext } from './createHmrContext';
 import { useCartContext } from './CartContext';
 import { useLanguageContext } from './LanguageContext';
 import { useLocationContext } from './LocationContext';
 import { useToastContext } from './ToastContext';
 import { useWishlistContext } from './WishlistContext';
-import { isUserAdmin } from '../utils';
 
 export interface SaveAuthSessionPayload {
   access?: string;
@@ -33,7 +33,7 @@ export interface AuthContextType {
   logoutCustomer: () => void;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createHmrContext<AuthContextType>('AuthContext');
 
 const VENDOR_ONLY_ROLES = new Set(['VENDOR', 'VENDOR_OWNER', 'VENDOR_STAFF', 'SELLER']);
 const ADMIN_ROLES = new Set(['SUPER_ADMIN', 'ADMIN', 'OPERATIONS_ADMIN', 'SUPPORT_ADMIN', 'FINANCE_ADMIN']);

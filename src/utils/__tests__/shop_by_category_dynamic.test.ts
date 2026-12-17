@@ -66,7 +66,7 @@ test('Shop by Category 2: Backend CategoryTreeSerializer computes live product c
   assert.ok(serializerContent.includes("'consumer-electronics': 'Zap'"));
 });
 
-test('Shop by Category 3: ShopByCategorySection component implements 2-row x 10-col minimal squircle tile + label layout', () => {
+test('Shop by Category 3: ShopByCategorySection component implements gap-free horizontal carousel with floating slide arrows', () => {
   const componentContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/home/ShopByCategorySection.tsx'),
     'utf-8'
@@ -82,10 +82,20 @@ test('Shop by Category 3: ShopByCategorySection component implements 2-row x 10-
     'Component must listen for category update events'
   );
 
-  // 2. 2-Row x 10-Col Responsive Slider Grid & Header Controls
+  // 2. Horizontal carousel track with floating side slide arrows matching ProductSection
   assert.ok(
-    componentContent.includes('grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10'),
-    'Component must render 4/6/8/10 responsive columns across 2 rows'
+    componentContent.includes('overflow-x-auto no-scrollbar scroll-smooth'),
+    'Component must use horizontal carousel scroll track without reserved empty grid rows'
+  );
+  assert.equal(
+    componentContent.includes('grid-rows-2'),
+    false,
+    'Component must not reserve an empty second grid row when fewer categories exist'
+  );
+  assert.ok(
+    componentContent.includes('absolute -left-3.5 top-1/2 -translate-y-1/2') &&
+      componentContent.includes('absolute -right-3.5 top-1/2 -translate-y-1/2'),
+    'Component must render floating left/right slide buttons matching other sections'
   );
   assert.ok(
     componentContent.includes('Popular Categories'),
@@ -102,12 +112,12 @@ test('Shop by Category 3: ShopByCategorySection component implements 2-row x 10-
 
   // 3. Minimal Squircle Box & Centered Label Below (No item counts or dark scrim overlays)
   assert.ok(
-    componentContent.includes('aspect-square w-full rounded-2xl bg-[#F3F4F6] dark:bg-slate-800/90'),
+    componentContent.includes('aspect-square w-full rounded-xl bg-[#F3F4F6] dark:bg-slate-800/90'),
     'Category image must sit inside clean squircle container'
   );
   assert.ok(
-    componentContent.includes('w-full h-full object-contain drop-shadow-sm'),
-    'Category image must use object-contain drop-shadow-sm'
+    componentContent.includes('w-full h-full object-cover rounded-xl drop-shadow-xs'),
+    'Category image must use rounded-xl object-cover styling'
   );
   assert.ok(
     componentContent.includes('mt-2 text-center text-xs sm:text-sm font-medium'),
@@ -214,16 +224,16 @@ test('Shop by Category 5: resolveCategoryImageUrl handles field priority, object
   assert.equal(resolveCategoryImageUrl(catProtocolRel), 'https://images.unsplash.com/cat-proto.jpg');
 });
 
-test('Shop by Category 6: ShopByCategorySection renders squircle <img> with object-contain and themed fallback switching', () => {
+test('Shop by Category 6: ShopByCategorySection renders squircle <img> with rounded-xl object-cover and themed fallback switching', () => {
   const componentContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/home/ShopByCategorySection.tsx'),
     'utf-8'
   );
 
   assert.ok(
-    componentContent.includes('w-full h-full object-contain drop-shadow-sm') &&
+    componentContent.includes('w-full h-full object-cover rounded-xl drop-shadow-xs') &&
       componentContent.includes('group-hover:scale-105'),
-    'Image must use object-contain drop-shadow-sm inside hover-scaled squircle'
+    'Image must use rounded-xl object-cover inside hover-scaled squircle'
   );
   assert.ok(
     componentContent.includes('loading="lazy"'),

@@ -7,13 +7,19 @@ import { useLocationContext } from '../context/LocationContext';
 import { useToastContext } from '../context/ToastContext';
 import { cartService, orderService, paymentService } from '../services';
 import { ActiveCouponItem, PaymentMethod, PendingPaymentChallenge } from '../types';
-import { calculateDistanceInKm, isValidNepalMobile, normalizeNepalPhone } from '../utils';
+import {
+  calculateDistanceInKm,
+  extractCoordinates,
+  isValidNepalMobile,
+  normalizeNepalPhone,
+  ROAD_ROUTING_MULTIPLIER,
+} from '../utils';
 
 export function useCheckout() {
   const navigate = useNavigate();
   const { cart, applyCoupon, removeCoupon, refreshCart, setCartDrawerOpen } = useCartContext();
   const { user, setUserDirect, setLoginModalOpen } = useAuthContext();
-  const { currentAddress, setLocationModalOpen, vendors } = useLocationContext();
+  const { currentAddress, customerCoordinates, setLocationModalOpen, vendors } = useLocationContext();
   const { showToast } = useToastContext();
   const { language } = useLanguageContext();
 
@@ -84,7 +90,8 @@ export function useCheckout() {
 
   // Hyperlocal delivery radius verification
   const { maxDistanceKm, maxAllowedExpressKm, isOutsideExpressZone } = useMemo(() => {
-    if (!currentAddress || typeof currentAddress.lat !== 'number' || typeof currentAddress.lng !== 'number') {
+    const activeCoords = extractCoordinates(currentAddress) ?? customerCoordinates;
+    if (!activeCoords) {
       return { maxDistanceKm: 0, maxAllowedExpressKm: 15.0, isOutsideExpressZone: false };
     }
 
@@ -137,7 +144,7 @@ export function useCheckout() {
     let minAllowedExpress = 15.0;
 
     storeCoordsList.forEach((store) => {
-      const dist = calculateDistanceInKm(store.lat, store.lng, currentAddress.lat!, currentAddress.lng!);
+      const dist = calculateDistanceInKm(store.lat, store.lng, activeCoords.lat, activeCoords.lng) * ROAD_ROUTING_MULTIPLIER;
       if (dist > maxDist) maxDist = dist;
       if (store.maxRadius < minAllowedExpress) minAllowedExpress = store.maxRadius;
     });
@@ -148,7 +155,7 @@ export function useCheckout() {
       maxAllowedExpressKm: minAllowedExpress,
       isOutsideExpressZone: isOutside,
     };
-  }, [currentAddress, cart, vendors]);
+  }, [currentAddress, customerCoordinates, cart, vendors]);
 
   // If outside express zone, ensure standard delivery is selected
   useEffect(() => {

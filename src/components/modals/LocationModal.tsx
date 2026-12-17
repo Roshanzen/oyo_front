@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../../context';
 import {
-  calculateDistanceInKm,
+  calculateDynamicDeliveryEta,
   extractCoordinates,
   formatCoordinates,
   isValidNepalMobile,
@@ -48,6 +48,7 @@ export default function LocationModal() {
     setLocationModalOpen,
     addresses,
     currentAddress,
+    activeCustomerLocation,
     setCurrentAddress,
     currentCoordinates,
     setDeliveryLocationFromMap,
@@ -65,9 +66,12 @@ export default function LocationModal() {
 
   const [activeTab, setActiveTab] = useState<'map' | 'saved' | 'manual'>('map');
   const [pickedCoords, setPickedCoords] = useState<Coordinates | null>(() => {
-    return extractCoordinates(currentCoordinates) ?? extractCoordinates(currentAddress);
+    return extractCoordinates(activeCustomerLocation) ?? extractCoordinates(currentAddress) ?? null;
   });
-  const [pickedAreaName, setPickedAreaName] = useState<string>(currentAddress?.area || '');
+  const [pickedAreaName, setPickedAreaName] = useState<string>(
+    activeCustomerLocation?.label || currentAddress?.area || ''
+  );
+  const [pickedSource, setPickedSource] = useState<'gps' | 'map' | 'area'>('map');
   const [geocodedAddress, setGeocodedAddress] = useState<GeocodedAddress | null>(null);
   const [isGeocoding, setIsGeocoding] = useState<boolean>(false);
 
@@ -214,12 +218,14 @@ export default function LocationModal() {
     }, 350);
   };
 
-  // Select an address suggestion from search
+  // Select an address suggestion from search (preview until user confirms)
   const handleSelectSearchResult = (result: GeocodedSearchResult) => {
     const coords = extractCoordinates(result);
     if (coords) {
+      const areaLabel = result.area || result.name || result.city || 'Selected Location';
       setPickedCoords(coords);
-      setPickedAreaName(result.area || result.name || result.city || 'Selected Location');
+      setPickedAreaName(areaLabel);
+      setPickedSource('map');
       if (result.street) setStreet(result.street);
       if (result.area) setArea(result.area);
       if (result.city) setCity(result.city);
@@ -230,14 +236,23 @@ export default function LocationModal() {
     }
   };
 
-  // Sync coords when modal opens
+  // Sync coords when modal opens without silently overwriting saved location
   useEffect(() => {
     if (locationModalOpen) {
       loadZones();
-      const resolved = extractCoordinates(currentCoordinates) ?? extractCoordinates(currentAddress);
+      const resolved =
+        extractCoordinates(activeCustomerLocation) ??
+        extractCoordinates(currentAddress) ??
+        null;
       setPickedCoords(resolved);
-      if (currentAddress?.area) {
+      if (activeCustomerLocation?.label) {
+        setPickedAreaName(activeCustomerLocation.label);
+      } else if (currentAddress?.area) {
         setPickedAreaName(currentAddress.area);
+      } else {
+        setPickedAreaName('Tap map, search, or use GPS');
+      }
+      if (currentAddress?.area) {
         setArea(currentAddress.area);
       }
       if (currentAddress?.street) {
@@ -252,7 +267,6 @@ export default function LocationModal() {
       if (user?.phone && !recipientPhone) {
         setRecipientPhone(user.phone ?? '');
       }
-      // Run initial reverse geocode if coordinates available
       if (resolved) {
         performReverseGeocode(resolved);
       }
@@ -263,19 +277,20 @@ export default function LocationModal() {
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
       if (searchAbortRef.current) searchAbortRef.current.abort();
     };
-  }, [locationModalOpen, currentCoordinates, currentAddress, loadZones, performReverseGeocode, user]);
+  }, [locationModalOpen, activeCustomerLocation, currentAddress, loadZones, performReverseGeocode, user]);
 
-  // Handle marker move or map click from LeafletLocationPicker
+  // Handle marker move or map click from LeafletLocationPicker (preview until Confirm)
   const handleCoordsChange = (newCoords: Coordinates) => {
     const valid = extractCoordinates(newCoords);
     if (valid) {
       setPickedCoords(valid);
+      setPickedSource('map');
       clearGpsError();
       performReverseGeocode(valid);
     }
   };
 
-  // Handle Use Current Location (Browser GPS)
+  // Handle Use Current Location (Browser GPS) — resolve readable address and let user Confirm
   const handleUseGPS = async () => {
     clearGpsError();
     try {
@@ -283,20 +298,24 @@ export default function LocationModal() {
       const valid = extractCoordinates(userCoords);
       if (valid) {
         setPickedCoords(valid);
+        setPickedSource('gps');
+        setPickedAreaName('Detected GPS location — click Confirm to apply');
         performReverseGeocode(valid);
-        showToast('Located your current position!', 'success');
+        showToast('GPS coordinates detected. Click Confirm to apply your location.', 'info');
       }
     } catch {
       // Error message is stored in gpsError from useNativeGeolocation
     }
   };
 
-  // Select zone button
+  // Select zone button (preview until Confirm)
   const handleSelectZone = (zone: DeliveryZoneItem) => {
     const coords = extractCoordinates({ lat: zone.center_lat, lng: zone.center_lng });
     if (coords) {
+      const zoneLabel = `${zone.name}, ${zone.city}`;
       setPickedCoords(coords);
-      setPickedAreaName(`${zone.name}, ${zone.city}`);
+      setPickedAreaName(zoneLabel);
+      setPickedSource('area');
       setArea(zone.name);
       setCity(zone.city);
       clearGpsError();
@@ -304,31 +323,38 @@ export default function LocationModal() {
     }
   };
 
-  // Confirm map location
+  // Confirm map location (explicitly commit without silent overwrite)
   const handleConfirmMapLocation = () => {
     const coords = extractCoordinates(pickedCoords);
     if (!coords) {
-      showToast('Please select or pin a delivery location on the map', 'info');
+      showToast('Please search, tap the map, or use GPS to select a location first.', 'info');
       return;
     }
+    const cleanLabel =
+      pickedAreaName && !pickedAreaName.includes('Tap map')
+        ? pickedAreaName.replace(' — click Confirm to apply', '')
+        : geocodedAddress?.shortLabel || `Pin (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`;
     const finalStreet = geocodedAddress?.street || `Pin (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`;
-    setDeliveryLocationFromMap(coords, pickedAreaName, finalStreet, {
-      full_name: user?.full_name,
-      phone: user?.phone,
-      city: geocodedAddress?.city || geocodedAddress?.district,
-      district: geocodedAddress?.district,
-      country: geocodedAddress?.country,
-    });
+    setDeliveryLocationFromMap(
+      coords,
+      cleanLabel,
+      finalStreet,
+      {
+        full_name: user?.full_name,
+        phone: user?.phone,
+        city: geocodedAddress?.city || geocodedAddress?.district,
+        district: geocodedAddress?.district,
+        country: geocodedAddress?.country,
+      },
+      pickedSource
+    );
+    showToast(`Delivery location set to ${cleanLabel}`, 'success');
     setLocationModalOpen(false);
   };
 
   // Select a saved address without overwriting with incomplete geocoding
   const handleSelectSavedAddress = (addr: Address) => {
     setCurrentAddress(addr);
-    const coords = extractCoordinates(addr);
-    if (coords) {
-      setCurrentCoordinates(coords);
-    }
     showToast(t('toast.locationSet', { area: addr.area || addr.city || addr.title || 'Saved Location' }), 'success');
     setLocationModalOpen(false);
   };
@@ -517,6 +543,7 @@ export default function LocationModal() {
                           setCity(chosen.name);
                           setArea(chosen.name);
                           setPickedCoords(next);
+                          setPickedSource('area');
                           setPickedAreaName(chosen.name);
                           clearGpsError();
                           performReverseGeocode(next);
@@ -675,10 +702,10 @@ export default function LocationModal() {
                       {safeVendors.slice(0, 4).map((vendor) => {
                         const vCoords = extractCoordinates(vendor);
                         const userCoords = extractCoordinates(pickedCoords);
-                        const dist = (vCoords && userCoords)
-                          ? calculateDistanceInKm(userCoords.lat, userCoords.lng, vCoords.lat, vCoords.lng)
-                          : null;
-                        const baseMins = parseInt(String(vendor.delivery_time_mins || '12'), 10) || 12;
+                        const hubEta = calculateDynamicDeliveryEta({
+                          customerCoords: userCoords,
+                          storeCoords: vCoords,
+                        });
                         return (
                           <div
                             key={vendor.id}
@@ -687,16 +714,12 @@ export default function LocationModal() {
                             <span className="font-bold text-xs text-slate-800 dark:text-slate-100 truncate" title={vendor.name}>
                               {vendor.name}
                             </span>
-                            <div className="flex items-center justify-between mt-1 pt-1 border-t border-slate-200/60 dark:border-slate-800 text-xs">
+                            <div className="flex items-center justify-between gap-1 mt-1 pt-1 border-t border-slate-200/60 dark:border-slate-800 text-[11px] tabular-nums">
                               <span className="font-extrabold text-emerald-700 dark:text-emerald-400">
-                                {dist != null && Number.isFinite(dist)
-                                  ? `${dist.toFixed(1)} ${language === 'ne' ? 'कि.मि.' : 'km'}`
-                                  : '—'}
+                                {hubEta.hasStoreLocation && hubEta.hasCustomerLocation ? hubEta.distanceLabel : '—'}
                               </span>
-                              <span className="text-slate-400 dark:text-slate-400">
-                                {dist != null && Number.isFinite(dist)
-                                  ? `~${Math.round(baseMins + dist * 2)}${language === 'ne' ? 'मि' : 'm'}`
-                                  : '—'}
+                              <span className="text-slate-500 dark:text-slate-400 truncate">
+                                {hubEta.hasStoreLocation && hubEta.hasCustomerLocation ? hubEta.etaLabel : '—'}
                               </span>
                             </div>
                           </div>

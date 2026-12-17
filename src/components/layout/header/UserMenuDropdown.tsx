@@ -79,7 +79,7 @@ export default function UserMenuDropdown({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         title={user.full_name}
-        className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-transparent text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
+        className="relative w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-[12px] flex items-center justify-center bg-[#F3F4F6] dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-transparent text-[#111827] dark:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00875A]"
       >
         <User className="w-5 h-5 text-[#111827] dark:text-slate-100 stroke-[1.8]" />
         {/* Subtle active status indicator dot */}

@@ -17,7 +17,6 @@ import {
   CheckCircle,
   MapPin,
   Megaphone,
-  Award,
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
@@ -36,7 +35,6 @@ export default function HomePage() {
     products,
     vendors,
     categories,
-    brands,
     sections,
     midAds,
     arrivalsDealsAds,
@@ -64,10 +62,6 @@ export default function HomePage() {
   const [canVendorScrollLeft, setCanVendorScrollLeft] = useState(false);
   const [canVendorScrollRight, setCanVendorScrollRight] = useState(false);
 
-  const brandScrollRef = useRef<HTMLDivElement>(null);
-  const [canBrandScrollLeft, setCanBrandScrollLeft] = useState(false);
-  const [canBrandScrollRight, setCanBrandScrollRight] = useState(false);
-
   const checkScrollState = useCallback(
     (
       el: HTMLDivElement | null,
@@ -86,10 +80,6 @@ export default function HomePage() {
     checkScrollState(vendorScrollRef.current, setCanVendorScrollLeft, setCanVendorScrollRight);
   }, [checkScrollState]);
 
-  const checkBrandScroll = useCallback(() => {
-    checkScrollState(brandScrollRef.current, setCanBrandScrollLeft, setCanBrandScrollRight);
-  }, [checkScrollState]);
-
   const nearbyStores = useMemo(() => {
     return [...vendors]
       .filter((v) => {
@@ -103,7 +93,7 @@ export default function HomePage() {
         return approved && isOnline;
       })
       .map((v) => {
-        const vDist = getDistanceToVendor(v.id);
+        const vDist = getDistanceToVendor(v);
         const distanceKm =
           typeof vDist?.distanceKm === 'number' && Number.isFinite(vDist.distanceKm)
             ? vDist.distanceKm
@@ -126,9 +116,12 @@ export default function HomePage() {
   }, [nearbyStores]);
 
   const nearbyProducts = useMemo(() => {
-    return products
+    const eligible = products
       .filter((p) => {
         if (!p || p.in_stock === false || (p.stock !== undefined && p.stock <= 0)) {
+          return false;
+        }
+        if (p.show_in_nearby === false) {
           return false;
         }
         const vKeyId = String(p.vendor?.slug || p.vendor?.id || '');
@@ -151,18 +144,23 @@ export default function HomePage() {
           matchedVendor?.max_local_delivery_km ??
           p.vendor?.max_local_delivery_km ??
           15.0;
-        return dist.distanceKm <= maxRadius;
+        return dist.distanceKm === null || dist.distanceKm <= maxRadius;
       })
-      .map((p) => ({
-        product: p,
-        distanceKm: getDistanceToVendor(p).distanceKm,
-      }))
+      .map((p) => {
+        const d = getDistanceToVendor(p).distanceKm;
+        return {
+          product: p,
+          distanceKm: d === null ? 9999 : d,
+        };
+      })
       .sort((a, b) => {
         const distDiff = a.distanceKm - b.distanceKm;
         if (distDiff !== 0) return distDiff;
         return (b.product.order_count ?? 0) - (a.product.order_count ?? 0);
       })
       .map((item) => item.product);
+
+    return eligible;
   }, [products, vendors, approvedStoreLookup, getDistanceToVendor, currentCoordinates]);
 
   const filterApprovedInStock = useCallback(
@@ -217,20 +215,6 @@ export default function HomePage() {
       window.removeEventListener('resize', checkVendorScroll);
     };
   }, [checkVendorScroll, nearbyStores]);
-
-  useEffect(() => {
-    checkBrandScroll();
-    const el = brandScrollRef.current;
-    if (!el) return;
-
-    el.addEventListener('scroll', checkBrandScroll, { passive: true });
-    window.addEventListener('resize', checkBrandScroll);
-
-    return () => {
-      el.removeEventListener('scroll', checkBrandScroll);
-      window.removeEventListener('resize', checkBrandScroll);
-    };
-  }, [checkBrandScroll, brands]);
 
   const handleHorizontalScroll = (
     ref: React.RefObject<HTMLDivElement | null>,
@@ -375,7 +359,6 @@ export default function HomePage() {
                         vendor.cover_image_url || vendor.image || vendor.logo_url
                       );
                       const logoSrc = resolveOptionalMediaUrl(vendor.logo_url || vendor.image);
-                      const etaDisplay = vendor.delivery_time_mins || vDist.etaText || '10-15 mins';
 
                       return (
                         <motion.div
@@ -443,11 +426,29 @@ export default function HomePage() {
                               )}
                             </div>
 
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium tabular-nums">
-                              <MapPin className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400 shrink-0" />
-                              <span className="truncate">
-                                {vDist.distanceText} · {etaDisplay}
-                              </span>
+                            <div className="flex items-center gap-1.5">
+                              {vDist.needsLocation ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setLocationModalOpen(true);
+                                  }}
+                                  className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums hover:underline cursor-pointer"
+                                >
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  <span>{vDist.distanceLabel}</span>
+                                </button>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">
+                                    {vDist.hasStoreLocation
+                                      ? `${vDist.distanceLabel} · ${vDist.etaLabel}`
+                                      : vDist.distanceLabel}
+                                  </span>
+                                </span>
+                              )}
                             </div>
                           </div>
 
@@ -521,6 +522,62 @@ export default function HomePage() {
         viewAllLink="/search?ordering=popularity"
       />
 
+      {/* Advertising Banner Section (Admin-Managed Between Trending Products & New Arrivals) */}
+      {arrivalsDealsAds.length > 0 && (
+        <section
+          aria-label="Storefront Advertising Banner"
+          className="w-full px-4 sm:px-6 lg:px-10 py-4 bg-[#F8FAFC] dark:bg-[#0B1120] transition-colors duration-200"
+        >
+          <div className={`grid grid-cols-1 ${arrivalsDealsAds.length > 1 ? 'md:grid-cols-2' : ''} gap-4`}>
+            {arrivalsDealsAds.map((ad) => {
+              const adKey = `ad-mid-deals-${ad.id}`;
+              const titleText = language === 'ne' && ad.title_ne ? ad.title_ne : ad.title;
+              const subText = language === 'ne' && ad.subtitle_ne ? ad.subtitle_ne : ad.subtitle;
+              const imgUrl = resolveOptionalMediaUrl(ad.image_url);
+              return (
+                <motion.button
+                  key={ad.id}
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.99 }}
+                  onClick={() => handleAdClick(ad)}
+                  className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#059669] border border-emerald-500/20 dark:border-slate-800 text-white text-left min-h-[184px] sm:min-h-[210px] flex items-center justify-between gap-4 p-5 sm:p-8 group cursor-pointer shadow-md"
+                >
+                  {imgUrl && !brokenImages[adKey] && (
+                    <img
+                      src={imgUrl}
+                      alt={titleText}
+                      referrerPolicy="no-referrer"
+                      onError={() => markBrokenImage(adKey)}
+                      className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-transparent pointer-events-none" />
+                  <div className="relative z-10 max-w-xl">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-100 bg-white/15 backdrop-blur-xs border border-white/20 px-3 py-1 rounded-full mb-2.5">
+                      <Megaphone className="w-3 h-3" />
+                      <span>Sponsored Spotlight</span>
+                    </span>
+                    <h3 className="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+                      {titleText}
+                    </h3>
+                    {subText && (
+                      <p className="text-xs sm:text-sm text-emerald-50/95 mt-1.5 line-clamp-2">
+                        {subText}
+                      </p>
+                    )}
+                  </div>
+                  <span className="relative z-10 hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-[#111827] text-[#047857] dark:text-emerald-300 font-bold text-xs shadow-sm shrink-0 border border-transparent dark:border-emerald-500/30">
+                    <span>Explore Offer</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Mid-page Dynamic Advertisements */}
       {midAds.length > 0 && (
         <section className="w-full px-4 sm:px-6 lg:px-10 py-4">
@@ -536,7 +593,7 @@ export default function HomePage() {
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.99 }}
                   onClick={() => handleAdClick(ad)}
-                  className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] text-white text-left min-h-[156px] flex items-center justify-between gap-4 p-5 sm:p-6 group cursor-pointer shadow-md"
+                  className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] text-white text-left min-h-[172px] flex items-center justify-between gap-4 p-5 sm:p-6 group cursor-pointer shadow-md"
                 >
                   {resolveOptionalMediaUrl(ad.image_url) && !brokenImages[adKey] && (
                     <img
@@ -575,62 +632,6 @@ export default function HomePage() {
         viewAllLink="/search?ordering=-created_at"
       />
 
-      {/* Advertising Banner Section (Admin-Managed Between New Arrivals & Hot Deals) */}
-      {arrivalsDealsAds.length > 0 && (
-        <section
-          aria-label="Storefront Advertising Banner"
-          className="w-full px-4 sm:px-6 lg:px-10 py-4 bg-[#F8FAFC] dark:bg-[#0B1120] transition-colors duration-200"
-        >
-          <div className={`grid grid-cols-1 ${arrivalsDealsAds.length > 1 ? 'md:grid-cols-2' : ''} gap-4`}>
-            {arrivalsDealsAds.map((ad) => {
-              const adKey = `ad-mid-deals-${ad.id}`;
-              const titleText = language === 'ne' && ad.title_ne ? ad.title_ne : ad.title;
-              const subText = language === 'ne' && ad.subtitle_ne ? ad.subtitle_ne : ad.subtitle;
-              const imgUrl = resolveOptionalMediaUrl(ad.image_url);
-              return (
-                <motion.button
-                  key={ad.id}
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.99 }}
-                  onClick={() => handleAdClick(ad)}
-                  className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#064E3B] via-[#065F46] to-[#059669] border border-emerald-500/20 dark:border-slate-800 text-white text-left min-h-[168px] sm:min-h-[192px] flex items-center justify-between gap-4 p-5 sm:p-8 group cursor-pointer shadow-md"
-                >
-                  {imgUrl && !brokenImages[adKey] && (
-                    <img
-                      src={imgUrl}
-                      alt={titleText}
-                      referrerPolicy="no-referrer"
-                      onError={() => markBrokenImage(adKey)}
-                      className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-transparent pointer-events-none" />
-                  <div className="relative z-10 max-w-xl">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-100 bg-white/15 backdrop-blur-xs border border-white/20 px-3 py-1 rounded-full mb-2.5">
-                      <Megaphone className="w-3 h-3" />
-                      <span>Sponsored Spotlight</span>
-                    </span>
-                    <h3 className="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
-                      {titleText}
-                    </h3>
-                    {subText && (
-                      <p className="text-xs sm:text-sm text-emerald-50/95 mt-1.5 line-clamp-2">
-                        {subText}
-                      </p>
-                    )}
-                  </div>
-                  <span className="relative z-10 hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-[#111827] text-[#047857] dark:text-emerald-300 font-bold text-xs shadow-sm shrink-0 border border-transparent dark:border-emerald-500/30">
-                    <span>Explore Offer</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </motion.button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       {/* 6. Hot Deals Section */}
       <ProductSection
         title="Hot Deals"
@@ -654,7 +655,7 @@ export default function HomePage() {
                   type="button"
                   whileHover={{ y: -2 }}
                   onClick={() => handleAdClick(ad)}
-                  className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] text-white text-left min-h-[140px] flex items-center justify-between gap-4 p-5 sm:p-6 group cursor-pointer shadow-md"
+                  className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#065F46] via-[#047857] to-[#059669] text-white text-left min-h-[154px] flex items-center justify-between gap-4 p-5 sm:p-6 group cursor-pointer shadow-md"
                 >
                   {resolveOptionalMediaUrl(ad.image_url) && !brokenImages[adKey] && (
                     <img
@@ -680,107 +681,6 @@ export default function HomePage() {
                 </motion.button>
               );
             })}
-          </div>
-        </section>
-      )}
-
-      {/* 7. Top Brands Section */}
-      {(loading || brands.length > 0) && (
-        <section className="py-6 sm:py-8 bg-[#F8FAFC] dark:bg-[#0B1120] border-t border-slate-200/80 dark:border-slate-800 transition-colors duration-200 select-none">
-          <div className="w-full px-4 sm:px-6 lg:px-10">
-            <div className="flex items-center justify-between w-full gap-4 mb-4">
-              <div>
-                <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                  Top Brands
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                  Trusted brands stocked across Oyo Pasal partner stores
-                </p>
-              </div>
-              <Link
-                to="/search"
-                className="text-xs sm:text-sm font-semibold text-[#059669] dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
-              >
-                <span>Explore Catalog</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="relative group/brand-carousel">
-              {canBrandScrollLeft && (
-                <button
-                  type="button"
-                  onClick={() => handleHorizontalScroll(brandScrollRef, 'left')}
-                  aria-label="Scroll brands left"
-                  className="hidden md:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#059669] dark:hover:text-emerald-400 transition-all cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-              )}
-
-              {canBrandScrollRight && (
-                <button
-                  type="button"
-                  onClick={() => handleHorizontalScroll(brandScrollRef, 'right')}
-                  aria-label="Scroll brands right"
-                  className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white dark:bg-slate-900 shadow-md border border-slate-200 dark:border-slate-700 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#059669] dark:hover:text-emerald-400 transition-all cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              )}
-
-              <div
-                ref={brandScrollRef}
-                className="flex items-stretch gap-3.5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2 pt-1 px-1 -mx-1"
-              >
-                {loading && brands.length === 0
-                  ? Array.from({ length: 6 }).map((_, idx) => (
-                      <div
-                        key={`brand-skeleton-${idx}`}
-                        className="w-[152px] sm:w-[172px] shrink-0 p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 animate-pulse space-y-2.5"
-                      >
-                        <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 mx-auto" />
-                        <div className="h-3.5 bg-slate-100 dark:bg-slate-800 rounded w-3/4 mx-auto" />
-                      </div>
-                    ))
-                  : brands.map((brand) => {
-                      const bLogo = resolveOptionalMediaUrl(brand.logo_url || brand.logo);
-                      const bKey = `brand-${brand.id}`;
-                      return (
-                        <button
-                          key={brand.id}
-                          type="button"
-                          onClick={() => navigate(`/search?search=${encodeURIComponent(brand.name)}`)}
-                          className="w-[156px] sm:w-[176px] shrink-0 snap-start p-4 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-emerald-300/80 dark:hover:border-emerald-500/70 hover:shadow-md transition-all cursor-pointer group flex flex-col items-center text-center gap-2"
-                        >
-                          <div className="w-14 h-14 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center overflow-hidden p-2">
-                            {bLogo && !brokenImages[bKey] ? (
-                              <img
-                                src={bLogo}
-                                alt={brand.name}
-                                referrerPolicy="no-referrer"
-                                onError={() => markBrokenImage(bKey)}
-                                className="w-full h-full object-contain group-hover:scale-105 transition-transform"
-                              />
-                            ) : (
-                              <Award className="w-6 h-6 text-[#059669] dark:text-emerald-400" />
-                            )}
-                          </div>
-                          <div className="min-w-0 w-full">
-                            <span className="block text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#059669] dark:group-hover:text-emerald-400 truncate">
-                              {brand.name}
-                            </span>
-                            {typeof brand.product_count === 'number' && (
-                              <span className="block text-[11px] font-medium text-slate-400 dark:text-slate-400 tabular-nums">
-                                {brand.product_count} products
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-              </div>
-            </div>
           </div>
         </section>
       )}

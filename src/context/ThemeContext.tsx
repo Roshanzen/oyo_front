@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { APP_CONFIG } from '../config';
 import { ThemeMode } from '../types';
 import { safeStorage } from '../utils';
+import { createHmrContext } from './createHmrContext';
 
 export interface ThemeContextType {
   theme: ThemeMode;
@@ -9,7 +10,7 @@ export interface ThemeContextType {
   setTheme: (theme: ThemeMode) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const ThemeContext = createHmrContext<ThemeContextType>('ThemeContext');
 
 const DEFAULT_THEME_CONTEXT: ThemeContextType = {
   theme: 'light',

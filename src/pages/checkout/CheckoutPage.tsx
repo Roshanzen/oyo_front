@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCheckout, useLanguage } from '../../hooks';
-import { resolveOptionalMediaUrl } from '../../utils';
+import { useApp } from '../../context';
+import { isEdibleCategoryDescriptor, resolveOptionalMediaUrl } from '../../utils';
 import {
   ShieldCheck,
   Clock,
@@ -36,6 +37,7 @@ const SCHEDULED_TIME_SLOTS = [
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { t, formatPrice, language } = useLanguage();
+  const { getDistanceToVendor } = useApp();
   const {
     cart,
     user,
@@ -74,6 +76,17 @@ export default function CheckoutPage() {
     setLoginModalOpen,
     setLocationModalOpen,
   } = useCheckout();
+  const hasPerishableItems = Boolean(
+    cart?.items?.some(
+      (it) =>
+        Boolean(it.product?.is_edible) ||
+        isEdibleCategoryDescriptor(
+          it.product?.category as any,
+          it.product?.category_slug,
+          it.product?.category?.name
+        )
+    )
+  );
 
   if (paymentChallenge) {
     const hasEsewaForm = Boolean(
@@ -378,9 +391,16 @@ export default function CheckoutPage() {
 
             {/* Step 2 */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4 dark:bg-[#111827] dark:border-slate-800">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">2</span>
-                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight dark:text-slate-100">{t('checkout.step2Title')}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">2</span>
+                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight dark:text-slate-100">{t('checkout.step2Title')}</h2>
+                </div>
+                {hasPerishableItems && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-bold dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
+                    Fresh / Perishable Delivery · Immediate Express Recommended
+                  </span>
+                )}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
@@ -495,14 +515,39 @@ export default function CheckoutPage() {
                 </h2>
               </div>
               <div className="space-y-4">
-                {(cart.vendor_groups || []).map((group, idx) => (
+                {(cart.vendor_groups || []).map((group, idx) => {
+                  const firstProduct = group.items?.[0]?.product;
+                  const groupDist = getDistanceToVendor(
+                    firstProduct || (group.vendor ? { id: group.vendor.id, vendor: group.vendor } : '')
+                  );
+                  return (
                   <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 dark:bg-slate-800/70 dark:border-slate-800">
-                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200 text-sm font-bold text-slate-800 dark:text-slate-200 dark:border-slate-800">
-                      <div className="flex items-center gap-2">
-                        <Store className="w-4 h-4 text-emerald-600" />
-                        <span>{group?.vendor?.name || (group as any)?.vendor_name || 'Local Store'}</span>
+                    <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200 text-sm font-bold text-slate-800 dark:text-slate-200 dark:border-slate-800">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Store className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="truncate">{group?.vendor?.name || (group as any)?.vendor_name || 'Local Store'}</span>
+                        </div>
+                        <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#059669] dark:text-emerald-400 tabular-nums">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          {groupDist.needsLocation ? (
+                            <button
+                              type="button"
+                              onClick={() => setLocationModalOpen(true)}
+                              className="hover:underline cursor-pointer"
+                            >
+                              {groupDist.distanceLabel}
+                            </button>
+                          ) : (
+                            <span>
+                              {groupDist.hasStoreLocation
+                                ? `${groupDist.distanceLabel} · ${groupDist.etaLabel}`
+                                : groupDist.distanceLabel}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <span className="text-slate-500 font-semibold text-xs dark:text-slate-400">
+                      <span className="text-slate-500 font-semibold text-xs dark:text-slate-400 shrink-0">
                         {(group?.delivery_fee ?? 0) === 0 ? t('common.freeDelivery') : t('cart.deliveryLabel', { amount: formatPrice(group?.delivery_fee ?? 0) })}
                       </span>
                     </div>
@@ -547,7 +592,8 @@ export default function CheckoutPage() {
                       })}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -632,7 +678,25 @@ export default function CheckoutPage() {
                 </button>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 space-y-2">
+                {hasPerishableItems && (
+                  <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold text-emerald-800 dark:text-emerald-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={(orderNotes || '').includes('Leave at Door / Call on Arrival')}
+                      onChange={(e) => {
+                        const marker = 'Leave at Door / Call on Arrival';
+                        if (e.target.checked) {
+                          setOrderNotes(orderNotes ? `${orderNotes} · ${marker}` : marker);
+                        } else {
+                          setOrderNotes((orderNotes || '').replace(marker, '').replace(/^\s*·\s*|\s*·\s*$/g, '').trim());
+                        }
+                      }}
+                      className="w-3.5 h-3.5 accent-[#059669] rounded"
+                    />
+                    <span>Leave at Door / Call on Arrival (Perishable safeguard)</span>
+                  </label>
+                )}
                 <label className="text-sm font-semibold text-slate-600 block mb-1.5 dark:text-slate-400">{t('checkout.notesLabel')}</label>
                 <input
                   type="text"

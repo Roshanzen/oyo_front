@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
+import React, { useCallback, useContext, useRef, useState } from 'react';
 import { APP_CONFIG } from '../config';
 import { Toast } from '../types';
+import { createHmrContext } from './createHmrContext';
 
 export interface ToastContextType {
   toasts: Toast[];
@@ -8,7 +9,7 @@ export interface ToastContextType {
   dismissToast: (id: string) => void;
 }
 
-const ToastContext = createContext<ToastContextType | undefined>(undefined);
+const ToastContext = createHmrContext<ToastContextType>('ToastContext');
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);

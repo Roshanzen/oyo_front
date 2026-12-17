@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Check,
@@ -20,6 +20,8 @@ import { translateCategoryName, TranslatorFn } from '../../i18n';
 import { Category, Language, Product, Vendor } from '../../types';
 import { getCategoryUnitProfile, isEdibleCategorySlugInTree } from '../../utils';
 import ProductImageUploadGrid from './ProductImageUploadGrid';
+import StorefrontPlacementCard, { StorefrontPlacementFlags } from './StorefrontPlacementCard';
+import FreshFoodDetailsCard from './FreshFoodDetailsCard';
 
 const PRESET_COLORS = [
   { name: 'Black', code: '#0F172A' },
@@ -38,9 +40,12 @@ const PRESET_SHOE_SIZES = ['38', '39', '40', '41', '42', '43', '44'];
 
 export interface FormVariantItem {
   id?: string;
+  sku?: string;
   color?: string;
   color_code?: string;
   size?: string;
+  weight?: string;
+  attributes?: Record<string, string>;
   price?: number;
   original_price?: number;
   stock?: number;
@@ -67,6 +72,14 @@ interface SellerAddProductTabProps {
   setStockCount: (v: number | '') => void;
   isOrganic: boolean;
   setIsOrganic: (v: boolean) => void;
+  unitLabel?: string;
+  setUnitLabel?: (v: string) => void;
+  isVeg?: boolean | null;
+  setIsVeg?: (v: boolean | null) => void;
+  prepOrHarvestNote?: string;
+  setPrepOrHarvestNote?: (v: string) => void;
+  placementFlags?: StorefrontPlacementFlags;
+  setPlacementFlags?: (next: StorefrontPlacementFlags) => void;
   hasVariants?: boolean;
   setHasVariants?: (v: boolean) => void;
   variantsList?: FormVariantItem[];
@@ -128,6 +141,14 @@ export default function SellerAddProductTab({
   setStockCount,
   isOrganic,
   setIsOrganic,
+  unitLabel = '',
+  setUnitLabel,
+  isVeg = null,
+  setIsVeg,
+  prepOrHarvestNote = '',
+  setPrepOrHarvestNote,
+  placementFlags = { showInNearby: true, isTrending: false, isNewArrival: true, isHotDeal: false },
+  setPlacementFlags,
   hasVariants = false,
   setHasVariants,
   variantsList = [],
@@ -174,11 +195,17 @@ export default function SellerAddProductTab({
   const safeGalleryUrls = Array.isArray(galleryUrls) ? galleryUrls : [];
   const safeSelectedSections = Array.isArray(selectedSections) ? selectedSections : [];
   const [previewImgError, setPreviewImgError] = useState(false);
+  const sellingPriceInputRef = useRef<HTMLInputElement | null>(null);
+  const [discountHighlight, setDiscountHighlight] = useState(false);
   const [selectedBuilderColors, setSelectedBuilderColors] = useState<Array<{ name: string; code: string }>>([]);
   const [selectedBuilderSizes, setSelectedBuilderSizes] = useState<string[]>([]);
+  const [selectedBuilderWeights, setSelectedBuilderWeights] = useState<string[]>([]);
+  const [customAttrName, setCustomAttrName] = useState('');
+  const [customAttrValueText, setCustomAttrValueText] = useState('');
   const [customColorName, setCustomColorName] = useState('');
   const [customColorCode, setCustomColorCode] = useState('#059669');
   const [customSizeText, setCustomSizeText] = useState('');
+  const [customWeightText, setCustomWeightText] = useState('');
 
   useEffect(() => {
     setPreviewImgError(false);
@@ -216,22 +243,55 @@ export default function SellerAddProductTab({
     setCustomSizeText('');
   };
 
+  const toggleBuilderWeight = (w: string) => {
+    setSelectedBuilderWeights((prev) =>
+      prev.includes(w) ? prev.filter((item) => item !== w) : [...prev, w]
+    );
+  };
+
+  const addCustomWeight = () => {
+    if (!customWeightText.trim()) return;
+    const w = customWeightText.trim();
+    if (!selectedBuilderWeights.includes(w)) {
+      setSelectedBuilderWeights((prev) => [...prev, w]);
+    }
+    setCustomWeightText('');
+  };
+
   const generateCombinations = () => {
     if (!setVariantsList) return;
     const colors = selectedBuilderColors.length > 0 ? selectedBuilderColors : [{ name: '', code: '' }];
     const sizes = selectedBuilderSizes.length > 0 ? selectedBuilderSizes : [''];
+    const weights = selectedBuilderWeights.length > 0 ? selectedBuilderWeights : [''];
+    const extraVals =
+      customAttrName.trim() && customAttrValueText.trim()
+        ? customAttrValueText.split(',').map((s) => s.trim()).filter(Boolean)
+        : [''];
 
     const newRows: FormVariantItem[] = [];
+    let idxCounter = 1;
     colors.forEach((c) => {
       sizes.forEach((s) => {
-        newRows.push({
-          color: c.name || undefined,
-          color_code: c.code || undefined,
-          size: s || undefined,
-          price: Number(discountedPrice) || 100,
-          original_price: Number(originalPrice) || Number(discountedPrice) || 100,
-          stock: Number(stockCount) || 20,
-          is_active: true,
+        weights.forEach((w) => {
+          extraVals.forEach((ev) => {
+            const skuBase = productSku?.trim() || 'VAR';
+            const attrs: Record<string, string> = {};
+            if (customAttrName.trim() && ev) {
+              attrs[customAttrName.trim()] = ev;
+            }
+            newRows.push({
+              sku: `${skuBase}-V${idxCounter++}`,
+              color: c.name || undefined,
+              color_code: c.code || undefined,
+              size: s || undefined,
+              weight: w || undefined,
+              ...(Object.keys(attrs).length > 0 ? { attributes: attrs } : {}),
+              price: Number(discountedPrice) || 100,
+              original_price: Number(originalPrice) || Number(discountedPrice) || 100,
+              stock: Number(stockCount) || 20,
+              is_active: true,
+            });
+          });
         });
       });
     });
@@ -297,26 +357,49 @@ export default function SellerAddProductTab({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Link
-              to={`/product/${lastAddedProduct.slug || lastAddedProduct.id}`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-colors"
-            >
-              <span>{language === 'ne' ? 'सामान पृष्ठ हेर्नुहोस्' : 'View Product Page'}</span>
-              <ExternalLink className="w-4 h-4" />
-            </Link>
+            {lastAddedProduct.status === 'APPROVED' ? (
+              <Link
+                to={`/product/${lastAddedProduct.slug || lastAddedProduct.id}`}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-colors"
+              >
+                <span>{language === 'ne' ? 'सामान पृष्ठ हेर्नुहोस्' : 'View Product Page'}</span>
+                <ExternalLink className="w-4 h-4" />
+              </Link>
+            ) : (
+              <span className="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                {lastAddedProduct.status === 'DRAFT'
+                  ? 'Saved as Draft (Not Visible to Customers)'
+                  : 'Pending Admin Approval — Live After Admin Approves'}
+              </span>
+            )}
           </div>
         </motion.div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-200">
+          <div className="flex items-start sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-200 flex-wrap">
             <div>
               <h2 className="text-xl font-bold text-slate-900">{t('seller.createTitle')}</h2>
-              <p className="text-sm text-slate-600">{t('seller.createSub')}</p>
+              <p className="text-sm text-slate-600">
+                {productStatus === 'DRAFT'
+                  ? language === 'ne'
+                    ? 'ड्राफ्टको रूपमा सुरक्षित गर्नुहोस्; पछि एडमिन स्वीकृतिको लागि पेश गर्न सकिन्छ।'
+                    : 'Save product details as a private draft before submitting for admin approval.'
+                  : language === 'ne'
+                    ? 'सामान विवरण भर्नुहोस् — एडमिन स्वीकृति पछि ग्राहक स्टोरमा देखिनेछ।'
+                    : 'Fill in product details to submit for admin approval before going live.'}
+              </p>
             </div>
-            <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
-              {t('seller.directSync')}
+            <span
+              data-testid="seller-submission-status-badge"
+              className={`text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${
+                productStatus === 'DRAFT'
+                  ? 'text-slate-700 bg-slate-100 border-slate-200'
+                  : 'text-amber-700 bg-amber-50 border-amber-200'
+              }`}
+            >
+              {productStatus === 'DRAFT' ? 'Draft Mode (Not Live)' : 'Admin Approval Gate Active'}
             </span>
           </div>
 
@@ -354,8 +437,12 @@ export default function SellerAddProductTab({
                     const nextSlug = e.target.value;
                     const nextMode = getCategoryUnitProfile(nextSlug, safeCategories).mode;
                     setCategorySlug(nextSlug);
+                    setExtraCategorySlugs?.((prev) => prev.filter((s) => s !== nextSlug));
                     if (!isEdibleCategorySlugInTree(nextSlug, safeCategories)) {
                       setIsOrganic(false);
+                      setIsVeg?.(null);
+                      setUnitLabel?.('');
+                      setPrepOrHarvestNote?.('');
                     }
                     if (nextMode !== unitProfile.mode) {
                       setUnit('');
@@ -427,12 +514,18 @@ export default function SellerAddProductTab({
                   {t('seller.sellingPrice')} <span className="text-red-500">*</span>
                 </label>
                 <input
+                  ref={sellingPriceInputRef}
                   type="number"
                   min="1"
                   required
                   value={discountedPrice ?? ''}
-                  onChange={(e) => setDiscountedPrice(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm tabular-nums focus:outline-none focus:border-emerald-500"
+                  onChange={(e) => {
+                    setDiscountedPrice(e.target.value ? Number(e.target.value) : '');
+                    setDiscountHighlight(false);
+                  }}
+                  className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border text-slate-900 text-sm tabular-nums focus:outline-none focus:border-emerald-500 ${
+                    discountHighlight ? 'border-amber-500 ring-2 ring-amber-400/50 bg-amber-50/40' : 'border-slate-200'
+                  }`}
                 />
               </div>
               <div>
@@ -457,35 +550,78 @@ export default function SellerAddProductTab({
               </div>
             </div>
 
-            {/* Product Variants (Colors & Sizes) Builder Card */}
+            {/* Storefront Placement & Target Sections */}
+            {setPlacementFlags && (
+              <StorefrontPlacementCard
+                value={placementFlags}
+                onChange={setPlacementFlags}
+                regularPrice={originalPrice}
+                sellingPrice={discountedPrice}
+                onFocusDiscountPrice={() => {
+                  setDiscountHighlight(true);
+                  sellingPriceInputRef.current?.focus();
+                  sellingPriceInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }}
+              />
+            )}
+
+            {/* Fresh Food & Produce Details (auto-shown for edible categories) */}
+            {isEdibleCategory && (
+              <FreshFoodDetailsCard
+                unitLabel={unitLabel}
+                setUnitLabel={(v) => setUnitLabel?.(v)}
+                isOrganic={Boolean(isOrganic)}
+                setIsOrganic={setIsOrganic}
+                isVeg={isVeg}
+                setIsVeg={(v) => setIsVeg?.(v)}
+                prepOrHarvestNote={prepOrHarvestNote}
+                setPrepOrHarvestNote={(v) => setPrepOrHarvestNote?.(v)}
+                onSyncLegacyUnit={(v) => {
+                  if (!unit.trim()) setUnit(v);
+                }}
+              />
+            )}
+
+            {/* Product Type & Multiple Variations Builder Card (Simple vs Variable Product) */}
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2">
                   <Palette className="w-5 h-5 text-emerald-600 shrink-0" />
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">
-                      {language === 'ne' ? 'रङ र साइजका प्रकारहरू थप्नुहोस् (वैकल्पिक)' : 'Product Variants (Colors & Sizes)'}
+                      {language === 'ne' ? 'प्रोडक्ट प्रकार र भेरिएसन (Simple / Variable)' : 'Product Type & Multiple Variations'}
                     </h3>
                     <p className="text-xs text-slate-600">
                       {language === 'ne'
-                        ? 'सामानमा विभिन्न रङ वा साइज भए यहाँबाट सजिलै व्यवस्थापन गर्नुहोस्'
-                        : 'Enable if this product comes in different colors or sizes'}
+                        ? 'Simple वा Variable छानेर रङ, साइज, तौल वा क्षमताका प्रकार थप्नुहोस्'
+                        : 'Select Variable Product to configure Color, Size, Weight, Capacity, or custom attributes'}
                     </p>
                   </div>
                 </div>
 
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(hasVariants)}
-                    onChange={(e) => {
-                      if (setHasVariants) setHasVariants(e.target.checked);
-                      if (!e.target.checked && setVariantsList) setVariantsList([]);
+                <div className="inline-flex rounded-xl bg-slate-200/80 p-0.5 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHasVariants?.(false);
+                      setVariantsList?.([]);
                     }}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#059669]"></div>
-                </label>
+                    className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                      !hasVariants ? 'bg-white text-[#059669] shadow-2xs' : 'text-slate-600'
+                    }`}
+                  >
+                    Simple Product
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHasVariants?.(true)}
+                    className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                      hasVariants ? 'bg-white text-[#059669] shadow-2xs' : 'text-slate-600'
+                    }`}
+                  >
+                    Variable Product
+                  </button>
+                </div>
               </div>
 
               {hasVariants && (
@@ -617,16 +753,97 @@ export default function SellerAddProductTab({
                     </div>
                   </div>
 
+                  {/* Step B2: Weight / Capacity & Custom Attribute */}
+                  <div className="space-y-2 pt-2 border-t border-slate-200/70">
+                    <label className="block text-xs font-bold text-slate-600">
+                      3. Weight / Capacity Options ({selectedBuilderWeights.length} selected)
+                    </label>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {['250 g', '500 g', '1 kg', '1 L', '2 L', '5 L'].map((wVal) => {
+                        const isChosen = selectedBuilderWeights.includes(wVal);
+                        return (
+                          <button
+                            key={wVal}
+                            type="button"
+                            onClick={() => toggleBuilderWeight(wVal)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                              isChosen
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
+                                : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900'
+                            }`}
+                          >
+                            {wVal}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <input
+                        type="text"
+                        placeholder="Custom weight/capacity (e.g. 750 ml)"
+                        value={customWeightText}
+                        onChange={(e) => setCustomWeightText(e.target.value)}
+                        className="w-56 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={addCustomWeight}
+                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"
+                      >
+                        Add Weight/Cap.
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      <input
+                        type="text"
+                        placeholder="Optional custom attribute name (e.g. Material, Storage)"
+                        value={customAttrName}
+                        onChange={(e) => setCustomAttrName(e.target.value)}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Comma-separated values (e.g. Cotton, Linen)"
+                        value={customAttrValueText}
+                        onChange={(e) => setCustomAttrValueText(e.target.value)}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
                   {/* Step C: Generate Combinations Button */}
-                  <div className="pt-2 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={generateCombinations}
-                      className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all active:scale-95"
-                    >
-                      <Layers className="w-4 h-4" />
-                      <span>Generate Combinations</span>
-                    </button>
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={generateCombinations}
+                        className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all active:scale-95"
+                      >
+                        <Layers className="w-4 h-4" />
+                        <span>Generate Combinations</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVariantsList?.((prev) => [
+                            ...(Array.isArray(prev) ? prev : []),
+                            {
+                              sku: `${productSku?.trim() || 'VAR'}-V${(prev?.length || 0) + 1}`,
+                              color: '',
+                              size: '',
+                              weight: '',
+                              original_price: Number(originalPrice) || Number(discountedPrice) || 100,
+                              price: Number(discountedPrice) || 100,
+                              stock: Number(stockCount) || 20,
+                              is_active: true,
+                            },
+                          ])
+                        }
+                        className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs cursor-pointer"
+                      >
+                        + Add Row
+                      </button>
+                    </div>
                     <span className="text-xs text-slate-500 font-medium">
                       {(variantsList || []).length} variant row{(variantsList || []).length === 1 ? '' : 's'} configured
                     </span>
@@ -634,23 +851,27 @@ export default function SellerAddProductTab({
 
                   {/* Step D: Variant Table List */}
                   {Array.isArray(variantsList) && variantsList.length > 0 && (
-                    <div className="rounded-xl border border-slate-200 overflow-x-auto max-h-[300px] overflow-y-auto">
+                    <div className="rounded-xl border border-slate-200 overflow-x-auto max-h-[340px] overflow-y-auto">
                       <table className="w-full text-xs text-left text-slate-700">
                         <thead className="bg-slate-100 text-slate-600 font-semibold text-[10px] border-b border-slate-200 sticky top-0 z-10">
                           <tr>
-                            <th className="p-2.5">Variant</th>
-                            <th className="p-2.5">Price (NPR)</th>
+                            <th className="p-2.5">Variant Attributes</th>
+                            <th className="p-2.5">SKU</th>
+                            <th className="p-2.5">Regular (NPR)</th>
+                            <th className="p-2.5">Selling (NPR)</th>
                             <th className="p-2.5">Stock</th>
-                            <th className="p-2.5">Image URL (Optional)</th>
+                            <th className="p-2.5">Image URL</th>
                             <th className="p-2.5 text-center">Active</th>
                             <th className="p-2.5 text-center">Action</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 bg-white">
-                          {variantsList.map((row, idx) => (
+                          {variantsList.map((row, idx) => {
+                            const extraLabels = row.attributes ? Object.entries(row.attributes).map(([k, v]) => `${k}: ${v}`) : [];
+                            return (
                             <tr key={idx} className="hover:bg-slate-50">
                               <td className="p-2.5">
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex items-center gap-1.5 flex-wrap">
                                   {row.color_code && (
                                     <span
                                       className="w-3 h-3 rounded-full border border-black/10 shrink-0"
@@ -658,9 +879,26 @@ export default function SellerAddProductTab({
                                     />
                                   )}
                                   <span className="font-bold text-slate-900">
-                                    {[row.color, row.size].filter(Boolean).join(' / ') || `Variant #${idx + 1}`}
+                                    {[row.color, row.size, row.weight, ...extraLabels].filter(Boolean).join(' / ') || `Variant #${idx + 1}`}
                                   </span>
                                 </div>
+                              </td>
+                              <td className="p-2.5">
+                                <input
+                                  type="text"
+                                  value={row.sku ?? ''}
+                                  onChange={(e) => updateVariantRow(idx, { sku: e.target.value })}
+                                  className="w-24 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-slate-900 font-mono text-[11px] focus:outline-none focus:border-emerald-500"
+                                />
+                              </td>
+                              <td className="p-2.5">
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={row.original_price ?? ''}
+                                  onChange={(e) => updateVariantRow(idx, { original_price: Number(e.target.value) })}
+                                  className="w-20 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-slate-900 tabular-nums text-xs focus:outline-none focus:border-emerald-500"
+                                />
                               </td>
                               <td className="p-2.5">
                                 <input
@@ -686,7 +924,7 @@ export default function SellerAddProductTab({
                                   placeholder="https://..."
                                   value={row.image_url ?? ''}
                                   onChange={(e) => updateVariantRow(idx, { image_url: e.target.value })}
-                                  className="w-32 sm:w-44 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-slate-900 text-[11px] focus:outline-none focus:border-emerald-500"
+                                  className="w-28 sm:w-36 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-slate-900 text-[11px] focus:outline-none focus:border-emerald-500"
                                 />
                               </td>
                               <td className="p-2.5 text-center">
@@ -708,7 +946,7 @@ export default function SellerAddProductTab({
                                 </button>
                               </td>
                             </tr>
-                          ))}
+                          );})}
                         </tbody>
                       </table>
                     </div>
@@ -716,18 +954,6 @@ export default function SellerAddProductTab({
                 </div>
               )}
             </div>
-
-            {isEdibleCategory && (
-              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={Boolean(isOrganic)}
-                  onChange={(e) => setIsOrganic(e.target.checked)}
-                  className="w-4 h-4 rounded text-emerald-600 bg-slate-100 border-slate-300"
-                />
-                <span>{t('seller.certifiedOrganic')}</span>
-              </label>
-            )}
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <ProductImageUploadGrid
@@ -806,41 +1032,64 @@ export default function SellerAddProductTab({
                 </div>
               </div>
 
-              {safeCategories.length > 1 && setExtraCategorySlugs && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Assign Additional Categories (Multi-Category)
-                  </label>
-                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-                    {safeCategories
-                      .filter((c) => c.slug !== categorySlug)
-                      .map((c) => {
+              {safeCategories.length > 0 && setExtraCategorySlugs && (() => {
+                const flatExtraCats: Array<{ slug: string; label: string }> = [];
+                for (const c of safeCategories) {
+                  flatExtraCats.push({
+                    slug: c.slug,
+                    label: translateCategoryName(c.slug, c.name, language),
+                  });
+                  if (Array.isArray(c.subcategories)) {
+                    for (const sub of c.subcategories) {
+                      flatExtraCats.push({
+                        slug: sub.slug,
+                        label: `${translateCategoryName(c.slug, c.name, language)} › ${translateCategoryName(sub.slug, sub.name, language)}`,
+                      });
+                    }
+                  }
+                }
+                const selectable = flatExtraCats.filter((c) => c.slug !== categorySlug);
+                if (selectable.length === 0) return null;
+                return (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Assign Additional Categories (Multi-Category)
+                    </label>
+                    <div
+                      data-testid="multi-category-pills"
+                      className="flex flex-wrap gap-2 p-2.5 rounded-xl bg-white border border-slate-200"
+                    >
+                      {selectable.map((c) => {
                         const active = extraCategorySlugs.includes(c.slug);
                         return (
-                          <button
+                          <label
                             key={c.slug}
-                            type="button"
-                            onClick={() =>
-                              setExtraCategorySlugs((prev) =>
-                                prev.includes(c.slug)
-                                  ? prev.filter((s) => s !== c.slug)
-                                  : [...prev, c.slug]
-                              )
-                            }
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${
                               active
-                                ? 'bg-[#059669] text-white border-[#059669]'
-                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                                ? 'bg-emerald-50 text-[#059669] border-emerald-400'
+                                : 'bg-slate-50/70 text-slate-600 border-slate-200 hover:bg-slate-100'
                             }`}
                           >
-                            {active ? '✓ ' : '+ '}
-                            {translateCategoryName(c.slug, c.name, language)}
-                          </button>
+                            <input
+                              type="checkbox"
+                              checked={active}
+                              onChange={() =>
+                                setExtraCategorySlugs((prev) =>
+                                  prev.includes(c.slug)
+                                    ? prev.filter((s) => s !== c.slug)
+                                    : Array.from(new Set([...prev, c.slug]))
+                                )
+                              }
+                              className="w-3.5 h-3.5 accent-[#059669] shrink-0"
+                            />
+                            <span>{c.label}</span>
+                          </label>
                         );
                       })}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -885,7 +1134,7 @@ export default function SellerAddProductTab({
               {submittingProduct ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>{t('seller.publishing')}</span>
+                  <span>{productStatus === 'DRAFT' ? 'Saving Draft...' : 'Submitting for Approval...'}</span>
                 </>
               ) : (
                 <>

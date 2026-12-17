@@ -259,7 +259,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const numericHeight = typeof height === 'number' ? height : (height ? parseInt(String(height), 10) : 48);
   const pinHeight = Math.max(28, Math.round(numericHeight * 0.88));
   const titleSize = Math.max(18, Math.round(numericHeight * 0.52));
-  const subtitleSize = Math.max(7.5, Math.round(numericHeight * 0.19));
+  const subtitleSize = Math.max(9.5, Math.round(numericHeight * 0.21));
 
   // 1. EMBLEM ONLY VARIANT
   if (variant === 'emblem-only') {
@@ -293,7 +293,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           <span className="text-[#009640] ml-1.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)]">PASAL</span>
         </div>
         <span
-          className={`font-extrabold uppercase mt-0.5 leading-tight tracking-[0.14em] whitespace-nowrap ${
+          className={`w-full block font-extrabold uppercase mt-0.5 leading-tight tracking-[0.14em] whitespace-nowrap [text-align:justify] [text-align-last:justify] ${
             inverted ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'
           }`}
           style={{ fontSize: `${subtitleSize}px` }}
@@ -322,7 +322,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         </div>
 
         {/* Brand Typography Lockup */}
-        <div className="flex flex-col justify-center shrink-0 leading-none">
+        <div className="inline-flex flex-col justify-center shrink-0 leading-none w-fit">
           <div
             className="flex items-center font-black tracking-tight leading-none font-display"
             style={{ fontSize: `${titleSize}px` }}
@@ -331,7 +331,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             <span className="text-[#009640] ml-1.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)]">PASAL</span>
           </div>
           <span
-            className={`font-semibold mt-0.5 sm:mt-1 leading-tight tracking-[0.12em] whitespace-nowrap ${
+            className={`w-full block font-bold mt-0.5 sm:mt-1 leading-tight tracking-[0.14em] whitespace-nowrap [text-align:justify] [text-align-last:justify] ${
               inverted ? 'text-slate-200' : 'text-slate-700 dark:text-slate-200'
             }`}
             style={{ fontSize: `${subtitleSize}px` }}

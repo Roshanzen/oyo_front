@@ -9,27 +9,33 @@ function resolveFrontPath(relPath: string): string {
   return path.resolve(process.cwd(), 'front', relPath);
 }
 
-test('ProductCard hides all stock count and low-stock overlays while preserving card spacing and footer states', () => {
+test('ProductCard shows real dynamic stock, hides hardcoded 12/4.8 fallbacks, and preserves ETA and footer states', () => {
   const source = fs.readFileSync(
     resolveFrontPath('src/components/common/ProductCard.tsx'),
     'utf-8'
   );
 
-  // Stock count / availability badge overlays must not appear on ProductCard
+  // Must not hardcode fake 12 review count or 4.8 rating or legacy badge keys
+  assert.doesNotMatch(source, /\|\|\s*12\b/);
+  assert.doesNotMatch(source, /\|\|\s*4\.8\b/);
   assert.doesNotMatch(source, /common\.outOfStock/);
   assert.doesNotMatch(source, /common\.onlyLeft/);
   assert.doesNotMatch(source, /common\.inStock/);
 
-  // Delivery ETA pill, discount badge, wishlist heart, and Sold Out / + ADD footer states remain intact
+  // Real dynamic stock + delivery ETA, discount badge, wishlist heart, and Sold Out / + ADD footer states remain intact
+  assert.match(source, /data-testid="product-card-stock"/);
+  assert.match(source, /product\.stock\s*>\s*0\s*\?\s*`\$\{product\.stock\} in stock`/);
   assert.match(source, /distanceInfo\?\.etaText/);
   assert.match(source, /pdp\.offBadge/);
   assert.match(source, /common\.soldOut/);
   assert.match(source, /common\.add/);
 
-  // Text stack uses gap-1.5, title preserves min-h-[2.5rem] alignment, footer uses pt-2 mt-auto
+  // Text stack uses gap-1.5, title preserves 2-line min-h-[2.75rem], bottom metadata + footer pinned together via mt-auto
   assert.match(source, /flex-1 flex flex-col gap-1\.5/);
-  assert.match(source, /line-clamp-2 min-h-\[2\.5rem\]/);
-  assert.match(source, /pt-2 border-t border-slate-100 mt-auto/);
+  assert.match(source, /line-clamp-2 min-h-\[2\.75rem\]/);
+  assert.match(source, /data-testid="product-card-bottom-group"/);
+  assert.match(source, /className="mt-auto pt-1 flex flex-col gap-1\.5"/);
+  assert.match(source, /pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 min-h-\[2\.75rem\]/);
 });
 
 test('ProductDetailPage continues displaying stock availability and remaining count', () => {

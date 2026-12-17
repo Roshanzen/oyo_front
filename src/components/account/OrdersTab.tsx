@@ -114,7 +114,12 @@ export default function OrdersTab({
                       </span>
                       <span className="text-slate-600 truncate dark:text-slate-400">
                         {(vg.items || []).length > 0
-                          ? vg.items.map((i) => `${i.quantity}x ${i.product_name || 'Item'}${i.unit ? ` (${i.unit})` : ''}`).join(', ')
+                          ? vg.items
+                              .map((i) => {
+                                const varText = [i.color, i.size, i.weight, i.variant_name].filter(Boolean).join('/');
+                                return `${i.quantity}x ${i.product_name || 'Item'}${varText ? ` (${varText})` : i.unit ? ` (${i.unit})` : ''}`;
+                              })
+                              .join(', ')
                           : language === 'ne' ? 'सामान संलग्न छ' : 'Items attached'}
                       </span>
                     </div>
@@ -143,14 +148,34 @@ export default function OrdersTab({
               )}
             </div>
 
-            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm dark:border-slate-800">
-              <span className="text-slate-500 dark:text-slate-400">
-                {t('account.totalPaid')}{' '}
-                <strong className="text-slate-900 font-bold dark:text-slate-100">
-                  {formatPrice(Number(o.total_amount ?? o.grand_total ?? 0))}
-                </strong>{' '}
-                ({(o.payment_method || 'COD').replace(/_/g, ' ')} · {o.payment_status || 'UNPAID'})
-              </span>
+            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm dark:border-slate-800">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-500 dark:text-slate-400">
+                <span>
+                  {t('account.totalPaid')}{' '}
+                  <strong className="text-slate-900 font-bold dark:text-slate-100">
+                    {formatPrice(Number(o.total_amount ?? o.grand_total ?? 0))}
+                  </strong>
+                </span>
+                <span>
+                  Subtotal: <strong className="text-slate-700 dark:text-slate-300">{formatPrice(Number(o.subtotal || 0))}</strong>
+                </span>
+                <span>
+                  Delivery:{' '}
+                  <strong className="text-slate-700 dark:text-slate-300">
+                    {Number(o.delivery_fee || 0) > 0 ? formatPrice(Number(o.delivery_fee)) : 'Free'}
+                  </strong>
+                </span>
+                <span>
+                  {(o.payment_method || 'COD').replace(/_/g, ' ')} · {o.payment_status || 'UNPAID'}
+                </span>
+              </div>
+              <Link
+                to={`/orders/${o.id}`}
+                className="text-xs font-bold text-[#059669] dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+              >
+                <span>View Full Receipt &amp; Timeline</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         ))

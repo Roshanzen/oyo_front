@@ -139,7 +139,7 @@ export default function ProductSection({
               products.map((product) => (
                 <div
                   key={product.id}
-                  className="w-[170px] sm:w-[200px] md:w-[220px] lg:w-[230px] xl:w-[240px] shrink-0 snap-start flex flex-col"
+                  className="w-[170px] sm:w-[200px] md:w-[220px] lg:w-[230px] xl:w-[240px] shrink-0 snap-start flex flex-col h-auto"
                 >
                   <ProductCard product={product} />
                 </div>

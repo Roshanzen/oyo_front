@@ -8,11 +8,12 @@ import {
   ReviewItem,
   StoreOfferComparison,
 } from '../types';
-import { normalizePaginatedResponse, toSafeArray } from '../utils/safeArray';
+import { normalizePaginatedResponse, extractResultsArray, toSafeArray } from '../utils/safeArray';
 import { httpClient, RequestOptions } from './httpClient';
 
 export interface ProductQueryParams {
   category?: string;
+  brand?: string;
   vendor?: string;
   section?: string;
   search?: string;
@@ -22,6 +23,8 @@ export interface ProductQueryParams {
   page?: number;
   page_size?: number;
   in_stock?: boolean;
+  lat?: number;
+  lng?: number;
 }
 
 export const productService = {
@@ -88,8 +91,11 @@ export const productService = {
   },
 
   async getBrands(options?: RequestOptions): Promise<Brand[]> {
-    const res = await httpClient.request<unknown>('/brands/', options);
-    return toSafeArray<Brand>(res);
+    const res = await httpClient.request<unknown>('/brands/', {
+      cacheTtlMs: 30000,
+      ...options,
+    });
+    return extractResultsArray<Brand>(res);
   },
 
   async compareProductStores(

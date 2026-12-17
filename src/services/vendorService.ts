@@ -13,13 +13,35 @@ export const vendorService = {
   async getHeroBanners(options?: RequestOptions): Promise<HeroBanner[]> {
     const res = await httpClient.request<unknown>('/hero-banners/', {
       cacheTtlMs: 2000,
-      bypassCache: true,
       ...options,
     });
     return extractResultsArray<HeroBanner>(res);
   },
-  async getVendors(options?: RequestOptions): Promise<DRFPaginatedResponse<Vendor>> {
-    const res = await httpClient.request<unknown>('/vendors/', {
+  async getVendors(
+    options?: RequestOptions,
+    coords?: { lat: number; lng: number } | null
+  ): Promise<DRFPaginatedResponse<Vendor>> {
+    const qs =
+      coords && typeof coords.lat === 'number' && typeof coords.lng === 'number'
+        ? `?lat=${coords.lat}&lng=${coords.lng}`
+        : '';
+    const res = await httpClient.request<unknown>(`/vendors/${qs}`, {
+      cacheTtlMs: 30000,
+      ...options,
+    });
+    return normalizePaginatedResponse<Vendor>(res);
+  },
+
+  async getStores(
+    params?: { lat?: number; lng?: number; ordering?: string },
+    options?: RequestOptions
+  ): Promise<DRFPaginatedResponse<Vendor>> {
+    const query = new URLSearchParams();
+    if (params?.lat !== undefined && Number.isFinite(params.lat)) query.set('lat', String(params.lat));
+    if (params?.lng !== undefined && Number.isFinite(params.lng)) query.set('lng', String(params.lng));
+    if (params?.ordering) query.set('ordering', params.ordering);
+    const qs = query.toString() ? `?${query.toString()}` : '';
+    const res = await httpClient.request<unknown>(`/stores/${qs}`, {
       cacheTtlMs: 30000,
       ...options,
     });

@@ -40,15 +40,14 @@ test('Customer Header, Mobile Bar, and ProfileTab wire Dark/Light mode and mobil
     'utf-8'
   );
 
-  // Row 1 brand logo row + Row 2 inline location (flex-1 min-w-0) + Row 3 full-width search bar; desktop keeps theme toggle
+  // Header places All Stores & Categories hamburger in action slot; Dark Mode toggle lives in Account / ProfileTab & UserMenuDropdown
   assert.ok(headerSource.includes('order-1 w-full md:w-auto flex items-center justify-between'));
   assert.ok(headerSource.includes('order-2 md:order-5 w-full md:w-auto'));
-  assert.ok(headerSource.includes('data-testid="customer-theme-toggle"'));
-  assert.ok(headerSource.includes('hidden md:inline-flex'));
+  assert.equal(headerSource.includes('data-testid="customer-theme-toggle"'), false);
+  assert.ok(headerSource.includes('data-testid="header-hamburger-btn"'));
   assert.ok(headerSource.includes('data-testid="mobile-header-location"'));
   assert.ok(headerSource.includes('md:hidden flex-1 min-w-0 flex items-center'));
   assert.ok(headerSource.includes('hidden md:flex order-3 md:order-2'));
-  assert.ok(headerSource.includes('onClick={toggleTheme}'));
   assert.ok(dropdownSource.includes('onClick={onToggleTheme}'));
   assert.ok(dropdownSource.includes('dark:bg-[#0F172A]'));
 

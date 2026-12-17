@@ -159,9 +159,16 @@ export default function OrderReceiptSidebar({
                         <Package className="w-3.5 h-3.5 text-slate-400" />
                       )}
                     </div>
-                    <span className="truncate max-w-[180px] text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">
-                      {item.quantity}x {item.product_name}
-                    </span>
+                    <div className="min-w-0">
+                      <span className="truncate block max-w-[180px] text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">
+                        {item.quantity}x {item.product_name}
+                      </span>
+                      {(item.color || item.size || item.weight || item.variant_name) && (
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[180px]">
+                          {[item.color, item.size, item.weight, item.variant_name].filter(Boolean).join(' · ')}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <span className="tabular-nums font-semibold text-slate-800 dark:text-slate-200 shrink-0">
                     {formatPrice(item.total)}
@@ -178,10 +185,16 @@ export default function OrderReceiptSidebar({
           </div>
           <div className="flex justify-between text-slate-500 dark:text-slate-400">
             <span>{t('track.deliveryCharge')}</span>
-            <span className="tabular-nums font-bold text-[#16A34A]">
-              {t('common.free')}
+            <span className={`tabular-nums font-bold ${Number(order.delivery_fee || 0) > 0 ? 'text-slate-800 dark:text-slate-200' : 'text-[#16A34A]'}`}>
+              {Number(order.delivery_fee || 0) > 0 ? formatPrice(Number(order.delivery_fee)) : t('common.free')}
             </span>
           </div>
+          {Number(order.tax_total || 0) > 0 && (
+            <div className="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Tax / VAT</span>
+              <span className="tabular-nums text-slate-800 dark:text-slate-200">{formatPrice(Number(order.tax_total))}</span>
+            </div>
+          )}
           {order.handling_fee > 0 && (
             <div className="flex justify-between text-slate-500 dark:text-slate-400">
               <span>{t('track.handlingFee')}</span>

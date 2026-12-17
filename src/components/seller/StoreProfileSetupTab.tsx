@@ -2,8 +2,10 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   AlertCircle,
   Camera,
+  Check,
   CheckCircle2,
   Clock,
+  Crosshair,
   Eye,
   Image as ImageIcon,
   Loader2,
@@ -11,6 +13,7 @@ import {
   MapPin,
   Plus,
   RefreshCw,
+  Search,
   Sparkles,
   Star,
   Store,
@@ -23,6 +26,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { sellerService } from '../../services/sellerService';
+import { geocodingService, GeocodedSearchResult } from '../../services/geocodingService';
+import { useNativeGeolocation } from '../../hooks/useNativeGeolocation';
 import { Coordinates, StoreGalleryImageItem, StoreProfileData } from '../../types';
 import { useApp, useSellerContext } from '../../context';
 import { resolveMediaUrl } from '../../utils';
@@ -54,6 +59,21 @@ export default function StoreProfileSetupTab() {
   const [openingTime, setOpeningTime] = useState('09:00');
   const [closingTime, setClosingTime] = useState('21:00');
   const [storeCoords, setStoreCoords] = useState<Coordinates>({ lat: 27.7172, lng: 85.324 });
+  const [locationTab, setLocationTab] = useState<'search' | 'gps'>('search');
+  const [locSearchQuery, setLocSearchQuery] = useState('');
+  const [locSearchResults, setLocSearchResults] = useState<GeocodedSearchResult[]>([]);
+  const [locSearching, setLocSearching] = useState(false);
+  const [locHasSearched, setLocHasSearched] = useState(false);
+  const [gpsPreviewCoords, setGpsPreviewCoords] = useState<Coordinates | null>(null);
+  const [gpsPreviewLabel, setGpsPreviewLabel] = useState('');
+  const locSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const locSearchAbortRef = useRef<AbortController | null>(null);
+  const {
+    locating: gpsLocating,
+    error: gpsError,
+    detectLocation: detectStoreGps,
+    clearError: clearGpsError,
+  } = useNativeGeolocation();
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [pickupEnabled, setPickupEnabled] = useState(true);
   const [isClosedForHoliday, setIsClosedForHoliday] = useState(false);
@@ -136,12 +156,81 @@ export default function StoreProfileSetupTab() {
   useEffect(() => {
     fetchProfile();
     return () => {
-      // Clean up blob URLs
+      // Clean up blob URLs & pending search timers
       if (coverBannerPreview) URL.revokeObjectURL(coverBannerPreview);
       if (logoPreview) URL.revokeObjectURL(logoPreview);
       newGalleryFiles.forEach((f) => URL.revokeObjectURL(f.previewUrl));
+      if (locSearchTimerRef.current) clearTimeout(locSearchTimerRef.current);
+      if (locSearchAbortRef.current) locSearchAbortRef.current.abort();
     };
   }, []);
+
+  const handleStoreSearchChange = (q: string) => {
+    setLocSearchQuery(q);
+    if (locSearchTimerRef.current) clearTimeout(locSearchTimerRef.current);
+    if (locSearchAbortRef.current) locSearchAbortRef.current.abort();
+
+    const trimmed = q.trim();
+    if (trimmed.length < 2) {
+      setLocSearchResults([]);
+      setLocSearching(false);
+      setLocHasSearched(false);
+      return;
+    }
+
+    setLocSearching(true);
+    locSearchTimerRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      locSearchAbortRef.current = controller;
+      try {
+        const res = await geocodingService.searchAddress(trimmed, { signal: controller.signal });
+        setLocSearchResults(Array.isArray(res) ? res : []);
+        setLocHasSearched(true);
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setLocSearchResults([]);
+        setLocHasSearched(true);
+      } finally {
+        setLocSearching(false);
+      }
+    }, 350);
+  };
+
+  const handleSelectStoreSearchResult = (item: GeocodedSearchResult) => {
+    setStoreCoords({ lat: item.lat, lng: item.lng });
+    setLocSearchQuery(item.formattedAddress);
+    setLocSearchResults([]);
+    setLocHasSearched(false);
+    if (!areaWard.trim()) {
+      setAreaWard(item.area || item.name || item.formattedAddress);
+    }
+    showToast('Store coordinates updated from search — click Save & Publish to persist.', 'success');
+  };
+
+  const handleDetectStoreGps = async () => {
+    clearGpsError();
+    const detected = await detectStoreGps();
+    if (!detected) return;
+    setGpsPreviewCoords(detected);
+    setGpsPreviewLabel(`${detected.lat.toFixed(5)}, ${detected.lng.toFixed(5)}`);
+    try {
+      const rev = await geocodingService.reverseGeocode(detected.lat, detected.lng);
+      if (rev?.shortLabel) {
+        setGpsPreviewLabel(rev.shortLabel);
+      }
+    } catch {
+      // Keep coordinate label fallback
+    }
+  };
+
+  const handleConfirmStoreGps = () => {
+    if (!gpsPreviewCoords) return;
+    setStoreCoords(gpsPreviewCoords);
+    if (!areaWard.trim() && gpsPreviewLabel && !gpsPreviewLabel.includes(',')) {
+      setAreaWard(gpsPreviewLabel);
+    }
+    showToast('GPS location applied to map — click Save & Publish to persist.', 'success');
+  };
 
   // Compute Active Gallery Count
   const activeExistingGallery = useMemo(() => {
@@ -728,19 +817,142 @@ export default function StoreProfileSetupTab() {
 
           {/* Card F2: Store GPS Location, WhatsApp, Holidays, Pickup & Policies */}
           <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#059669]" />
                   <span>Store Location (GPS), Delivery Areas, Holidays &amp; Policies</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Pin your exact physical storefront for hyperlocal distance delivery and pickup.
+                  Search your store address, detect via GPS, or fine-tune the pin on the map.
                 </p>
               </div>
-              <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+              <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded tabular-nums">
                 {storeCoords.lat.toFixed(4)}, {storeCoords.lng.toFixed(4)}
               </span>
+            </div>
+
+            {/* Store Location Input Tabs: Search Location vs Use My GPS */}
+            <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-3.5 space-y-3">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="store-location-tab-search"
+                  onClick={() => setLocationTab('search')}
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
+                    locationTab === 'search'
+                      ? 'bg-white border-[#059669] text-[#059669] shadow-2xs'
+                      : 'bg-transparent border-transparent text-slate-600 hover:bg-white/60'
+                  }`}
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>Search Location</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="store-location-tab-gps"
+                  onClick={() => setLocationTab('gps')}
+                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
+                    locationTab === 'gps'
+                      ? 'bg-white border-[#059669] text-[#059669] shadow-2xs'
+                      : 'bg-transparent border-transparent text-slate-600 hover:bg-white/60'
+                  }`}
+                >
+                  <Crosshair className="w-3.5 h-3.5" />
+                  <span>Use My GPS</span>
+                </button>
+              </div>
+
+              {locationTab === 'search' ? (
+                <div className="relative space-y-2">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={locSearchQuery}
+                      onChange={(e) => handleStoreSearchChange(e.target.value)}
+                      data-testid="store-location-search-input"
+                      placeholder="Search street, chowk, area or city (e.g. Gaushala, Kumaripati, New Road)..."
+                      className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    {locSearching && (
+                      <Loader2 className="w-4 h-4 text-[#059669] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+                    )}
+                  </div>
+
+                  {locSearchResults.length > 0 && (
+                    <div className="max-h-44 overflow-y-auto rounded-xl bg-white border border-slate-200 divide-y divide-slate-100 shadow-sm">
+                      {locSearchResults.map((res, idx) => (
+                        <button
+                          key={`${res.lat}-${res.lng}-${idx}`}
+                          type="button"
+                          onClick={() => handleSelectStoreSearchResult(res)}
+                          className="w-full text-left px-3 py-2 hover:bg-emerald-50/70 transition-colors flex items-start gap-2 cursor-pointer"
+                        >
+                          <MapPin className="w-3.5 h-3.5 text-[#059669] shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-900 truncate">{res.shortLabel || res.name}</p>
+                            <p className="text-[11px] text-slate-500 truncate">{res.formattedAddress}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {!locSearching && locHasSearched && locSearchResults.length === 0 && (
+                    <p className="text-[11px] text-slate-500 px-1">
+                      No matching places found. Try a broader area name or click directly on the map below.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDetectStoreGps}
+                      disabled={gpsLocating}
+                      data-testid="store-location-detect-gps-btn"
+                      className="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      {gpsLocating ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Crosshair className="w-3.5 h-3.5" />
+                      )}
+                      <span>{gpsLocating ? 'Detecting GPS...' : 'Detect Current GPS'}</span>
+                    </button>
+
+                    {gpsPreviewCoords && (
+                      <button
+                        type="button"
+                        onClick={handleConfirmStoreGps}
+                        data-testid="store-location-confirm-gps-btn"
+                        className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-[#059669] text-[#047857] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Confirm GPS Pin</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {gpsPreviewCoords && (
+                    <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-2">
+                      <span className="font-medium truncate">
+                        Detected: <strong>{gpsPreviewLabel}</strong> ({gpsPreviewCoords.lat.toFixed(5)},{' '}
+                        {gpsPreviewCoords.lng.toFixed(5)})
+                      </span>
+                    </div>
+                  )}
+
+                  {gpsError && (
+                    <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{gpsError}</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <MapPinPicker

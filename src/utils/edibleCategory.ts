@@ -19,9 +19,12 @@ export const EDIBLE_CATEGORY_SLUGS = new Set([
   'spices',
   'grains',
   'organic-gourmet',
+  'organic-products',
+  'organic',
   'snacks-beverages',
   'meat-seafood',
   'beverages',
+  'beverage',
   'snacks',
   'tea-coffee',
   'honey',
@@ -38,6 +41,9 @@ const EDIBLE_CATEGORY_TOKENS = new Set([
   'bakery',
   'food',
   'foods',
+  'organic',
+  'beverage',
+  'beverages',
   'produce',
   'spice',
   'spices',
@@ -59,9 +65,11 @@ export function matchesEdibleSlugOrName(slug?: string | null, name?: string | nu
 export interface CategoryDescriptorLike {
   slug?: string | null;
   name?: string | null;
+  is_edible?: boolean;
+  category_group?: string | null;
   parent_slug?: string | null;
   parent_name?: string | null;
-  parent?: { slug?: string | null; name?: string | null } | null;
+  parent?: string | number | { slug?: string | null; name?: string | null; is_edible?: boolean; category_group?: string | null } | null;
 }
 
 export function isEdibleCategoryDescriptor(
@@ -69,9 +77,15 @@ export function isEdibleCategoryDescriptor(
   fallbackSlug?: string | null,
   fallbackName?: string | null
 ): boolean {
+  if (category?.is_edible === true || category?.category_group === 'fresh_food') return true;
+  if (category?.is_edible === false) return false;
+  const parentObj =
+    category?.parent && typeof category.parent === 'object' ? category.parent : null;
+  if (parentObj?.is_edible === true || parentObj?.category_group === 'fresh_food') return true;
+  if (parentObj?.is_edible === false) return false;
   if (matchesEdibleSlugOrName(category?.slug, category?.name)) return true;
   if (matchesEdibleSlugOrName(category?.parent_slug, category?.parent_name)) return true;
-  if (matchesEdibleSlugOrName(category?.parent?.slug, category?.parent?.name)) return true;
+  if (matchesEdibleSlugOrName(parentObj?.slug, parentObj?.name)) return true;
   return matchesEdibleSlugOrName(fallbackSlug, fallbackName);
 }
 
@@ -84,16 +98,21 @@ export function isEdibleCategorySlugInTree(
 
   for (const cat of categories) {
     if (!cat) continue;
+    const catEdible =
+      cat.is_edible === true || cat.category_group === 'fresh_food'
+        ? true
+        : cat.is_edible === false
+        ? false
+        : matchesEdibleSlugOrName(cat.slug, cat.name);
     if ((cat.slug || '').trim().toLowerCase() === target) {
-      return matchesEdibleSlugOrName(cat.slug, cat.name);
+      return catEdible;
     }
     if (Array.isArray(cat.subcategories)) {
       for (const sub of cat.subcategories) {
         if ((sub?.slug || '').trim().toLowerCase() === target) {
-          return (
-            matchesEdibleSlugOrName(sub.slug, sub.name) ||
-            matchesEdibleSlugOrName(cat.slug, cat.name)
-          );
+          if (sub.is_edible === true || sub.category_group === 'fresh_food') return true;
+          if (sub.is_edible === false) return false;
+          return matchesEdibleSlugOrName(sub.slug, sub.name) || catEdible;
         }
       }
     }

@@ -121,6 +121,13 @@ export function useSellerPortal() {
   const [discountedPrice, setDiscountedPrice] = useState<number | ''>(95);
   const [stockCount, setStockCount] = useState<number | ''>(30);
   const [isOrganic, setIsOrganic] = useState(false);
+  const [unitLabel, setUnitLabel] = useState('');
+  const [isVeg, setIsVeg] = useState<boolean | null>(null);
+  const [prepOrHarvestNote, setPrepOrHarvestNote] = useState('');
+  const [showInNearby, setShowInNearby] = useState(true);
+  const [isTrending, setIsTrending] = useState(false);
+  const [isNewArrival, setIsNewArrival] = useState(true);
+  const [isHotDeal, setIsHotDeal] = useState(false);
   const [description, setDescription] = useState('');
   const [productBrand, setProductBrand] = useState('');
   const [productSku, setProductSku] = useState('');
@@ -139,9 +146,12 @@ export function useSellerPortal() {
   const [hasVariants, setHasVariants] = useState(false);
   const [variantsList, setVariantsList] = useState<Array<{
     id?: string;
+    sku?: string;
     color?: string;
     color_code?: string;
     size?: string;
+    weight?: string;
+    attributes?: Record<string, string>;
     price?: number;
     original_price?: number;
     stock?: number;
@@ -209,6 +219,9 @@ export function useSellerPortal() {
   useEffect(() => {
     if (!isEdibleCategorySlugInTree(categorySlug, categories)) {
       setIsOrganic(false);
+      setIsVeg(null);
+      setUnitLabel('');
+      setPrepOrHarvestNote('');
     }
   }, [categorySlug, categories]);
 
@@ -596,6 +609,14 @@ export function useSellerPortal() {
       showToast(language === 'ne' ? 'कृपया मान्य बिक्री मूल्य राख्नुहोस्' : 'Please specify a valid selling price', 'error');
       return;
     }
+    if (isHotDeal) {
+      const regVal = Number(originalPrice) || Number(discountedPrice);
+      const sellVal = Number(discountedPrice);
+      if (!(regVal > sellVal && sellVal > 0)) {
+        showToast('Hot Deals items require a Sale / Selling Price lower than Regular / MRP Price.', 'error');
+        return;
+      }
+    }
     const isValidImageUrl = (url: string) => {
       if (!url || typeof url !== 'string') return false;
       const t = url.trim();
@@ -624,11 +645,24 @@ export function useSellerPortal() {
 
     setSubmittingProduct(true);
     try {
+      const edibleFlag = isEdibleCategorySlugInTree(categorySlug, categories);
+      const storefrontSections: string[] = [];
+      if (showInNearby) storefrontSections.push('nearby');
+      if (isTrending) storefrontSections.push('trending');
+      if (isNewArrival) storefrontSections.push('new_arrivals');
+      if (isHotDeal) storefrontSections.push('hot_deals');
+
+      const filteredExtraCategories = Array.from(
+        new Set(extraCategorySlugs.filter((s) => Boolean(s) && s !== categorySlug))
+      );
+
       const res = await sellerService.createSellerProduct({
         vendor_id: currentSeller?.id,
         name: productName.trim(),
         category_slug: categorySlug,
-        category_slugs: extraCategorySlugs.length > 0 ? extraCategorySlugs : undefined,
+        categories: filteredExtraCategories.length > 0 ? filteredExtraCategories : undefined,
+        category_slugs: filteredExtraCategories.length > 0 ? filteredExtraCategories : undefined,
+        product_type: hasVariants && variantsList.length > 0 ? 'VARIABLE' : 'SIMPLE',
         brand: productBrand.trim() || undefined,
         base_sku: productSku.trim() || undefined,
         origin: productOrigin.trim() || undefined,
@@ -636,19 +670,30 @@ export function useSellerPortal() {
         meta_title: productMetaTitle.trim() || undefined,
         meta_description: productMetaDescription.trim() || undefined,
         status: productStatus,
-        unit: unit.trim(),
+        unit: edibleFlag ? (unit.trim() || unitLabel.trim()) : unit.trim(),
+        ...(edibleFlag
+          ? {
+              unit_label: unitLabel.trim() || unit.trim() || undefined,
+              is_organic: Boolean(isOrganic),
+              is_veg: isVeg,
+              prep_or_harvest_note: prepOrHarvestNote.trim() || undefined,
+            }
+          : {}),
         original_price: Number(originalPrice) || Number(discountedPrice),
         discounted_price: Number(discountedPrice),
         stock: stockCount === '' || Number.isNaN(Number(stockCount)) ? 25 : Math.max(0, Math.floor(Number(stockCount))),
-        is_organic: Boolean(isOrganic) && isEdibleCategorySlugInTree(categorySlug, categories),
+        show_in_nearby: showInNearby,
+        is_trending: isTrending,
+        is_new_arrival: isNewArrival,
+        is_hot_deal: isHotDeal,
+        storefront_sections: storefrontSections,
         description:
           description.trim() || `${productName.trim()} sourced fresh by ${currentSeller?.name || 'Local Merchant'}.`,
         image_url: finalImage,
         gallery_urls: sanitizedGallery.length > 0 ? sanitizedGallery : undefined,
         images: allImages,
-        sections: [],
-        showcase_sections: [],
-        variants: hasVariants && variantsList.length > 0 ? variantsList : undefined,
+        sections: storefrontSections,
+        variants: (hasVariants && variantsList.length > 0) ? variantsList : undefined,
       } as any);
 
       if (res.success && res.product) {
@@ -668,6 +713,14 @@ export function useSellerPortal() {
         await loadMovementsAndStore();
         setProductName('');
         setUnit('');
+        setUnitLabel('');
+        setIsOrganic(false);
+        setIsVeg(null);
+        setPrepOrHarvestNote('');
+        setShowInNearby(true);
+        setIsTrending(false);
+        setIsNewArrival(true);
+        setIsHotDeal(false);
         setDescription('');
         setProductBrand('');
         setProductSku('');
@@ -987,6 +1040,20 @@ export function useSellerPortal() {
     setStockCount,
     isOrganic,
     setIsOrganic,
+    unitLabel,
+    setUnitLabel,
+    isVeg,
+    setIsVeg,
+    prepOrHarvestNote,
+    setPrepOrHarvestNote,
+    showInNearby,
+    setShowInNearby,
+    isTrending,
+    setIsTrending,
+    isNewArrival,
+    setIsNewArrival,
+    isHotDeal,
+    setIsHotDeal,
     description,
     setDescription,
     productBrand,

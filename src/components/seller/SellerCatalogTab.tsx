@@ -44,6 +44,7 @@ interface SellerCatalogTabProps {
   onOpenGallery: (product: Product) => void;
   onManageVariants?: (product: Product) => void;
   onEditProduct?: (product: Product) => void;
+  onUpdateProduct?: (product: Product) => void;
   showToast?: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }
 
@@ -69,11 +70,51 @@ export default function SellerCatalogTab({
   onOpenGallery,
   onManageVariants,
   onEditProduct,
+  onUpdateProduct,
   showToast,
 }: SellerCatalogTabProps) {
   const [brokenThumbs, setBrokenThumbs] = useState<Record<string, boolean>>({});
+  const [togglingPlacementKey, setTogglingPlacementKey] = useState<string | null>(null);
   const [importingBulk, setImportingBulk] = useState(false);
   const bulkInputRef = useRef<HTMLInputElement>(null);
+
+  const handleTogglePlacementFlag = async (
+    prod: Product,
+    field: 'show_in_nearby' | 'is_trending' | 'is_new_arrival' | 'is_hot_deal'
+  ) => {
+    const curVal =
+      field === 'show_in_nearby'
+        ? prod.show_in_nearby ?? true
+        : field === 'is_trending'
+        ? Boolean(prod.is_trending)
+        : field === 'is_new_arrival'
+        ? prod.is_new_arrival ?? true
+        : Boolean(prod.is_hot_deal);
+    const nextVal = !curVal;
+
+    if (field === 'is_hot_deal' && nextVal) {
+      const reg = Number(prod.original_price || 0);
+      const sell = Number(prod.discounted_price || 0);
+      if (!(reg > sell && sell > 0)) {
+        showToast?.('Set a discounted Selling Price lower than Regular Price before enabling Hot Deal.', 'error');
+        return;
+      }
+    }
+
+    const opKey = `${prod.id}-${field}`;
+    setTogglingPlacementKey(opKey);
+    try {
+      const res = await sellerService.updateSellerProduct(prod.id, { [field]: nextVal });
+      if (res?.success && res.product) {
+        onUpdateProduct?.(res.product);
+        showToast?.('Storefront placement updated', 'success');
+      }
+    } catch (err) {
+      showToast?.(err instanceof Error ? err.message : 'Could not update placement', 'error');
+    } finally {
+      setTogglingPlacementKey(null);
+    }
+  };
 
   const handleBulkImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -350,6 +391,55 @@ export default function SellerCatalogTab({
                                 </span>
                               </button>
                             )}
+                          </div>
+                          {/* Quick Storefront Target Placement Pills */}
+                          <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                            {(
+                              [
+                                {
+                                  key: 'show_in_nearby' as const,
+                                  label: 'Nearby',
+                                  active: prod.show_in_nearby ?? true,
+                                  activeCls: 'bg-emerald-50 border-emerald-200 text-[#059669]',
+                                },
+                                {
+                                  key: 'is_trending' as const,
+                                  label: 'Trending',
+                                  active: Boolean(prod.is_trending),
+                                  activeCls: 'bg-indigo-50 border-indigo-200 text-[#4F46E5]',
+                                },
+                                {
+                                  key: 'is_new_arrival' as const,
+                                  label: 'New Arrival',
+                                  active: prod.is_new_arrival ?? true,
+                                  activeCls: 'bg-sky-50 border-sky-200 text-sky-700',
+                                },
+                                {
+                                  key: 'is_hot_deal' as const,
+                                  label: 'Hot Deal',
+                                  active: Boolean(prod.is_hot_deal),
+                                  activeCls: 'bg-amber-50 border-amber-200 text-amber-700',
+                                },
+                              ]
+                            ).map((badge) => {
+                              const busy = togglingPlacementKey === `${prod.id}-${badge.key}`;
+                              return (
+                                <button
+                                  key={badge.key}
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleTogglePlacementFlag(prod, badge.key)}
+                                  title={`Toggle ${badge.label} section placement`}
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
+                                    badge.active
+                                      ? badge.activeCls
+                                      : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-600'
+                                  }`}
+                                >
+                                  {badge.label}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       </div>

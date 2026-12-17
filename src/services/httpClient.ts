@@ -303,8 +303,8 @@ class HttpClient {
       }
     }
 
-    // 2. In-flight request deduplication for concurrent GET requests
-    const shouldDedupe = isGet && options.dedupe !== false;
+    // 2. In-flight request deduplication for shared GET requests without per-caller AbortSignal
+    const shouldDedupe = isGet && options.dedupe !== false && !options.signal;
     if (shouldDedupe) {
       const activePromise = this.inFlightRequests.get(cacheKey);
       if (activePromise) {

@@ -7,6 +7,7 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     resolve: {
+      dedupe: ['react', 'react-dom', 'react-router-dom'],
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
       },
@@ -19,16 +20,23 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id: string) {
-            if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) {
+            const normId = id.replace(/\\/g, '/');
+            if (
+              /\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(normId) ||
+              normId.includes('commonjsHelpers')
+            ) {
               return 'vendor-react';
             }
-            if (id.includes('node_modules/recharts')) {
+            if (/\/src\/context\//.test(normId)) {
+              return 'app-context';
+            }
+            if (/\/node_modules\/(recharts|d3-|victory-vendor)/.test(normId)) {
               return 'vendor-charts';
             }
-            if (id.includes('node_modules/leaflet')) {
+            if (/\/node_modules\/leaflet\//.test(normId)) {
               return 'vendor-maps';
             }
-            if (id.includes('node_modules/lucide-react') || id.includes('node_modules/framer-motion') || id.includes('node_modules/motion')) {
+            if (/\/node_modules\/(lucide-react|framer-motion|motion)\//.test(normId)) {
               return 'vendor-ui';
             }
           },

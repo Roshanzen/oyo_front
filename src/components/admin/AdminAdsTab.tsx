@@ -5,7 +5,7 @@ import { Advertisement } from '../../types';
 import { resolveOptionalMediaUrl } from '../../utils';
 
 const AD_PLACEMENT_LABELS: Record<string, string> = {
-  homepage_between_arrivals_deals: 'Between New Arrivals & Hot Deals',
+  homepage_between_arrivals_deals: 'Between Trending Products & New Arrivals',
   homepage_mid: 'Homepage Mid Banner',
   homepage_bottom: 'Homepage Bottom Strip',
   homepage_top: 'Homepage Top Banner',
@@ -151,7 +151,7 @@ export default function AdminAdsTab(props: AdminAdsTabProps) {
               onChange={(e) => setAdPlacement(e.target.value)}
               className="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
             >
-              <option value="homepage_between_arrivals_deals">Between New Arrivals &amp; Hot Deals</option>
+              <option value="homepage_between_arrivals_deals">Between Trending Products &amp; New Arrivals</option>
               <option value="homepage_mid">Homepage Mid Banner</option>
               <option value="homepage_bottom">Homepage Bottom Strip</option>
               <option value="homepage_top">Homepage Top Banner</option>
