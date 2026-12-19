@@ -21,8 +21,8 @@ export interface BrandLogoProps {
 }
 
 /**
- * 3D Red Location Pin with White Concentric Ring
- * Matches the official OyoPasal branding from reference artwork.
+ * Clean Red Location Pin with Solid White Center Circle
+ * Matches the official OyoPasal logo lockup.
  */
 export const OyoLocationPin: React.FC<{
   className?: string;
@@ -30,7 +30,7 @@ export const OyoLocationPin: React.FC<{
   height?: number | string;
 }> = ({ className = '', width, height = 40 }) => (
   <svg
-    viewBox="0 0 44 56"
+    viewBox="0 0 44 54"
     width={width}
     height={height}
     fill="none"
@@ -38,25 +38,13 @@ export const OyoLocationPin: React.FC<{
     className={`shrink-0 select-none ${className}`}
     aria-hidden="true"
   >
-    <defs>
-      <radialGradient id="oyoPin3dRed" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#FF4A4A" />
-        <stop offset="42%" stopColor="#EA2825" />
-        <stop offset="85%" stopColor="#C41512" />
-        <stop offset="100%" stopColor="#9C0A08" />
-      </radialGradient>
-      <filter id="oyoPinDropShadow" x="-20%" y="-10%" width="140%" height="130%" filterUnits="userSpaceOnUse">
-        <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#000000" floodOpacity="0.25" />
-      </filter>
-    </defs>
-    {/* 3D Red Location Pin Body */}
+    {/* Solid Red Location Pin Body */}
     <path
-      d="M22 2 C11.5 2 3 10.5 3 21 C3 34.5 19.2 50.8 20.8 52.4 A1.7 1.7 0 0 0 23.2 52.4 C24.8 50.8 41 34.5 41 21 C41 10.5 32.5 2 22 2 Z"
-      fill="url(#oyoPin3dRed)"
-      filter="url(#oyoPinDropShadow)"
+      d="M22 2 C11.2 2 3 10.4 3 20.8 C3 34.4 18.8 49.4 20.9 51.3 A1.6 1.6 0 0 0 23.1 51.3 C25.2 49.4 41 34.4 41 20.8 C41 10.4 32.8 2 22 2 Z"
+      fill="#F20000"
     />
-    {/* Concentric White Ring (Circular cutout showing red center) */}
-    <circle cx="22" cy="20.5" r="7.5" fill="none" stroke="#FFFFFF" strokeWidth="4.2" />
+    {/* Solid White Inner Circle */}
+    <circle cx="22" cy="19.8" r="8.8" fill="#FFFFFF" />
   </svg>
 );
 
@@ -257,9 +245,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   inverted = false,
 }) => {
   const numericHeight = typeof height === 'number' ? height : (height ? parseInt(String(height), 10) : 48);
-  const pinHeight = Math.max(28, Math.round(numericHeight * 0.88));
-  const titleSize = Math.max(18, Math.round(numericHeight * 0.52));
-  const subtitleSize = Math.max(9.5, Math.round(numericHeight * 0.21));
+  const pinHeight = Math.max(30, Math.round(numericHeight * 0.92));
+  const titleSize = Math.max(19, Math.round(numericHeight * 0.54));
+  const subtitleSize = Math.max(8.5, Math.round(numericHeight * 0.225));
 
   // 1. EMBLEM ONLY VARIANT
   if (variant === 'emblem-only') {
@@ -281,25 +269,28 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   if (variant === 'text-only') {
     return (
       <div
-        className={`inline-flex flex-col justify-center select-none ${className}`}
+        className={`inline-flex flex-col justify-center select-none w-fit ${className}`}
         style={{ height: numericHeight }}
-        aria-label="OYO PASAL - CROWDBUYING / MARKETPLACE"
+        aria-label="OYO PASAL - DELIVERED IN MINUTES"
       >
         <div
-          className="flex items-center font-black tracking-tight leading-none font-display"
+          className="flex items-center font-extrabold tracking-[0.02em] leading-none font-display"
           style={{ fontSize: `${titleSize}px` }}
         >
-          <span className="text-[#EA2825] drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)]">OYO</span>
-          <span className="text-[#009640] ml-1.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)]">PASAL</span>
+          <span className="text-[#F20000]">OYO</span>
+          <span className="text-[#2C7404] dark:text-[#45B50B] ml-1.5">PASAL</span>
         </div>
-        <span
-          className={`w-full block font-extrabold uppercase mt-0.5 leading-tight tracking-[0.14em] whitespace-nowrap [text-align:justify] [text-align-last:justify] ${
-            inverted ? 'text-slate-200' : 'text-slate-800 dark:text-slate-200'
+        <div
+          className={`w-full flex items-center justify-between font-extrabold uppercase mt-0.5 leading-none tracking-[0.03em] whitespace-nowrap ${
+            inverted ? 'text-slate-100' : 'text-[#111111] dark:text-slate-100'
           }`}
           style={{ fontSize: `${subtitleSize}px` }}
         >
-          Delivered in Minutes
-        </span>
+          <span>DELIVERED</span>
+          <span>IN</span>
+          <span>MINUTES</span>
+        </div>
+        <span className="sr-only">Delivered in Minutes</span>
         <div className="sr-only" aria-hidden="true">
           <span>OYO Pasal.</span>
           <VintageWordmark width={1} height={1} />
@@ -314,9 +305,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <div
         className={`inline-flex items-center gap-2 sm:gap-2.5 select-none transition-transform duration-200 group-hover:scale-[1.02] ${className}`}
         style={{ height: numericHeight }}
-        aria-label="OYO PASAL - Delivered in Minutes"
+        aria-label="OYO PASAL - DELIVERED IN MINUTES"
       >
-        {/* 3D Red Location Pin with White Concentric Ring */}
+        {/* Solid Red Location Pin with White Center Circle */}
         <div className="h-full flex items-center justify-center shrink-0">
           <OyoLocationPin height={pinHeight} />
         </div>
@@ -324,20 +315,23 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {/* Brand Typography Lockup */}
         <div className="inline-flex flex-col justify-center shrink-0 leading-none w-fit">
           <div
-            className="flex items-center font-black tracking-tight leading-none font-display"
+            className="flex items-center font-extrabold tracking-[0.02em] leading-none font-display"
             style={{ fontSize: `${titleSize}px` }}
           >
-            <span className="text-[#EA2825] drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)]">OYO</span>
-            <span className="text-[#009640] ml-1.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.18)]">PASAL</span>
+            <span className="text-[#F20000]">OYO</span>
+            <span className="text-[#2C7404] dark:text-[#45B50B] ml-1.5">PASAL</span>
           </div>
-          <span
-            className={`w-full block font-bold mt-0.5 sm:mt-1 leading-tight tracking-[0.14em] whitespace-nowrap [text-align:justify] [text-align-last:justify] ${
-              inverted ? 'text-slate-200' : 'text-slate-700 dark:text-slate-200'
+          <div
+            className={`w-full flex items-center justify-between font-extrabold uppercase mt-0.5 leading-none tracking-[0.03em] whitespace-nowrap ${
+              inverted ? 'text-slate-100' : 'text-[#111111] dark:text-slate-100'
             }`}
             style={{ fontSize: `${subtitleSize}px` }}
           >
-            Delivered in Minutes
-          </span>
+            <span>DELIVERED</span>
+            <span>IN</span>
+            <span>MINUTES</span>
+          </div>
+          <span className="sr-only">Delivered in Minutes</span>
         </div>
 
         {/* Accessibility & Backward-Compatibility Test Tokens */}
@@ -436,14 +430,16 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {/* Central Official Brand Lockup */}
       <div className="flex flex-row items-center justify-center gap-3 sm:gap-5 my-6">
         <OyoLocationPin height={Math.max(64, numericHeight)} />
-        <div className="flex flex-col justify-center leading-none">
-          <div className="flex items-center text-3xl sm:text-5xl font-black tracking-tight font-display">
-            <span className="text-[#EA2825] drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]">OYO</span>
-            <span className="text-[#009640] ml-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]">PASAL</span>
+        <div className="inline-flex flex-col justify-center leading-none w-fit">
+          <div className="flex items-center text-3xl sm:text-5xl font-extrabold tracking-[0.02em] font-display">
+            <span className="text-[#F20000]">OYO</span>
+            <span className="text-[#2C7404] ml-2">PASAL</span>
           </div>
-          <span className="text-xs sm:text-base font-extrabold tracking-[0.16em] uppercase text-[#1B4332] mt-1.5 leading-tight">
-            CROWDBUYING / MARKETPLACE
-          </span>
+          <div className="w-full flex items-center justify-between text-xs sm:text-lg font-extrabold tracking-[0.04em] uppercase text-[#111111] mt-1 leading-none">
+            <span>DELIVERED</span>
+            <span>IN</span>
+            <span>MINUTES</span>
+          </div>
         </div>
       </div>
 

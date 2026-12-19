@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
   Building,
   CheckCircle2,
+  Crosshair,
   FileText,
   HelpCircle,
   Lock,
@@ -13,6 +14,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  Search,
   ShieldCheck,
   Sparkles,
   Store,
@@ -20,13 +22,22 @@ import {
   User,
   AlertCircle,
   Loader2,
-  Check
+  Check,
+  X
 } from 'lucide-react';
 import { sellerOnboardingService, SellerApplicationPayload } from '../../services/sellerOnboardingService';
 import { geocodingService } from '../../services/geocodingService';
 import { useApp } from '../../context';
 import { Coordinates } from '../../types';
 import { LeafletLocationPicker } from '../../components/common/LeafletLocationPicker';
+import { useNativeGeolocation } from '../../hooks/useNativeGeolocation';
+import {
+  NOMINATIM_DEBOUNCE_MS,
+  NOMINATIM_MIN_QUERY_LENGTH,
+  NominatimPlaceResult,
+  formatNominatimSelection,
+  searchNominatimPlaces,
+} from '../../utils/nominatimSearch';
 
 const NEPAL_PROVINCES = [
   'Bagmati Province',
@@ -98,6 +109,87 @@ export default function BecomeSellerPage() {
   const [postalCode, setPostalCode] = useState('');
   const [coords, setCoords] = useState<Coordinates>({ lat: 27.7172, lng: 85.324 });
 
+  // Place Search & GPS State (Nominatim)
+  const [locationSearch, setLocationSearch] = useState('');
+  const [searchResults, setSearchResults] = useState<NominatimPlaceResult[]>([]);
+  const [isSearchingPlace, setIsSearchingPlace] = useState(false);
+  const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [hasSearchedPlace, setHasSearchedPlace] = useState(false);
+  const skipNextPlaceSearchRef = useRef(false);
+  const placeSearchContainerRef = useRef<HTMLDivElement | null>(null);
+  const {
+    detectLocation,
+    locating: isDetectingGps,
+    error: gpsError,
+    clearError: clearGpsError,
+  } = useNativeGeolocation();
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        placeSearchContainerRef.current &&
+        !placeSearchContainerRef.current.contains(event.target as Node)
+      ) {
+        setSearchDropdownOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSearchDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (skipNextPlaceSearchRef.current) {
+      skipNextPlaceSearchRef.current = false;
+      return;
+    }
+
+    const trimmed = locationSearch.trim();
+    if (trimmed.length < NOMINATIM_MIN_QUERY_LENGTH) {
+      setSearchResults([]);
+      setSearchError(null);
+      setHasSearchedPlace(false);
+      setIsSearchingPlace(false);
+      setSearchDropdownOpen(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timerId = window.setTimeout(async () => {
+      setIsSearchingPlace(true);
+      setSearchError(null);
+      setSearchDropdownOpen(true);
+      try {
+        const results = await searchNominatimPlaces(trimmed, controller.signal);
+        setSearchResults(results);
+        setHasSearchedPlace(true);
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setSearchResults([]);
+        setHasSearchedPlace(true);
+        setSearchError('Could not load place suggestions. Please try again or pin on the map.');
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearchingPlace(false);
+        }
+      }
+    }, NOMINATIM_DEBOUNCE_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+      controller.abort();
+    };
+  }, [locationSearch]);
+
   const handleMapPinChange = async (nextCoords: Coordinates) => {
     setCoords(nextCoords);
     try {
@@ -108,15 +200,58 @@ export default function BecomeSellerPage() {
       if (geo.city) {
         setMunicipality((prev) => (prev === 'Kathmandu Metropolitan' || !prev.trim() ? geo.city : prev));
       }
-      if (!completeAddress.trim() && (geo.street || geo.area || geo.formattedAddress)) {
+      if (geo.street || geo.area || geo.formattedAddress) {
         const line = [geo.street, geo.area].filter(Boolean).join(', ') || geo.formattedAddress;
-        if (line && line !== 'Coordinates unavailable') setCompleteAddress(line);
+        if (line && line !== 'Coordinates unavailable') {
+          setCompleteAddress((prev) => (prev.trim() ? prev : line));
+        }
       }
-      if (!postalCode.trim() && geo.postalCode) {
-        setPostalCode(geo.postalCode);
+      if (geo.postalCode) {
+        setPostalCode((prev) => (prev.trim() ? prev : geo.postalCode));
       }
     } catch {
       // Keep manual address fields untouched if reverse geocoding is offline
+    }
+  };
+
+  const handleSelectSearchPlace = (place: NominatimPlaceResult) => {
+    const parsed = formatNominatimSelection(place);
+    skipNextPlaceSearchRef.current = true;
+    setLocationSearch(place.display_name);
+    setSearchDropdownOpen(false);
+    setSearchError(null);
+    clearGpsError();
+    setCoords(parsed.coords);
+
+    if (parsed.streetAddress) {
+      setCompleteAddress((prev) => (prev.trim() ? prev : parsed.streetAddress));
+    }
+    if (parsed.district) {
+      setDistrict((prev) => (prev === 'Kathmandu' || !prev.trim() ? parsed.district : prev));
+    }
+    if (parsed.municipality) {
+      setMunicipality((prev) =>
+        prev === 'Kathmandu Metropolitan' || !prev.trim() ? parsed.municipality : prev
+      );
+    }
+    if (parsed.postalCode) {
+      setPostalCode((prev) => (prev.trim() ? prev : parsed.postalCode));
+    }
+  };
+
+  const handleUseCurrentGps = async () => {
+    clearGpsError();
+    setSearchDropdownOpen(false);
+    try {
+      const detected = await detectLocation();
+      await handleMapPinChange(detected);
+      showToast('Store GPS location updated from your current position.', 'success');
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Could not detect your GPS location. Please pin your store on the map.';
+      showToast(msg, 'error');
     }
   };
 
@@ -675,13 +810,137 @@ export default function BecomeSellerPage() {
                   {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
                 </span>
               </div>
+
+              <div className="flex flex-col sm:flex-row gap-2 mb-2.5">
+                <div ref={placeSearchContainerRef} className="relative flex-1">
+                  <div className="relative flex items-center">
+                    <Search className="w-4 h-4 text-slate-400 dark:text-slate-400 absolute left-3 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={locationSearch}
+                      onChange={(e) => setLocationSearch(e.target.value)}
+                      onFocus={() => {
+                        if (
+                          locationSearch.trim().length >= NOMINATIM_MIN_QUERY_LENGTH &&
+                          (searchResults.length > 0 || searchError || hasSearchedPlace)
+                        ) {
+                          setSearchDropdownOpen(true);
+                        }
+                      }}
+                      placeholder="Search area, chowk, or landmark in Nepal (e.g., Gramin Chowk, Lahan)..."
+                      aria-label="Search store location in Nepal"
+                      className="w-full pl-9 pr-9 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
+                    />
+                    {isSearchingPlace ? (
+                      <Loader2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-spin absolute right-3" />
+                    ) : (
+                      locationSearch && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLocationSearch('');
+                            setSearchResults([]);
+                            setSearchError(null);
+                            setHasSearchedPlace(false);
+                            setSearchDropdownOpen(false);
+                          }}
+                          aria-label="Clear location search"
+                          className="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  {searchDropdownOpen && (
+                    <div
+                      role="listbox"
+                      aria-label="Matching places in Nepal"
+                      className="absolute left-0 right-0 top-full mt-1.5 z-[1100] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden max-h-64 overflow-y-auto"
+                    >
+                      {isSearchingPlace && searchResults.length === 0 ? (
+                        <div className="px-3.5 py-3 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
+                          Searching places in Nepal...
+                        </div>
+                      ) : searchError ? (
+                        <div className="px-3.5 py-3 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{searchError}</span>
+                        </div>
+                      ) : searchResults.length > 0 ? (
+                        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                          {searchResults.map((place) => {
+                            const primary =
+                              place.name?.trim() ||
+                              place.display_name.split(',')[0]?.trim() ||
+                              place.display_name;
+                            return (
+                              <li key={String(place.place_id)}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectSearchPlace(place)}
+                                  className="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 dark:hover:bg-slate-800 transition-colors flex items-start gap-2.5"
+                                >
+                                  <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                                      {primary}
+                                    </p>
+                                    <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">
+                                      {place.display_name}
+                                    </p>
+                                  </div>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : hasSearchedPlace ? (
+                        <div className="px-3.5 py-3 text-xs text-slate-600 dark:text-slate-300">
+                          No matching places found in Nepal. Try another landmark or click directly on the map.
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleUseCurrentGps}
+                  disabled={isDetectingGps}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 dark:text-emerald-300 dark:border-emerald-800 whitespace-nowrap transition-colors disabled:opacity-60 shrink-0"
+                >
+                  {isDetectingGps ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Detecting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Crosshair className="w-3.5 h-3.5" />
+                      <span>Use Current GPS</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {gpsError && (
+                <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-lg px-2.5 py-1.5 mb-2 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{gpsError}</span>
+                </p>
+              )}
+
               <LeafletLocationPicker
                 coords={coords}
                 onChangeCoords={handleMapPinChange}
+                focusZoom={16}
                 className="w-full h-56 sm:h-64 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
               />
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                Click or drag the map pin to your exact storefront entrance so hyperlocal delivery distance and ETA are calculated accurately.
+                Search for a landmark or click &ldquo;Use Current GPS&rdquo;, then drag or click the green pin to fine-tune your exact storefront entrance.
               </p>
             </div>
           </div>

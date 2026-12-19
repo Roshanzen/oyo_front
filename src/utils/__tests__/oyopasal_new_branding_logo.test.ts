@@ -3,21 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-test('OyoPasal New Branding 1: BrandLogo component defines 3D red location pin with concentric white ring', () => {
+test('OyoPasal New Branding 1: BrandLogo component defines clean red location pin with solid white center circle', () => {
   const brandLogoContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/common/BrandLogo.tsx'),
     'utf-8'
   );
 
-  // 3D Red Location Pin definition & colors
+  // Red Location Pin definition & colors
   assert.ok(brandLogoContent.includes('OyoLocationPin'), 'Must export OyoLocationPin component');
-  assert.ok(brandLogoContent.includes('#EA2825'), 'Must use primary brand red #EA2825');
-  assert.ok(brandLogoContent.includes('#FF4A4A') || brandLogoContent.includes('#FF5252'), 'Must include 3D pin highlight');
-  assert.ok(brandLogoContent.includes('#C41512') || brandLogoContent.includes('#9C0A08'), 'Must include 3D pin shadow');
+  assert.ok(brandLogoContent.includes('#F20000'), 'Must use primary brand red #F20000');
 
-  // Concentric White Ring
-  assert.ok(brandLogoContent.includes('#FFFFFF'), 'Must render white concentric ring inside pin');
-  assert.ok(brandLogoContent.includes('circle'), 'Must render circular ring element');
+  // Solid White Inner Circle
+  assert.ok(brandLogoContent.includes('#FFFFFF'), 'Must render white center circle inside pin');
+  assert.ok(brandLogoContent.includes('circle'), 'Must render circular hole element');
 });
 
 test('OyoPasal New Branding 2: BrandLogo component renders bold red OYO and green PASAL horizontal wordmark', () => {
@@ -27,25 +25,27 @@ test('OyoPasal New Branding 2: BrandLogo component renders bold red OYO and gree
   );
 
   // OYO in red, PASAL in green
-  assert.ok(brandLogoContent.includes('text-[#EA2825]'), 'OYO text must be styled with brand red #EA2825');
-  assert.ok(brandLogoContent.includes('text-[#009640]'), 'PASAL text must be styled with brand green #009640');
+  assert.ok(brandLogoContent.includes('text-[#F20000]'), 'OYO text must be styled with brand red #F20000');
+  assert.ok(brandLogoContent.includes('text-[#2C7404]'), 'PASAL text must be styled with brand green #2C7404');
   assert.ok(brandLogoContent.includes('OYO'), 'Must contain OYO wordmark');
   assert.ok(brandLogoContent.includes('PASAL'), 'Must contain PASAL wordmark');
 });
 
-test('OyoPasal New Branding 3: Underneath tagline displays Delivered in Minutes', () => {
+test('OyoPasal New Branding 3: Underneath tagline displays uppercase DELIVERED IN MINUTES spanning OYO PASAL', () => {
   const brandLogoContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/common/BrandLogo.tsx'),
     'utf-8'
   );
 
   assert.ok(
-    brandLogoContent.includes('Delivered in Minutes'),
-    'Must display exact tagline: Delivered in Minutes'
+    brandLogoContent.includes('DELIVERED') &&
+      brandLogoContent.includes('IN') &&
+      brandLogoContent.includes('MINUTES'),
+    'Must display uppercase tagline: DELIVERED IN MINUTES'
   );
   assert.ok(
-    brandLogoContent.includes('tracking-[0.14em]') && brandLogoContent.includes('[text-align-last:justify]'),
-    'Tagline must span the full OYO PASAL wordmark line'
+    brandLogoContent.includes('w-full flex items-center justify-between'),
+    'Tagline must span the full OYO PASAL wordmark width'
   );
 });
 
@@ -83,7 +83,7 @@ test('OyoPasal New Branding 6: Favicon and index.html match new branding', () =>
     'utf-8'
   );
 
-  assert.ok(faviconContent.includes('#EA2825'), 'Favicon must use brand red #EA2825');
-  assert.ok(faviconContent.includes('circle'), 'Favicon must include concentric white ring');
+  assert.ok(faviconContent.includes('#F20000'), 'Favicon must use brand red #F20000');
+  assert.ok(faviconContent.includes('circle'), 'Favicon must include inner white circle');
   assert.ok(indexHtmlContent.includes('Delivered in Minutes'), 'index.html title must reflect Delivered in Minutes');
 });

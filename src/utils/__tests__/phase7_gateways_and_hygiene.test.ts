@@ -12,18 +12,19 @@ function readFront(relPath: string): string {
   return fs.readFileSync(path.join(frontRoot(), relPath), 'utf-8');
 }
 
-test('Phase 7.1: CheckoutPage unlocks eSewa & Khalti gateways and exposes redirect + cancel handlers', () => {
+test('Phase 7.1: CheckoutPage defaults to Cash on Delivery (COD), marks eSewa/Khalti/Fonepay Coming Soon, and preserves gateway helpers', () => {
   const page = readFront('src/pages/checkout/CheckoutPage.tsx');
   const hook = readFront('src/hooks/useCheckout.ts');
   const svc = readFront('src/services/paymentService.ts');
   const types = readFront('src/types/payment.ts');
 
-  // Gateway buttons enabled cleanly
-  assert.ok(page.includes("onClick={() => setPaymentMethod('ESEWA')}"));
-  assert.ok(page.includes("onClick={() => setPaymentMethod('KHALTI')}"));
-  assert.ok(!page.includes('Coming Soon'));
+  // Cash on Delivery is selected & online wallets are disabled Coming Soon
+  assert.ok(page.includes('Cash on Delivery (COD)'));
+  assert.ok(page.includes('Coming Soon'));
+  assert.ok(!page.includes("onClick={() => setPaymentMethod('ESEWA')}"));
+  assert.ok(!page.includes("onClick={() => setPaymentMethod('KHALTI')}"));
 
-  // Gateway challenge flow supports eSewa POST form, Khalti redirect, verify & cancel release
+  // Gateway challenge flow helpers remain wired cleanly
   assert.ok(page.includes('Pay via eSewa Gateway') && page.includes('submitEsewaForm'));
   assert.ok(page.includes('Pay via Khalti Gateway') && page.includes('paymentChallenge.paymentUrl'));
   assert.ok(page.includes('Cancel & Release Stock') && page.includes('handleCancelGateway'));

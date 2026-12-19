@@ -23,6 +23,9 @@ import {
   Package,
   ExternalLink,
   XCircle,
+  Trash2,
+  ShoppingBag,
+  Loader2,
 } from 'lucide-react';
 
 const SCHEDULED_TIME_SLOTS = [
@@ -70,12 +73,23 @@ export default function CheckoutPage() {
     paymentChallenge,
     handleApplyCoupon,
     removeCoupon,
+    removeCartItem,
     handlePlaceOrder,
     handleVerifyGateway,
     handleCancelGateway,
     setLoginModalOpen,
     setLocationModalOpen,
   } = useCheckout();
+  const [removingItemId, setRemovingItemId] = React.useState<string | null>(null);
+
+  const handleRemoveCheckoutItem = async (itemId: string) => {
+    setRemovingItemId(itemId);
+    try {
+      await removeCartItem(itemId);
+    } finally {
+      setRemovingItemId((prev) => (prev === itemId ? null : prev));
+    }
+  };
   const hasPerishableItems = Boolean(
     cart?.items?.some(
       (it) =>
@@ -236,15 +250,22 @@ export default function CheckoutPage() {
 
   if (!cart || !cart.items || cart.items.length === 0) {
     return (
-      <div className="max-w-md mx-auto py-24 px-4 text-center">
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">{t('checkout.emptyTitle')}</h2>
-        <p className="text-xs text-slate-500 mt-2 mb-6 dark:text-slate-400">{t('checkout.emptySub')}</p>
-        <button
-          onClick={() => navigate('/')}
-          className="px-6 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-xs cursor-pointer"
-        >
-          {t('checkout.browseMarketplace')}
-        </button>
+      <div className="min-h-[65vh] w-full bg-[#F8FAFC] dark:bg-[#0B1120] py-16 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-8 text-center shadow-2xs">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[#059669] dark:text-emerald-400 flex items-center justify-center mx-auto mb-4">
+            <ShoppingBag className="w-7 h-7" />
+          </div>
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">{t('checkout.emptyTitle')}</h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-2 mb-6 dark:text-slate-400">{t('checkout.emptySub')}</p>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+          >
+            <span>{language === 'ne' ? 'किनमेल जारी राख्नुहोस्' : 'Continue Shopping'}</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     );
   }
@@ -390,89 +411,181 @@ export default function CheckoutPage() {
             </div>
 
             {/* Step 2 */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs space-y-4 dark:bg-[#111827] dark:border-slate-800">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#059669] text-white font-extrabold text-xs flex items-center justify-center tabular-nums">2</span>
-                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight dark:text-slate-100">{t('checkout.step2Title')}</h2>
-                </div>
-                {hasPerishableItems && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-bold dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
-                    Fresh / Perishable Delivery · Immediate Express Recommended
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs space-y-2.5 dark:bg-[#111827] dark:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span className="w-5 h-5 rounded-full bg-[#059669] text-white font-bold text-[11px] flex items-center justify-center tabular-nums shrink-0">
+                    2
                   </span>
-                )}
+                  <h2 className="text-sm font-semibold text-slate-900 tracking-tight dark:text-slate-100">
+                    {t('checkout.step2Title')}
+                  </h2>
+                  {hasPerishableItems && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[10px] font-semibold dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
+                      Fresh Express Recommended
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDeliveryOption(
+                      deliveryOption === 'SCHEDULED_DELIVERY'
+                        ? (isOutsideExpressZone ? 'STANDARD_OFFICE' : 'EXPRESS_12_MINS')
+                        : 'SCHEDULED_DELIVERY'
+                    )
+                  }
+                  className={`inline-flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+                    deliveryOption === 'SCHEDULED_DELIVERY'
+                      ? 'text-emerald-700 dark:text-emerald-300 underline'
+                      : 'text-[#059669] dark:text-emerald-400 hover:underline'
+                  }`}
+                >
+                  <CalendarDays className="w-3.5 h-3.5" />
+                  <span>Schedule Delivery</span>
+                </button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
                   disabled={isOutsideExpressZone}
                   onClick={() => !isOutsideExpressZone && setDeliveryOption('EXPRESS_12_MINS')}
-                  className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 ${isOutsideExpressZone
-                    ? 'opacity-70 cursor-not-allowed bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'
-                    : deliveryOption === 'EXPRESS_12_MINS'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 cursor-pointer'
-                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 cursor-pointer'
-                    }`}
+                  className={`p-2.5 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
+                    isOutsideExpressZone
+                      ? 'opacity-70 cursor-not-allowed bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'
+                      : deliveryOption === 'EXPRESS_12_MINS'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 cursor-pointer'
+                        : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer'
+                  }`}
                 >
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isOutsideExpressZone ? 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300' : 'bg-emerald-600 text-white'}`}>
-                    <Clock className="w-5 h-5" />
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      isOutsideExpressZone
+                        ? 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300'
+                        : deliveryOption === 'EXPRESS_12_MINS'
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5" />
                   </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 dark:text-white">{t('checkout.instantTitle')}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-semibold leading-tight text-slate-900 dark:text-white">
+                        {t('checkout.instantTitle')}
+                      </span>
                       {!isOutsideExpressZone && (
-                        <span className="text-xs font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded">{t('checkout.fastestBadge')}</span>
+                        <span className="px-1.5 py-0.5 text-[9px] font-bold tracking-wide bg-emerald-600 text-white rounded leading-none">
+                          {t('checkout.fastestBadge')}
+                        </span>
                       )}
                     </div>
                     {isOutsideExpressZone ? (
-                      <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold mt-1 leading-relaxed">
-                        Instant delivery is unavailable ({maxDistanceKm.toFixed(1)} km &gt; {maxAllowedExpressKm} km)
+                      <p className="text-[11px] leading-snug text-amber-700 dark:text-amber-300 font-medium mt-0.5 truncate">
+                        Unavailable ({maxDistanceKm.toFixed(1)} km &gt; {maxAllowedExpressKm} km)
                       </p>
                     ) : (
-                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t('checkout.instantSub')}</p>
+                      <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                        {t('checkout.instantSub')}
+                      </p>
                     )}
                   </div>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setDeliveryOption('SCHEDULED_TODAY')}
-                  className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 cursor-pointer ${deliveryOption === 'SCHEDULED_TODAY'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
-                    : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
-                    }`}
+                  onClick={() => setDeliveryOption('STANDARD_OFFICE')}
+                  className={`p-2.5 rounded-xl border text-left transition-all flex items-start gap-2.5 cursor-pointer ${
+                    deliveryOption === 'STANDARD_OFFICE'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
+                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
                 >
-                  <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
-                    <Clock className="w-5 h-5" />
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      deliveryOption === 'STANDARD_OFFICE'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5" />
                   </div>
-                  <div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">{t('checkout.eveningTitle')}</span>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t('checkout.eveningSub')}</p>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold leading-tight text-slate-900 dark:text-white truncate">
+                      Standard Delivery (Office Time)
+                    </span>
+                    <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      Delivered between 10 AM – 5 PM today.
+                    </p>
                   </div>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setDeliveryOption('SCHEDULED_DELIVERY')}
-                  className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3 cursor-pointer ${deliveryOption === 'SCHEDULED_DELIVERY'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
-                    : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
-                    }`}
+                  onClick={() => setDeliveryOption('MORNING_SLOT')}
+                  className={`p-2.5 rounded-xl border text-left transition-all flex items-start gap-2.5 cursor-pointer ${
+                    deliveryOption === 'MORNING_SLOT'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
+                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
                 >
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${deliveryOption === 'SCHEDULED_DELIVERY' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
-                    <CalendarDays className="w-5 h-5" />
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      deliveryOption === 'MORNING_SLOT'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5" />
                   </div>
-                  <div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">Scheduled Delivery</span>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">Choose exact date &amp; time slot</p>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold leading-tight text-slate-900 dark:text-white truncate">
+                      Morning Slot (7 AM – 9 AM)
+                    </span>
+                    <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      Early morning doorstep delivery slot.
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDeliveryOption('SCHEDULED_TODAY')}
+                  className={`p-2.5 rounded-xl border text-left transition-all flex items-start gap-2.5 cursor-pointer ${
+                    deliveryOption === 'SCHEDULED_TODAY'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
+                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
+                >
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      deliveryOption === 'SCHEDULED_TODAY'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold leading-tight text-slate-900 dark:text-white truncate">
+                      {t('checkout.eveningTitle')}
+                    </span>
+                    <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      {t('checkout.eveningSub')}
+                    </p>
                   </div>
                 </button>
               </div>
 
               {deliveryOption === 'SCHEDULED_DELIVERY' && (
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div
+                  role="region"
+                  aria-label="Scheduled Delivery"
+                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                >
                   <div>
-                    <label htmlFor="checkout-scheduled-date" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                    <label htmlFor="checkout-scheduled-date" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
                       Delivery Date <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -481,19 +594,19 @@ export default function CheckoutPage() {
                       min={new Date().toISOString().split('T')[0]}
                       value={scheduledDate}
                       onChange={(e) => setScheduledDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#059669]"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#059669]"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="checkout-scheduled-slot" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                    <label htmlFor="checkout-scheduled-slot" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
                       Delivery Time Slot <span className="text-rose-500">*</span>
                     </label>
                     <select
                       id="checkout-scheduled-slot"
                       value={scheduledTimeSlot}
                       onChange={(e) => setScheduledTimeSlot(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#059669]"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#059669]"
                     >
                       {SCHEDULED_TIME_SLOTS.map((slot) => (
                         <option key={slot} value={slot}>
@@ -515,13 +628,15 @@ export default function CheckoutPage() {
                 </h2>
               </div>
               <div className="space-y-4">
-                {(cart.vendor_groups || []).map((group, idx) => {
+                {(cart.vendor_groups || [])
+                  .filter((group) => Array.isArray(group.items) && group.items.length > 0)
+                  .map((group, idx) => {
                   const firstProduct = group.items?.[0]?.product;
                   const groupDist = getDistanceToVendor(
                     firstProduct || (group.vendor ? { id: group.vendor.id, vendor: group.vendor } : '')
                   );
                   return (
-                  <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 dark:bg-slate-800/70 dark:border-slate-800">
+                  <div key={group?.vendor?.id || (group as any)?.vendor_id || idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 dark:bg-slate-800/70 dark:border-slate-800">
                     <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200 text-sm font-bold text-slate-800 dark:text-slate-200 dark:border-slate-800">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -586,7 +701,25 @@ export default function CheckoutPage() {
                                 )}
                               </div>
                             </div>
-                            <span className="font-extrabold text-slate-900 tabular-nums shrink-0 dark:text-slate-100">{formatPrice(item.total_price)}</span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="font-extrabold text-slate-900 tabular-nums dark:text-slate-100">
+                                {formatPrice(item.total_price)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveCheckoutItem(item.id)}
+                                disabled={removingItemId === item.id}
+                                aria-label="Remove item"
+                                title="Remove item"
+                                className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 p-1.5 rounded-lg transition cursor-pointer disabled:opacity-50"
+                              >
+                                {removingItemId === item.id ? (
+                                  <Loader2 className="w-4 h-4 animate-spin text-rose-600 dark:text-rose-400" />
+                                ) : (
+                                  <Trash2 className="w-4 h-4" />
+                                )}
+                              </button>
+                            </div>
                           </div>
                         );
                       })}
@@ -604,78 +737,99 @@ export default function CheckoutPage() {
                 <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight dark:text-slate-100">{t('checkout.step4Title')}</h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-3.5">
+                {/* Active Default: Cash on Delivery (COD) */}
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('CASH_ON_DELIVERY')}
-                  className={`p-4 rounded-2xl border text-left flex items-center gap-3 cursor-pointer ${paymentMethod === 'CASH_ON_DELIVERY' ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500' : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
-                    }`}
+                  aria-pressed={paymentMethod === 'CASH_ON_DELIVERY'}
+                  className="w-full p-4 rounded-2xl border border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/50 text-left flex items-center justify-between gap-3 cursor-pointer transition-colors"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                    <Banknote className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white block">{t('checkout.codTitle')}</span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300">{t('checkout.codSub')}</span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('ESEWA')}
-                  className={`p-4 rounded-2xl border text-left flex items-center justify-between gap-3 cursor-pointer ${
-                    paymentMethod === 'ESEWA'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
-                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-green-600 text-white flex items-center justify-center shrink-0 font-extrabold text-sm">eS</div>
-                    <div>
-                      <span className="text-sm font-bold text-slate-900 dark:text-white block">{t('checkout.esewaTitle')}</span>
-                      <span className="text-xs text-slate-600 dark:text-slate-300">{t('checkout.esewaSub')}</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                      <Banknote className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-sm font-bold text-slate-900 dark:text-white block">
+                        Cash on Delivery (COD)
+                      </span>
+                      <span className="text-xs text-slate-600 dark:text-slate-300 block">
+                        Pay with cash when your order arrives at your doorstep.
+                      </span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950/70 text-green-700 dark:text-green-300">
-                    eSewa v2
-                  </span>
+                  <CheckCircle2 className="w-5 h-5 text-[#059669] dark:text-emerald-400 shrink-0" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('KHALTI')}
-                  className={`p-4 rounded-2xl border text-left flex items-center justify-between gap-3 cursor-pointer ${
-                    paymentMethod === 'KHALTI'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500'
-                      : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-purple-700 text-white flex items-center justify-center shrink-0 font-extrabold text-sm">Kh</div>
-                    <div>
-                      <span className="text-sm font-bold text-slate-900 dark:text-white block">{t('checkout.khaltiTitle')}</span>
-                      <span className="text-xs text-slate-600 dark:text-slate-300">{t('checkout.khaltiSub')}</span>
-                    </div>
+                {/* Disabled Online Payment Options (Coming Soon) */}
+                <div className="pt-1 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5">
+                      <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                      <span>Online Payment (eSewa / Khalti / Fonepay)</span>
+                    </span>
+                    <span className="bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                      Coming Soon
+                    </span>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300">
-                    Khalti v2
-                  </span>
-                </button>
 
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('CARD')}
-                  className={`p-4 rounded-2xl border text-left flex items-center gap-3 cursor-pointer ${paymentMethod === 'CARD' ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500' : 'bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800'
-                    }`}
-                >
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-[#4F46E5] dark:text-indigo-300 flex items-center justify-center shrink-0">
-                    <CreditCard className="w-5 h-5" />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 text-left flex items-center justify-between gap-2 cursor-not-allowed opacity-65"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#60BB46] text-white flex items-center justify-center shrink-0 font-extrabold text-xs">
+                          eS
+                        </div>
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">eSewa</span>
+                      </div>
+                      <span className="bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">
+                        Coming Soon
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 text-left flex items-center justify-between gap-2 cursor-not-allowed opacity-65"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#5C2D91] text-white flex items-center justify-center shrink-0 font-extrabold text-xs">
+                          Kh
+                        </div>
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">Khalti</span>
+                      </div>
+                      <span className="bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">
+                        Coming Soon
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 text-left flex items-center justify-between gap-2 cursor-not-allowed opacity-65"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#E11D48] text-white flex items-center justify-center shrink-0 font-extrabold text-xs">
+                          Fp
+                        </div>
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">Fonepay</span>
+                      </div>
+                      <span className="bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0">
+                        Coming Soon
+                      </span>
+                    </button>
                   </div>
-                  <div>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white block">{t('checkout.cardTitle')}</span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300">{t('checkout.cardSub')}</span>
-                  </div>
-                </button>
+
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Digital wallet &amp; QR payments (eSewa, Khalti, Fonepay) will be available soon.
+                  </p>
+                </div>
               </div>
 
               <div className="pt-2 space-y-2">

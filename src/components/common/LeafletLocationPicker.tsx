@@ -11,6 +11,7 @@ interface LeafletLocationPickerProps {
   zones?: DeliveryZoneItem[];
   className?: string;
   zoom?: number;
+  focusZoom?: number;
   interactive?: boolean;
 }
 
@@ -115,6 +116,7 @@ export const LeafletLocationPicker: React.FC<LeafletLocationPickerProps> = ({
   zones = [],
   className = 'h-64 sm:h-80 w-full',
   zoom = 15,
+  focusZoom = 16,
   interactive = true,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -211,12 +213,12 @@ export const LeafletLocationPicker: React.FC<LeafletLocationPickerProps> = ({
 
     if (!isSame) {
       markerRef.current.setLatLng([valid.lat, valid.lng]);
-      mapRef.current.panTo([valid.lat, valid.lng], {
+      mapRef.current.flyTo([valid.lat, valid.lng], focusZoom, {
         animate: true,
-        duration: 0.6,
+        duration: 0.8,
       });
     }
-  }, [coords?.lat, coords?.lng]);
+  }, [coords?.lat, coords?.lng, focusZoom]);
 
   // Update nearby vendor markers
   useEffect(() => {

@@ -129,4 +129,29 @@ describe('OYOPASAL – Footer Contact Information & Product Carousel Enhancement
       'Must preserve Explore Maps action button'
     );
   });
+
+  it('5. Verifies authentic App Store badges, Payment Brand badges, and Social Brand SVG icons in Footer.tsx', () => {
+    const content = fs.readFileSync(footerPath, 'utf8');
+
+    // Store download badges
+    assert.ok(content.includes('GET IT ON') && content.includes('Google Play'));
+    assert.ok(content.includes('Download on the') && content.includes('App Store'));
+    assert.ok(content.includes('bg-[#0B1220]') && content.includes('h-11'));
+    assert.ok(content.includes('#4285F4') && content.includes('#34A853') && content.includes('#FBBC05') && content.includes('#EA4335'));
+
+    // Payment brand badges with equal height h-9
+    assert.ok(content.includes('h-9'));
+    assert.ok(content.includes('#60BB46') && content.includes('eSewa'));
+    assert.ok(content.includes('#5C2D91') && content.includes('Khalti'));
+    assert.ok(content.includes('#E11D48') && content.includes('Fonepay'));
+    assert.ok(content.includes('#D97706') && content.includes('Cash on Delivery'));
+    assert.ok(content.includes('#334155') && content.includes('Bank Transfer'));
+
+    // Social brand icons
+    assert.ok(content.includes('#1877F2') && content.includes('Facebook'));
+    assert.ok(content.includes('oyopasal-ig-grad') && content.includes('#E4405F') && content.includes('Instagram'));
+    assert.ok(content.includes('#FF0000') && content.includes('YouTube'));
+    assert.ok(content.includes('#25F4EE') && content.includes('#FE2C55') && content.includes('TikTok'));
+    assert.ok(content.includes('#7360F2') && content.includes('Viber'));
+  });
 });

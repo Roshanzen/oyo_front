@@ -119,20 +119,60 @@ export default function Footer() {
               <Smartphone className="w-4 h-4 text-[#059669] dark:text-emerald-400" />
               <span>Download Our App — Shop Anytime, Anywhere</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Official-style Google Play Badge */}
               <a
                 href="#google-play"
                 onClick={(e) => e.preventDefault()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-bold border border-slate-800 dark:border-slate-700 hover:bg-slate-800 transition-colors"
+                aria-label="Get it on Google Play"
+                className="inline-flex items-center gap-2.5 h-11 px-3.5 rounded-xl bg-[#0B1220] text-white border border-slate-800 dark:border-slate-700 shadow-sm hover:-translate-y-0.5 hover:bg-slate-900 hover:shadow-md transition-all duration-200"
               >
-                <span>Google Play</span>
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.443-1.186V3c0-.465.17-.886.443-1.186z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M17.245 8.548L13.793 12l-10.183-10.186c.385-.313.94-.378 1.473-.073l12.162 6.807z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M20.662 10.46c1.057.592 1.057 2.488 0 3.08l-3.417 1.912L13.793 12l3.452-3.452 3.417 1.912z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M13.793 12l3.452 3.452-12.162 6.807c-.533.305-1.088.24-1.473-.073L13.793 12z"
+                  />
+                </svg>
+                <div className="flex flex-col text-left leading-none">
+                  <span className="text-[9px] font-medium uppercase tracking-wider text-slate-300">
+                    GET IT ON
+                  </span>
+                  <span className="text-[13px] font-bold tracking-tight text-white mt-0.5">
+                    Google Play
+                  </span>
+                </div>
               </a>
+
+              {/* Official-style Apple App Store Badge */}
               <a
                 href="#app-store"
                 onClick={(e) => e.preventDefault()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-bold border border-slate-800 dark:border-slate-700 hover:bg-slate-800 transition-colors"
+                aria-label="Download on the App Store"
+                className="inline-flex items-center gap-2.5 h-11 px-3.5 rounded-xl bg-[#0B1220] text-white border border-slate-800 dark:border-slate-700 shadow-sm hover:-translate-y-0.5 hover:bg-slate-900 hover:shadow-md transition-all duration-200"
               >
-                <span>App Store</span>
+                <svg className="w-5 h-5 shrink-0 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+                </svg>
+                <div className="flex flex-col text-left leading-none">
+                  <span className="text-[9px] font-medium tracking-tight text-slate-300">
+                    Download on the
+                  </span>
+                  <span className="text-[13px] font-bold tracking-tight text-white mt-0.5">
+                    App Store
+                  </span>
+                </div>
               </a>
             </div>
           </div>
@@ -142,20 +182,78 @@ export default function Footer() {
               <ShieldCheck className="w-4 h-4 text-[#059669] dark:text-emerald-400" />
               <span>We Accept:</span>
             </span>
-            {[
-              { name: 'eSewa', cls: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' },
-              { name: 'Khalti', cls: 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800' },
-              { name: 'Fonepay', cls: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800' },
-              { name: 'Cash on Delivery', cls: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800' },
-              { name: 'Bank Transfer', cls: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700' },
-            ].map((method) => (
-              <span
-                key={method.name}
-                className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${method.cls}`}
-              >
-                {method.name}
+
+            {/* eSewa Official Brand Badge */}
+            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-white dark:bg-[#111827] border border-[#60BB46]/45 dark:border-[#60BB46]/50 shadow-2xs">
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="6" fill="#60BB46" />
+                <path
+                  d="M7.2 12.6c0-2.7 2.1-4.8 4.9-4.8 2.4 0 4.2 1.6 4.5 3.9H9.9c.3 1.3 1.3 2.1 2.7 2.1 1 0 1.9-.4 2.5-1l1.2 1.3c-.9 1-2.2 1.6-3.8 1.6-3 0-5.3-2-5.3-3.1zm7.2-1.8c-.3-1.1-1.2-1.8-2.4-1.8-1.2 0-2.1.7-2.4 1.8h4.8z"
+                  fill="#FFFFFF"
+                />
+                <path d="M15.8 5.2c1.4 0 2.5.9 2.8 2.2-1.4.2-2.6-.7-2.8-2.2z" fill="#D9F99D" />
+              </svg>
+              <span className="text-xs font-extrabold tracking-tight text-[#439A2B] dark:text-[#78D65E]">
+                eSewa
               </span>
-            ))}
+            </span>
+
+            {/* Khalti Official Brand Badge */}
+            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-white dark:bg-[#111827] border border-[#5C2D91]/35 dark:border-purple-500/45 shadow-2xs">
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="6" fill="#5C2D91" />
+                <path
+                  d="M7.5 6.5h2.4v4.6l4.4-4.6h3l-4.8 5.1L17.6 17.5h-3.1l-4-4.8-.6.6v4.2H7.5V6.5z"
+                  fill="#FFFFFF"
+                />
+              </svg>
+              <span className="text-xs font-extrabold tracking-tight text-[#5C2D91] dark:text-purple-300">
+                Khalti
+              </span>
+            </span>
+
+            {/* Fonepay Official Brand Badge */}
+            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-white dark:bg-[#111827] border border-[#E11D48]/35 dark:border-rose-500/45 shadow-2xs">
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="6" fill="#E11D48" />
+                <path
+                  d="M14.2 6.8c2.2.7 3.8 2.8 3.8 5.2s-1.6 4.5-3.8 5.2v-1.9c1.2-.6 2-1.9 2-3.3s-.8-2.7-2-3.3V6.8z"
+                  fill="#FFE4E6"
+                />
+                <path
+                  d="M7.5 7.5h5.2v2.1H9.8v1.6h2.4v2H9.8v3.3H7.5v-9z"
+                  fill="#FFFFFF"
+                />
+              </svg>
+              <span className="text-xs font-extrabold tracking-tight text-[#D32F2F] dark:text-rose-400">
+                Fonepay
+              </span>
+            </span>
+
+            {/* Cash on Delivery Badge */}
+            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300/70 dark:border-amber-700/60 shadow-2xs">
+              <svg className="w-4 h-4 shrink-0 text-[#D97706] dark:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="2.5" />
+                <circle cx="12" cy="12" r="2.5" />
+                <path d="M6 12h.01M18 12h.01" />
+              </svg>
+              <span className="text-[11px] font-bold text-amber-900 dark:text-amber-200 whitespace-nowrap">
+                Cash on Delivery
+              </span>
+            </span>
+
+            {/* Bank Transfer Badge */}
+            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-300/80 dark:border-slate-700 shadow-2xs">
+              <svg className="w-4 h-4 shrink-0 text-[#334155] dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 10h18" />
+                <path d="M12 3L3 8v2h18V8l-9-5z" />
+                <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
+                <path d="M3 20h18" />
+              </svg>
+              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                Bank Transfer
+              </span>
+            </span>
           </div>
         </div>
 
@@ -193,17 +291,102 @@ export default function Footer() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {['Facebook', 'Instagram', 'YouTube', 'TikTok', 'Viber'].map((network) => (
-                <a
-                  key={network}
-                  href={`#${network.toLowerCase()}`}
-                  onClick={(e) => e.preventDefault()}
-                  aria-label={network}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-[#059669] dark:hover:text-emerald-400 transition-colors"
-                >
-                  {network}
-                </a>
-              ))}
+              <a
+                href="#facebook"
+                onClick={(e) => e.preventDefault()}
+                aria-label="Facebook"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:-translate-y-0.5 hover:border-[#1877F2]/50 hover:bg-[#1877F2]/5 hover:text-[#1877F2] dark:hover:text-[#60A5FA] transition-all duration-150"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" fill="#1877F2" />
+                  <path
+                    d="M15.1 12.7l.4-2.4h-2.3V8.7c0-.7.3-1.3 1.4-1.3h1.1V5.3s-1-.2-1.9-.2c-1.9 0-3.2 1.2-3.2 3.3v1.9H8.5v2.4h2.1v5.8c.4.1.9.1 1.4.1.5 0 .9 0 1.4-.1v-5.8h1.7z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
+                <span>Facebook</span>
+              </a>
+
+              <a
+                href="#instagram"
+                onClick={(e) => e.preventDefault()}
+                aria-label="Instagram"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:-translate-y-0.5 hover:border-[#E4405F]/50 hover:bg-[#E4405F]/5 hover:text-[#E4405F] dark:hover:text-pink-400 transition-all duration-150"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="oyopasal-ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#F58529" />
+                      <stop offset="50%" stopColor="#E4405F" />
+                      <stop offset="100%" stopColor="#8134AF" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#oyopasal-ig-grad)" />
+                  <circle cx="12" cy="12" r="4.2" fill="none" stroke="#FFFFFF" strokeWidth="1.9" />
+                  <circle cx="17.2" cy="6.8" r="1.2" fill="#FFFFFF" />
+                </svg>
+                <span>Instagram</span>
+              </a>
+
+              <a
+                href="#youtube"
+                onClick={(e) => e.preventDefault()}
+                aria-label="YouTube"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:-translate-y-0.5 hover:border-[#FF0000]/50 hover:bg-[#FF0000]/5 hover:text-[#FF0000] dark:hover:text-red-400 transition-all duration-150"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M21.8 8.001a2.75 2.75 0 0 0-1.94-1.948C18.14 5.6 12 5.6 12 5.6s-6.14 0-7.86.453A2.75 2.75 0 0 0 2.2 8.001C1.75 9.73 1.75 12 1.75 12s0 2.27.45 3.999a2.75 2.75 0 0 0 1.94 1.948C5.86 18.4 12 18.4 12 18.4s6.14 0 7.86-.453a2.75 2.75 0 0 0 1.94-1.948C22.25 14.27 22.25 12 22.25 12s0-2.27-.45-3.999z"
+                    fill="#FF0000"
+                  />
+                  <path d="M10 15.1V8.9l5.2 3.1-5.2 3.1z" fill="#FFFFFF" />
+                </svg>
+                <span>YouTube</span>
+              </a>
+
+              <a
+                href="#tiktok"
+                onClick={(e) => e.preventDefault()}
+                aria-label="TikTok"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/80 transition-all duration-150"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M15.8 3.2c.6 1.6 1.8 2.8 3.4 3.2v2.4c-1.3-.1-2.5-.5-3.4-1.2v6.1a5.3 5.3 0 1 1-4.6-5.2v2.5a2.8 2.8 0 1 0 2.1 2.7V3.2h2.5z"
+                    fill="#25F4EE"
+                    transform="translate(-0.7, -0.5)"
+                  />
+                  <path
+                    d="M15.8 3.2c.6 1.6 1.8 2.8 3.4 3.2v2.4c-1.3-.1-2.5-.5-3.4-1.2v6.1a5.3 5.3 0 1 1-4.6-5.2v2.5a2.8 2.8 0 1 0 2.1 2.7V3.2h2.5z"
+                    fill="#FE2C55"
+                    transform="translate(0.7, 0.5)"
+                  />
+                  <path
+                    d="M15.8 3.2c.6 1.6 1.8 2.8 3.4 3.2v2.4c-1.3-.1-2.5-.5-3.4-1.2v6.1a5.3 5.3 0 1 1-4.6-5.2v2.5a2.8 2.8 0 1 0 2.1 2.7V3.2h2.5z"
+                    className="fill-slate-900 dark:fill-white"
+                  />
+                </svg>
+                <span>TikTok</span>
+              </a>
+
+              <a
+                href="#viber"
+                onClick={(e) => e.preventDefault()}
+                aria-label="Viber"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:-translate-y-0.5 hover:border-[#7360F2]/50 hover:bg-[#7360F2]/5 hover:text-[#7360F2] dark:hover:text-violet-400 transition-all duration-150"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 2.5c-5.4 0-9.2 3.4-9.2 8.2 0 2.7 1.2 4.9 3.2 6.3v3.3l3.1-1.7c.9.2 1.9.3 2.9.3 5.4 0 9.2-3.4 9.2-8.2S17.4 2.5 12 2.5z"
+                    fill="#7360F2"
+                  />
+                  <path
+                    d="M15.7 14.3c-.4.4-1.1.8-1.7.7-1.6-.2-3.7-1.5-4.9-3.1-.8-1-1.4-2.2-1.5-3.2 0-.6.4-1.2.9-1.5.3-.2.7-.2 1 .1l1.1 1.4c.2.3.2.7 0 .9l-.5.5c.4.8 1.2 1.7 2 2.1l.6-.5c.2-.2.6-.2.9 0l1.4 1.1c.3.3.4.8.1 1.2l.6.3z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
+                <span>Viber</span>
+              </a>
             </div>
           </div>
 

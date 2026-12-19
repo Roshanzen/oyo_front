@@ -17,20 +17,24 @@ import {
 
 export function useCheckout() {
   const navigate = useNavigate();
-  const { cart, applyCoupon, removeCoupon, refreshCart, setCartDrawerOpen } = useCartContext();
+  const { cart, applyCoupon, removeCoupon, removeCartItem, refreshCart, setCartDrawerOpen } = useCartContext();
   const { user, setUserDirect, setLoginModalOpen } = useAuthContext();
   const { currentAddress, customerCoordinates, setLocationModalOpen, vendors } = useLocationContext();
   const { showToast } = useToastContext();
   const { language } = useLanguageContext();
 
-  const [deliveryOption, setDeliveryOption] = useState<'EXPRESS_12_MINS' | 'SCHEDULED_TODAY' | 'SCHEDULED_DELIVERY'>('EXPRESS_12_MINS');
+  const [deliveryOption, setDeliveryOption] = useState<'EXPRESS_12_MINS' | 'STANDARD_OFFICE' | 'MORNING_SLOT' | 'SCHEDULED_TODAY' | 'SCHEDULED_DELIVERY'>('EXPRESS_12_MINS');
   const [scheduledDate, setScheduledDate] = useState<string>(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
   const [scheduledTimeSlot, setScheduledTimeSlot] = useState<string>('10:00 AM - 12:00 PM');
   const [alternatePhone, setAlternatePhone] = useState<string>('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH_ON_DELIVERY');
+  const [paymentMethod, setPaymentMethodState] = useState<PaymentMethod>('CASH_ON_DELIVERY');
+  const setPaymentMethod = useCallback((_next: PaymentMethod) => {
+    // Only Cash on Delivery is enabled while online payment wallets are Coming Soon
+    setPaymentMethodState('CASH_ON_DELIVERY');
+  }, []);
   const [orderNotes, setOrderNotes] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
@@ -330,7 +334,7 @@ export function useCheckout() {
         delivery_phone: normalizedPhone,
         ...(normalizedAltPhone ? { alternate_phone: normalizedAltPhone } : {}),
         phone_number: normalizedPhone,
-        payment_method: paymentMethod,
+        payment_method: paymentMethod === 'CASH_ON_DELIVERY' ? 'cod' : paymentMethod,
         delivery_option: deliveryOption,
         ...(deliveryOption === 'SCHEDULED_DELIVERY'
           ? { scheduled_date: scheduledDate, scheduled_time_slot: scheduledTimeSlot }
@@ -527,6 +531,7 @@ export function useCheckout() {
     paymentChallenge,
     handleApplyCoupon,
     removeCoupon,
+    removeCartItem,
     handlePlaceOrder,
     handleVerifyGateway,
     handleCancelGateway,

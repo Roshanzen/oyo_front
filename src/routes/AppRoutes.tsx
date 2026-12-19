@@ -28,6 +28,7 @@ const VendorActivationPage = lazy(() => import('../pages/seller/VendorActivation
 const CustomerPrivacyPolicyPage = lazy(() => import('../pages/legal/CustomerPrivacyPolicyPage'));
 const VendorPrivacyPolicyPage = lazy(() => import('../pages/legal/VendorPrivacyPolicyPage'));
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
 
 const STOREFRONT_ALLOWED_ROLES = [
   'CUSTOMER',
@@ -92,6 +93,8 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signin" element={<LoginPage />} />
         <Route path="/register" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/reset-password/:uidb64/:token" element={<ResetPasswordPage />} />
         <Route path="/admin" element={<AdminPortalPage />} />
         <Route path="/admin/fleet" element={<AdminFleetConsolePage />} />
         <Route path="/admin/delivery" element={<AdminFleetConsolePage />} />
