@@ -65,7 +65,7 @@ import path from 'node:path';
       assert.ok(conciergeContent.includes('h-16 sm:h-20'));
     });
 
-    test('OyoPasal AI Badge 5: Suggested quick actions and welcome message are customer-oriented', () => {
+    test('OyoPasal AI Badge 5: Sleek quick-action pills and natural human greeting copy', () => {
       const conciergeContent = fs.readFileSync(
         path.resolve(process.cwd(), 'src/components/layout/ChatConcierge.tsx'),
         'utf-8'
@@ -75,15 +75,19 @@ import path from 'node:path';
         'utf-8'
       );
 
-      // Suggested actions
-      assert.ok(conciergeContent.includes('Find Products'));
-      assert.ok(conciergeContent.includes('Track My Order'));
-      assert.ok(conciergeContent.includes('Find Stores'));
-      assert.ok(conciergeContent.includes('Shopping Assistance'));
+      // Sleek 3-pill quick actions
+      assert.ok(conciergeContent.includes('Nearby deals'));
+      assert.ok(conciergeContent.includes('Track my order'));
+      assert.ok(conciergeContent.includes('Browse stores'));
+      assert.equal(conciergeContent.includes('Find Products'), false);
+      assert.equal(conciergeContent.includes('Shopping Assistance'), false);
 
-      // Welcome message
+      // Human welcome message and clean input placeholder
       assert.ok(
-        translationsContent.includes("Namaste! Welcome to OyoPasal. I'm your AI shopping assistant. How can I help you today?")
+        translationsContent.includes('Namaste! Looking for something specific today, or want to check nearby stores in {area}?')
+      );
+      assert.ok(
+        translationsContent.includes('Ask about products, stores, or orders...')
       );
     });
 
@@ -117,24 +121,33 @@ import path from 'node:path';
       }
     });
 
-    test('OyoPasal AI Badge 7: Chat drawer header matches emerald reference and footer caption is removed', () => {
+    test('OyoPasal AI Badge 7: Chat drawer header matches OyoPasal Assistant design and removes debug/caption clutter', () => {
       const conciergeContent = fs.readFileSync(
         path.resolve(process.cwd(), 'src/components/layout/ChatConcierge.tsx'),
         'utf-8'
       );
 
-      // Verify header matches required emerald-to-forest styling
+      // Verify header matches required emerald-to-slate styling
       assert.ok(
-        conciergeContent.includes('#065F46') && conciergeContent.includes('#064E3B'),
-        'Header must feature emerald-to-forest linear gradient (#065F46 to #064E3B)'
+        conciergeContent.includes('from-emerald-950/80 to-slate-900'),
+        'Header must feature emerald-to-slate dark gradient'
       );
       assert.ok(
-        conciergeContent.includes('rounded-t-[24px]'),
-        'Header must feature rounded top corners of 24px'
+        conciergeContent.includes('rounded-[24px]'),
+        'Drawer must feature 24px rounded corners'
       );
       assert.ok(
-        conciergeContent.includes('Ai Assistant'),
-        'Header title must be "Ai Assistant"'
+        conciergeContent.includes('OyoPasal Assistant'),
+        'Header title must be "OyoPasal Assistant"'
+      );
+      assert.ok(
+        conciergeContent.includes('Active'),
+        'Header status must show "Active"'
+      );
+      assert.equal(
+        conciergeContent.includes('border-dashed'),
+        false,
+        'Widget must not include border-dashed debug borders'
       );
 
       // Verify bottom caption bar is completely removed from footer

@@ -187,8 +187,18 @@ test('Homepage section headers remove circular header arrows and flush-align act
   assert.ok(
     productSection.includes('flex items-center justify-between w-full gap-4 mb-4') &&
       categorySection.includes('flex items-center justify-between w-full gap-4 mb-4') &&
-      homePage.includes('flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between w-full mb-4 sm:mb-5'),
-    'Section headers must align actions right and stack Nearby Stores cleanly on mobile'
+      homePage.includes('flex flex-wrap items-center justify-between gap-3 w-full mb-4'),
+    'Section headers must align actions right cleanly'
+  );
+  assert.equal(
+    homePage.includes("t('home.hyperlocalBadge')"),
+    false,
+    'Nearby Stores header must not display the Hyperlocal Fulfillment badge'
+  );
+  assert.equal(
+    homePage.includes("t('home.nearbyVendorsSub')"),
+    false,
+    'Nearby Stores header must not display the subtitle paragraph'
   );
 });
 

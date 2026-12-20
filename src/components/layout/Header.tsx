@@ -4,12 +4,14 @@ import {
   ChevronDown,
   ChevronRight,
   Heart,
+  LogIn,
   MapPin,
   Menu,
   Percent,
   ShoppingBag,
   Store,
   User,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -224,40 +226,74 @@ export default function Header() {
             {sellerHoverOpen && (
               <div
                 data-testid="seller-flip-hover-card"
-                className="absolute right-0 top-full mt-2 w-80 rounded-2xl bg-white dark:bg-[#0F172A] border border-emerald-200 dark:border-emerald-800/80 shadow-2xl p-4 z-50 space-y-3"
+                className="absolute right-0 top-full mt-2 z-50 w-[330px] sm:w-[350px] max-w-[calc(100vw-2rem)] before:content-[''] before:absolute before:-top-2 before:inset-x-0 before:h-2 rounded-xl border border-slate-700/80 bg-[#0B1D3A]/98 backdrop-blur-md shadow-2xl p-4 text-left"
               >
-                <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-[#059669] dark:text-emerald-400 text-[10px] font-bold">
-                    <Store className="w-3 h-3" />
-                    <span>OYO PASAL PARTNER</span>
+                {/* Header Row */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 shrink-0 flex items-center justify-center">
+                      <Store className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold tracking-wide text-white leading-tight">
+                        OYO PASAL
+                      </div>
+                      <div className="text-[10px] tracking-wider text-slate-400 uppercase mt-0.5 leading-tight">
+                        SELLER &amp; PARTNER PORTAL
+                      </div>
+                    </div>
+                  </div>
+                  <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                    Partner Zone
                   </span>
-                  <h4 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-snug">
-                    Seller Portal Login &amp; Partner Store Access
-                  </h4>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Sign in to your Seller Dashboard to manage inventory, variations, live orders, and earnings.
-                  </p>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
+                {/* Hero Copy */}
+                <h4 className="text-base font-bold text-white leading-snug mt-3">
+                  Grow Your Business With OYO PASAL
+                </h4>
+                <p className="text-xs text-slate-300 leading-relaxed mt-1 line-clamp-2">
+                  Join Nepal&apos;s growing marketplace to sell products and manage your store online.
+                </p>
+
+                {/* Action Cards */}
+                <div className="grid grid-cols-2 gap-2.5 mt-3.5">
                   <button
                     type="button"
                     onClick={() => {
                       setSellerHoverOpen(false);
                       setBecomeSellerModalOpen(true);
                     }}
-                    className="flex-1 py-2 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold cursor-pointer transition-colors"
+                    className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 p-3 rounded-lg text-left transition-colors cursor-pointer flex flex-col gap-1.5"
                   >
-                    Seller Login
+                    <LogIn className="w-4 h-4 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold leading-snug">Seller Login</div>
+                      <div className="text-[11px] leading-tight opacity-85 mt-0.5">
+                        Access your store
+                      </div>
+                    </div>
                   </button>
+
                   <Link
                     to="/seller/apply"
                     onClick={() => setSellerHoverOpen(false)}
-                    className="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    className="bg-slate-900/70 hover:bg-slate-800 border border-slate-700 text-white p-3 rounded-lg text-left transition-colors flex flex-col gap-1.5"
                   >
-                    Apply Now
+                    <UserPlus className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold leading-snug">Apply Now</div>
+                      <div className="text-[11px] text-slate-400 leading-tight mt-0.5">
+                        Start selling today
+                      </div>
+                    </div>
                   </Link>
                 </div>
+
+                {/* Footer Caption */}
+                <p className="text-[10px] text-slate-400 text-center mt-3 pt-2.5 border-t border-slate-800/80">
+                  Your Business. Your Store. Our Marketplace.
+                </p>
               </div>
             )}
           </div>

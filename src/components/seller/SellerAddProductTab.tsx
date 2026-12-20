@@ -269,18 +269,16 @@ export default function SellerAddProductTab({
         : [''];
 
     const newRows: FormVariantItem[] = [];
-    let idxCounter = 1;
     colors.forEach((c) => {
       sizes.forEach((s) => {
         weights.forEach((w) => {
           extraVals.forEach((ev) => {
-            const skuBase = productSku?.trim() || 'VAR';
             const attrs: Record<string, string> = {};
             if (customAttrName.trim() && ev) {
               attrs[customAttrName.trim()] = ev;
             }
             newRows.push({
-              sku: `${skuBase}-V${idxCounter++}`,
+              sku: '',
               color: c.name || undefined,
               color_code: c.code || undefined,
               size: s || undefined,
@@ -828,7 +826,7 @@ export default function SellerAddProductTab({
                           setVariantsList?.((prev) => [
                             ...(Array.isArray(prev) ? prev : []),
                             {
-                              sku: `${productSku?.trim() || 'VAR'}-V${(prev?.length || 0) + 1}`,
+                              sku: '',
                               color: '',
                               size: '',
                               weight: '',
@@ -888,7 +886,8 @@ export default function SellerAddProductTab({
                                   type="text"
                                   value={row.sku ?? ''}
                                   onChange={(e) => updateVariantRow(idx, { sku: e.target.value })}
-                                  className="w-24 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-slate-900 font-mono text-[11px] focus:outline-none focus:border-emerald-500"
+                                  placeholder="Auto if blank"
+                                  className="w-28 px-2 py-1 rounded bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 font-mono text-[11px] focus:outline-none focus:border-emerald-500"
                                 />
                               </td>
                               <td className="p-2.5">

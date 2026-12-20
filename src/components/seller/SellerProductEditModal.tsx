@@ -170,9 +170,9 @@ export default function SellerProductEditModal({
 
       const normalizedVariants =
         productType === 'VARIABLE' && editVariants.length > 0
-          ? editVariants.map((v, idx) => ({
+          ? editVariants.map((v) => ({
               ...(v.id ? { id: v.id } : {}),
-              sku: v.sku.trim() || `${sku.trim() || product.base_sku || 'SKU'}-V${idx + 1}`,
+              sku: v.sku.trim(),
               color: v.color?.trim() || undefined,
               size: v.size?.trim() || undefined,
               weight: v.weight?.trim() || undefined,
@@ -494,7 +494,7 @@ export default function SellerProductEditModal({
                       setEditVariants((prev) => [
                         ...prev,
                         {
-                          sku: `${sku || product.base_sku || 'SKU'}-V${prev.length + 1}`,
+                          sku: '',
                           color: '',
                           size: '',
                           weight: '',

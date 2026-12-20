@@ -55,24 +55,22 @@ function AppShell() {
           : 'bg-[#F8FAFC] text-slate-900 dark:bg-slate-800/70 dark:text-slate-100'
       } w-full min-h-screen flex flex-col font-sans antialiased transition-colors duration-200`}
     >
-      {/* Sticky Upper Header + Non-Sticky Lower Category Strip (hidden on /admin and /seller) */}
+      {/* Single Sticky Upper Header + Category Strip Shell (hidden on /admin and /seller) */}
       {!hideStorefrontHeader && (
-        <>
-          <div
-            className={`sticky top-0 z-50 w-full backdrop-blur-md border-b shadow-xs transition-colors duration-200 ${
-              !isPortalRoute
-                ? 'bg-white/95 dark:bg-[#0F172A]/95 border-slate-200/80 dark:border-slate-800'
-                : 'bg-white/95 border-slate-200/80 dark:bg-[#0F172A]/95 dark:border-slate-800'
-            }`}
-          >
-            <Header />
-          </div>
+        <div
+          className={`sticky top-0 z-50 w-full backdrop-blur-md border-b shadow-xs transition-colors duration-200 ${
+            !isPortalRoute
+              ? 'bg-white/95 dark:bg-[#0B1220]/95 border-slate-200/80 dark:border-slate-800'
+              : 'bg-white/95 border-slate-200/80 dark:bg-[#0B1220]/95 dark:border-slate-800'
+          }`}
+        >
+          <Header />
           {!isPortalRoute && (
             <ErrorBoundary fallbackTitle="Category navigation unavailable">
               <CategoryBar />
             </ErrorBoundary>
           )}
-        </>
+        </div>
       )}
 
       <main className={hideStorefrontHeader ? 'flex-1 w-full' : 'flex-1 w-full pt-2'}>

@@ -1,17 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  ArrowUpRight,
-  Bot,
   ChevronDown,
   ExternalLink,
   MapPin,
   Navigation,
+  Package,
   RefreshCw,
   Send,
-  ShoppingBag,
   Sparkles,
   Store,
+  Tag,
   User,
   X,
 } from 'lucide-react';
@@ -28,7 +27,7 @@ function renderInlineMarkdown(text: string, isUser: boolean): React.ReactNode[] 
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className={isUser ? 'font-bold text-white' : 'font-bold text-slate-900 dark:text-white'}>
+        <strong key={idx} className="font-bold text-white">
           {part.slice(2, -2)}
         </strong>
       );
@@ -40,7 +39,7 @@ function renderInlineMarkdown(text: string, isUser: boolean): React.ReactNode[] 
           className={
             isUser
               ? 'px-1 py-0.5 rounded bg-white/15 font-mono text-xs'
-              : 'px-1 py-0.5 rounded bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-emerald-300 font-mono text-xs'
+              : 'px-1 py-0.5 rounded bg-slate-900/90 text-emerald-300 font-mono text-xs'
           }
         >
           {part.slice(1, -1)}
@@ -100,22 +99,18 @@ function renderFormattedMessage(content: string, isUser: boolean): React.ReactNo
   return <div className="space-y-0.5 text-sm leading-relaxed">{blocks}</div>;
 }
 
-const DEFAULT_SUGGESTIONS_BY_LANG = {
+const QUICK_ACTION_PILLS = {
   en: [
-    '🔍 Find Products',
-    '📦 Track My Order',
-    '🏪 Find Stores',
-    '🛒 Shopping Assistance',
-    '⚡ Order cheapest fresh milk & avocados delivered now',
+    { key: 'deals', label: 'Nearby deals', query: 'Nearby deals' },
+    { key: 'track', label: 'Track my order', query: 'Track my order' },
+    { key: 'stores', label: 'Browse stores', query: 'Browse nearby stores' },
   ],
   ne: [
-    '🔍 सामान खोज्नुहोस्',
-    '📦 मेरो अर्डर ट्र्याक गर्नुहोस्',
-    '🏪 नजिकका पसल खोज्नुहोस्',
-    '🛒 किनमेल सहायता',
-    '⚡ सस्तो ताजा दूध र एभोकाडो अहिले नै अर्डर गर्नुहोस्',
+    { key: 'deals', label: 'नजिकका डिलहरू', query: 'नजिकका डिलहरू' },
+    { key: 'track', label: 'मेरो अर्डर ट्र्याक गर्नुहोस्', query: 'मेरो अर्डर ट्र्याक गर्नुहोस्' },
+    { key: 'stores', label: 'पसलहरू हेर्नुहोस्', query: 'नजिकका पसलहरू देखाउनुहोस्' },
   ],
-};
+} as const;
 
 class ChatErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode }) {
@@ -210,7 +205,7 @@ const ChatConciergeInner: React.FC = () => {
     loading,
   ]);
 
-  const suggestions = DEFAULT_SUGGESTIONS_BY_LANG[language] || DEFAULT_SUGGESTIONS_BY_LANG.en;
+  const quickActions = QUICK_ACTION_PILLS[language] || QUICK_ACTION_PILLS.en;
 
   return (
     <>
@@ -260,81 +255,58 @@ const ChatConciergeInner: React.FC = () => {
               <div
                 data-testid="chat-concierge-drawer"
                 role="dialog"
-                aria-label="Ai Assistant"
+                aria-label="OyoPasal Assistant"
                 className={`fixed z-[52] ${isMinimized
                     ? `${hasFloatingBasket ? 'bottom-36 md:bottom-6' : 'bottom-20 md:bottom-6'} right-4 sm:right-5 w-80`
-                    : 'bottom-4 sm:bottom-6 right-3 sm:right-6 w-[calc(100vw-24px)] sm:w-[480px] md:w-[500px] max-w-[520px] h-[min(650px,90vh)]'
-                  } bg-white rounded-[24px] shadow-2xl border border-emerald-200 flex flex-col overflow-hidden opacity-100 dark:bg-[#111827] dark:border-emerald-800/70`}
+                    : 'bottom-4 sm:bottom-6 right-3 sm:right-6 w-[calc(100vw-24px)] sm:w-[460px] md:w-[480px] max-w-[500px] h-[min(640px,90vh)]'
+                  } bg-slate-950 text-slate-100 rounded-[24px] shadow-2xl border border-slate-800 flex flex-col overflow-hidden opacity-100`}
               >
-                {/* Redesigned Emerald-to-Forest Gradient Header */}
-                <div
-                  className="relative rounded-t-[24px] text-white p-3.5 sm:p-4 md:py-[20px] md:px-[24px] flex items-center justify-between select-none shadow-sm overflow-hidden"
-                  style={{ background: 'linear-gradient(90deg, #065F46 0%, #064E3B 100%)' }}
-                >
-                  {/* Subtle matte texture / curved background accents */}
-                  <div className="absolute inset-0 pointer-events-none opacity-10 overflow-hidden">
-                    <svg className="w-full h-full" viewBox="0 0 500 100" fill="none" preserveAspectRatio="none">
-                      <path d="M0,80 C150,120 350,0 500,40 L500,0 L0,0 Z" fill="white" />
-                      <circle cx="430" cy="15" r="75" fill="white" />
-                    </svg>
-                  </div>
-
-                  {/* Left Side: 56x56 Mascot Container + Ai Assistant ✨ + Mint-green Online Indicator */}
-                  <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 relative z-10">
-                    <div className="w-11 h-11 sm:w-13 sm:h-13 md:w-[56px] md:h-[56px] rounded-2xl overflow-hidden ring-1.5 ring-emerald-400/40 border border-white/20 shrink-0 bg-[#043E30]/70 shadow-inner flex items-center justify-center p-0.5">
-                      <img
-                        src="/assets/images/oyopasal_ai_robot_avatar.png"
-                        alt="OyoPasal AI Robot Mascot"
-                        className="w-full h-full object-cover select-none"
-                      />
+                {/* OyoPasal Assistant Header */}
+                <div className="bg-gradient-to-b from-emerald-950/80 to-slate-900 border-b border-slate-800 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between select-none shrink-0">
+                  {/* Left Side: Green Storefront Badge + OyoPasal Assistant + Active Status */}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-950/90 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 shadow-xs">
+                      <Store className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-display font-extrabold text-xl sm:text-2xl md:text-[27px] leading-tight text-white flex items-center gap-1.5 truncate">
-                        <span>Ai Assistant</span>
-                        <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#FACC15] fill-[#FACC15] shrink-0" />
+                      <h3 className="text-base font-semibold text-white truncate">
+                        OyoPasal Assistant
                       </h3>
-                      {/* Small mint-green online status indicator underneath the title */}
-                      <div className="flex items-center gap-1.5 mt-0.5 sm:mt-1">
-                        <span className="relative flex h-2 w-2 shrink-0">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-xs" />
-                        </span>
-                        <span className="text-[11px] sm:text-xs font-semibold text-emerald-800 tracking-wide dark:text-emerald-300">
-                          Online
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+                        <span className="text-xs text-emerald-400 font-medium">
+                          Active
                         </span>
                       </div>
                     </div>
                   </div>
 
                   {/* Right Side Controls: Refresh, Collapse, Close */}
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 relative z-10">
-                    {/* 1. Refresh: White outline refresh icon to start a new chat */}
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={handleClearHistory}
                       title="New chat"
                       aria-label="New chat"
-                      className="p-1.5 sm:p-2 text-white/90 hover:text-white hover:bg-white/15 rounded-full transition-colors cursor-pointer"
+                      className="p-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
                     >
-                      <RefreshCw className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white stroke-[2]" />
+                      <RefreshCw className="w-4 h-4" />
                     </button>
 
-                    {/* 2. Collapse: White downward chevron to minimize the drawer */}
                     <button
                       type="button"
                       onClick={() => setIsMinimized(!isMinimized)}
                       title={isMinimized ? 'Expand' : 'Collapse'}
                       aria-label={isMinimized ? 'Expand' : 'Collapse'}
-                      className="p-1.5 sm:p-2 text-white/90 hover:text-white hover:bg-white/15 rounded-full transition-colors cursor-pointer"
+                      className="p-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
                     >
                       <ChevronDown
-                        className={`w-5 h-5 text-white transition-transform duration-200 ${
+                        className={`w-4 h-4 transition-transform duration-200 ${
                           isMinimized ? 'rotate-180' : ''
                         }`}
                       />
                     </button>
 
-                    {/* 3. Close: White X icon to close the assistant panel */}
                     <button
                       type="button"
                       onClick={() => {
@@ -343,59 +315,58 @@ const ChatConciergeInner: React.FC = () => {
                       }}
                       title="Close assistant"
                       aria-label="Close assistant"
-                      className="p-1.5 sm:p-2 text-white/90 hover:text-white hover:bg-white/15 rounded-full transition-colors cursor-pointer"
+                      className="p-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
                     >
-                      <X className="w-5 h-5 text-white" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
                 {!isMinimized && (
                   <>
-                    <div className="px-3.5 py-2 bg-emerald-50/90 border-b border-emerald-200/70 flex items-center justify-between gap-2 text-xs dark:bg-emerald-950/60 dark:border-emerald-800/70">
+                    {/* Slim Delivery Location Bar */}
+                    <div className="px-4 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 text-xs shrink-0">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <Navigation className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span className="text-slate-600 shrink-0 dark:text-slate-400">
+                        <Navigation className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span className="text-slate-400 shrink-0">
                           {language === 'ne' ? 'डेलिभरी स्थान:' : 'Delivering to:'}
                         </span>
-                        <span className="font-bold text-slate-900 truncate dark:text-slate-100">{assignedLocationLabel}</span>
+                        <span className="font-medium text-slate-100 truncate">
+                          {assignedLocationLabel}
+                        </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setLocationModalOpen(true)}
-                        className="text-emerald-700 hover:underline font-bold shrink-0 cursor-pointer dark:text-emerald-400"
+                        className="text-emerald-400 hover:text-emerald-300 hover:underline font-semibold shrink-0 cursor-pointer"
                       >
                         {language === 'ne' ? 'परिवर्तन' : 'Change'}
                       </button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-3.5 space-y-4 bg-slate-50/70 text-slate-800 text-sm dark:bg-slate-800/70 dark:text-slate-200">
+                    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-950 text-slate-100 text-sm">
                       {messages.map((msg) => (
                         <div
                           key={msg.id}
-                          className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                          className={`flex gap-2.5 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                         >
                           {msg.role === 'assistant' && (
-                            <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 mt-0.5 ring-1 ring-amber-400/60 border border-emerald-400/40 shadow-xs bg-emerald-50 dark:bg-emerald-950/60">
-                              <img
-                                src="/assets/images/oyopasal_ai_robot_avatar.png"
-                                alt="OyoPasal AI"
-                                className="w-full h-full object-cover"
-                              />
+                            <div className="w-7 h-7 rounded-lg bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+                              <Store className="w-3.5 h-3.5" />
                             </div>
                           )}
 
                           <div
-                            className={`max-w-[90%] space-y-2.5 ${msg.role === 'user'
-                                ? 'bg-emerald-600 text-white rounded-2xl rounded-tr-none shadow-sm p-3'
-                                : 'bg-white text-slate-800 rounded-2xl rounded-tl-none border border-slate-200 shadow-sm p-3 dark:bg-[#111827] dark:text-slate-200 dark:border-slate-800'
+                            className={`max-w-[86%] space-y-2.5 ${msg.role === 'user'
+                                ? 'bg-emerald-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm'
+                                : 'bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-100 leading-relaxed shadow-sm'
                               }`}
                           >
                             {renderFormattedMessage(msg.content, msg.role === 'user')}
 
                             {msg.recommendedOffers && msg.recommendedOffers.length > 0 && (
-                              <div className="pt-2 border-t border-slate-100 space-y-2 dark:border-slate-800">
-                                <div className="text-[11px] font-extrabold text-emerald-700 flex items-center gap-1 dark:text-emerald-400">
+                              <div className="pt-2 border-t border-slate-700/60 space-y-2">
+                                <div className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
                                   <Store className="w-3.5 h-3.5" />
                                   <span>
                                     {language === 'ne'
@@ -451,7 +422,7 @@ const ChatConciergeInner: React.FC = () => {
                             )}
 
                             {msg.groundingChunks && msg.groundingChunks.length > 0 && (
-                              <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5 dark:border-slate-800">
+                              <div className="pt-2 border-t border-slate-700/60 flex flex-wrap gap-1.5">
                                 {msg.groundingChunks.map((chunk, idx) =>
                                   chunk.maps ? (
                                     <a
@@ -464,9 +435,9 @@ const ChatConciergeInner: React.FC = () => {
                                       }
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="inline-flex items-center gap-1 text-xs bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-md border border-emerald-200 font-medium dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70"
+                                      className="inline-flex items-center gap-1 text-xs bg-emerald-950/60 text-emerald-300 px-2.5 py-1 rounded-md border border-emerald-800/70 font-medium"
                                     >
-                                      <MapPin className="w-3 h-3 text-red-500" />
+                                      <MapPin className="w-3 h-3 text-red-400" />
                                       <span>{chunk.maps.title || 'View Map'}</span>
                                       <ExternalLink className="w-3 h-3" />
                                     </a>
@@ -476,15 +447,16 @@ const ChatConciergeInner: React.FC = () => {
                             )}
 
                             <div
-                              className={`text-[11px] text-right ${msg.role === 'user' ? 'text-emerald-100' : 'text-slate-400'
-                                }`}
+                              className={`text-[11px] mt-1.5 text-right ${
+                                msg.role === 'user' ? 'text-emerald-100/80' : 'text-slate-400'
+                              }`}
                             >
                               {msg.timestamp}
                             </div>
                           </div>
 
                           {msg.role === 'user' && (
-                            <div className="w-7 h-7 rounded-lg bg-slate-100 text-white flex items-center justify-center shrink-0 mt-0.5 dark:bg-slate-800">
+                            <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center shrink-0 mt-0.5">
                               <User className="w-4 h-4" />
                             </div>
                           )}
@@ -492,30 +464,26 @@ const ChatConciergeInner: React.FC = () => {
                       ))}
 
                       {loading && (
-                        <div className="flex gap-2 justify-start">
-                          <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-400/60 border border-emerald-400/40 shadow-xs bg-emerald-50 dark:bg-emerald-950/60">
-                            <img
-                              src="/assets/images/oyopasal_ai_robot_avatar.png"
-                              alt="OyoPasal AI"
-                              className="w-full h-full object-cover"
-                            />
+                        <div className="flex gap-2.5 justify-start">
+                          <div className="w-7 h-7 rounded-lg bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+                            <Store className="w-3.5 h-3.5" />
                           </div>
-                          <div className="bg-white rounded-2xl rounded-tl-none border border-slate-200 p-3 shadow-sm flex items-center gap-2 dark:bg-[#111827] dark:border-slate-800">
+                          <div className="bg-slate-800/80 border border-slate-700/60 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm flex items-center gap-2">
                             <div className="flex space-x-1.5">
                               <div
-                                className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"
+                                className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce"
                                 style={{ animationDelay: '0ms' }}
                               />
                               <div
-                                className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"
+                                className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce"
                                 style={{ animationDelay: '150ms' }}
                               />
                               <div
-                                className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce"
+                                className="w-2 h-2 rounded-full bg-emerald-400 animate-bounce"
                                 style={{ animationDelay: '300ms' }}
                               />
                             </div>
-                            <span className="text-xs text-slate-500 font-medium dark:text-slate-400">
+                            <span className="text-xs text-slate-400 font-medium">
                               {t('chat.checking')}
                             </span>
                           </div>
@@ -525,28 +493,32 @@ const ChatConciergeInner: React.FC = () => {
                       <div ref={messagesEndRef} />
                     </div>
 
-                    {messages.length <= 2 && (
-                      <div className="p-2.5 bg-slate-100/70 border-t border-slate-200/80 dark:bg-slate-800 dark:border-slate-800">
-                        <div className="text-xs font-semibold text-slate-500 mb-1.5 px-1 flex items-center gap-1 dark:text-slate-400">
-                          <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>{t('chat.quickQuestions')}</span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {suggestions.map((sug, i) => (
+                    {/* Bottom Quick Action Pills & Input Dock */}
+                    <div className="px-3.5 pt-2.5 pb-3.5 bg-slate-950 border-t border-slate-800 shrink-0">
+                      {messages.length <= 2 && (
+                        <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+                          {quickActions.map((action) => (
                             <button
-                              key={i}
+                              key={action.key}
                               type="button"
-                              onClick={() => handleSendMessage(sug)}
-                              className="text-xs bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 px-2.5 py-1 rounded-full border border-slate-200 hover:border-emerald-300 transition-colors text-left cursor-pointer dark:bg-[#111827] dark:hover:bg-emerald-950/50 dark:text-slate-200 dark:border-slate-800"
+                              onClick={() => handleSendMessage(action.query)}
+                              className="bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 rounded-full px-3.5 py-2 text-xs font-medium text-slate-100 whitespace-nowrap inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                             >
-                              {sug}
+                              {action.key === 'deals' && (
+                                <Tag className="w-[14px] h-[14px] text-emerald-400 shrink-0" />
+                              )}
+                              {action.key === 'track' && (
+                                <Package className="w-[14px] h-[14px] text-emerald-400 shrink-0" />
+                              )}
+                              {action.key === 'stores' && (
+                                <Store className="w-[14px] h-[14px] text-emerald-400 shrink-0" />
+                              )}
+                              <span>{action.label}</span>
                             </button>
                           ))}
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    <div className="p-3 bg-white border-t border-slate-200 dark:bg-[#111827] dark:border-slate-800">
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
@@ -554,18 +526,21 @@ const ChatConciergeInner: React.FC = () => {
                         }}
                         className="flex items-center gap-2"
                       >
-                        <input
-                          type="text"
-                          value={input}
-                          onChange={(e) => setInput(e.target.value)}
-                          placeholder={t('chat.placeholder')}
-                          className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder-slate-400 dark:bg-slate-800/70"
-                          disabled={loading}
-                        />
+                        <div className="flex-1 bg-slate-900 border border-slate-700/80 focus-within:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white flex items-center">
+                          <input
+                            type="text"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            placeholder={t('chat.placeholder')}
+                            className="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none"
+                            disabled={loading}
+                          />
+                        </div>
                         <button
                           type="submit"
                           disabled={!input.trim() || loading}
-                          className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white p-2.5 rounded-xl transition-all shadow-sm flex items-center justify-center shrink-0 active:scale-95 cursor-pointer"
+                          aria-label="Send message"
+                          className="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 rounded-xl p-2.5 transition-all shadow-sm flex items-center justify-center shrink-0 active:scale-95 cursor-pointer"
                         >
                           <Send className="w-4 h-4" />
                         </button>

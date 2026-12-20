@@ -49,14 +49,6 @@ export function useChatConcierge() {
     formatPrice,
   } = useApp();
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome-msg',
-      role: 'assistant',
-      content: t('chat.welcome'),
-      timestamp: language === 'ne' ? 'अहिले' : 'Just now',
-    },
-  ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [placingMessageId, setPlacingMessageId] = useState<string | null>(null);
@@ -66,20 +58,10 @@ export function useChatConcierge() {
 
   const pendingAutoOrderRef = useRef<{ messageId: string; preview: ChatOrderPreview } | null>(null);
 
-  useEffect(() => {
-    setMessages((prev) => {
-      if (prev.length === 1 && prev[0].id.startsWith('welcome')) {
-        return [
-          {
-            ...prev[0],
-            content: t('chat.welcome'),
-            timestamp: language === 'ne' ? 'अहिले' : 'Just now',
-          },
-        ];
-      }
-      return prev;
-    });
-  }, [language, t]);
+  const formatCurrentTimestamp = useCallback(
+    () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    []
+  );
 
   useEffect(() => {
     if ('geolocation' in navigator) {
@@ -110,11 +92,64 @@ export function useChatConcierge() {
     [currentAddress, currentCoordinates, geoCoords]
   );
 
-  const assignedLocationLabel = currentAddress
-    ? `${currentAddress.title || currentAddress.area} – ${currentAddress.area}`
-    : effectiveLocation.area
-      ? `${effectiveLocation.area}${effectiveLocation.city ? `, ${effectiveLocation.city}` : ''}`
-      : 'Pinned GPS Location';
+  const assignedLocationLabel = useMemo(() => {
+    const rawArea = (currentAddress?.area || currentAddress?.street || effectiveLocation.area || '').trim();
+    const rawCity = (currentAddress?.city || effectiveLocation.city || '').trim();
+    const rawTitle = (currentAddress?.title || '').trim();
+
+    if (rawArea && rawCity) {
+      if (rawArea.toLowerCase() === rawCity.toLowerCase() || rawArea.toLowerCase().includes(rawCity.toLowerCase())) {
+        return rawArea;
+      }
+      return `${rawArea}, ${rawCity}`;
+    }
+    if (rawArea) {
+      return rawArea;
+    }
+    if (rawCity) {
+      return rawCity;
+    }
+    if (rawTitle) {
+      return rawTitle;
+    }
+    return 'Pinned GPS Location';
+  }, [currentAddress, effectiveLocation.area, effectiveLocation.city]);
+
+  const greetingAreaLabel = useMemo(() => {
+    const rawArea = (currentAddress?.area || effectiveLocation.area || '').trim();
+    if (rawArea) return rawArea;
+    const rawCity = (currentAddress?.city || effectiveLocation.city || '').trim();
+    if (rawCity) return rawCity;
+    return language === 'ne' ? 'तपाईंको क्षेत्र' : 'your area';
+  }, [currentAddress, effectiveLocation.area, effectiveLocation.city, language]);
+
+  const buildWelcomeText = useCallback(
+    () => t('chat.welcome').replace('{area}', greetingAreaLabel),
+    [greetingAreaLabel, t]
+  );
+
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: 'welcome-msg',
+      role: 'assistant',
+      content: t('chat.welcome').replace('{area}', greetingAreaLabel),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    },
+  ]);
+
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0].id.startsWith('welcome')) {
+        return [
+          {
+            ...prev[0],
+            content: buildWelcomeText(),
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [buildWelcomeText]);
 
   const initiateInlinePaymentIfNeeded = useCallback(async (order: Order): Promise<PendingGatewayPayment | null> => {
     if (order.payment_method !== 'ESEWA' && order.payment_method !== 'KHALTI') {
@@ -326,8 +361,8 @@ export function useChatConcierge() {
       {
         id: `welcome-${Date.now()}`,
         role: 'assistant',
-        content: t('chat.welcome'),
-        timestamp: language === 'ne' ? 'अहिले' : 'Just now',
+        content: buildWelcomeText(),
+        timestamp: formatCurrentTimestamp(),
       },
     ]);
   };

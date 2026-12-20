@@ -134,3 +134,22 @@ test('Customer Header Redesign 7: Right-side action icons feature Wishlist, User
   assert.ok(headerContent.includes('totalItems'), 'Must dynamically bind cart item count');
   assert.ok(headerContent.includes('setCartDrawerOpen(true)'), 'Must trigger cart drawer on click');
 });
+
+test('Customer Header Redesign 8: Become a Seller popover displays compact Seller & Partner Portal card without clipping', () => {
+  const headerContent = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/layout/Header.tsx'),
+    'utf-8'
+  );
+
+  assert.ok(
+    headerContent.includes('right-0 top-full mt-2 z-50 w-[330px] sm:w-[350px] max-w-[calc(100vw-2rem)]'),
+    'Popover must use compact 330px/350px width anchored right-0 top-full mt-2'
+  );
+  assert.ok(headerContent.includes('bg-[#0B1D3A]/98 backdrop-blur-md shadow-2xl p-4'), 'Popover must use compact p-4 translucent navy card');
+  assert.ok(headerContent.includes('SELLER &amp; PARTNER PORTAL'), 'Must display SELLER & PARTNER PORTAL header');
+  assert.ok(headerContent.includes('Partner Zone'), 'Must display Partner Zone pill');
+  assert.ok(headerContent.includes('Grow Your Business With OYO PASAL'), 'Must display hero heading');
+  assert.ok(headerContent.includes('grid grid-cols-2 gap-2.5 mt-3.5'), 'Must display two compact side-by-side action cards');
+  assert.ok(headerContent.includes('Seller Login') && headerContent.includes('Apply Now'), 'Must render Seller Login and Apply Now cards');
+  assert.ok(headerContent.includes('Your Business. Your Store. Our Marketplace.'), 'Must render footer tagline');
+});

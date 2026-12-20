@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-test('Unified Sticky Header 1: Upper Header is sticky and wraps only Header while CategoryBar stays non-sticky', () => {
+test('Unified Sticky Header 1: Single sticky top-0 z-50 shell wraps both Header and CategoryBar', () => {
   const customerLayoutContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/layout/CustomerLayout.tsx'),
     'utf-8'
@@ -13,19 +13,23 @@ test('Unified Sticky Header 1: Upper Header is sticky and wraps only Header whil
     'utf-8'
   );
 
-  assert.ok(
-    customerLayoutContent.includes('sticky top-0 z-50 w-full') &&
-      customerLayoutContent.includes('backdrop-blur-md border-b'),
-    'CustomerLayout must wrap sticky Header cleanly'
-  );
-  assert.ok(
-    appContent.includes('sticky top-0 z-50 w-full') &&
-      appContent.includes('backdrop-blur-md border-b'),
-    'App.tsx must wrap sticky Header cleanly'
-  );
+  for (const [label, src] of [
+    ['CustomerLayout.tsx', customerLayoutContent],
+    ['App.tsx', appContent],
+  ]) {
+    const stickyStart = src.indexOf('sticky top-0 z-50 w-full');
+    assert.ok(stickyStart >= 0, `${label} must use sticky top-0 z-50 wrapper`);
+    const headerPos = src.indexOf('<Header />', stickyStart);
+    const catBarPos = src.indexOf('<CategoryBar />', stickyStart);
+    const mainPos = src.indexOf('<main', stickyStart);
+    assert.ok(
+      headerPos > stickyStart && catBarPos > headerPos && catBarPos < mainPos,
+      `${label} must place both <Header /> and <CategoryBar /> inside the sticky shell before <main>`
+    );
+  }
 });
 
-test('Unified Sticky Header 2: Lower CategoryBar is non-sticky with pinned All Stores, > scroll button, and hover Mega-Menu', () => {
+test('Unified Sticky Header 2: CategoryBar provides pinned All Stores, > scroll button, 120ms hover intent, cache, and Escape close', () => {
   const categoryBarContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/common/CategoryBar.tsx'),
     'utf-8'
@@ -40,53 +44,64 @@ test('Unified Sticky Header 2: Lower CategoryBar is non-sticky with pinned All S
     'CategoryBar must provide > right-arrow horizontal scroll button'
   );
   assert.ok(
-    categoryBarContent.includes('hoveredCat') && categoryBarContent.includes('category-mega-menu'),
-    'CategoryBar must render hover Mega-Menu for category subcategories'
+    categoryBarContent.includes('HOVER_INTENT_DELAY_MS = 120'),
+    'CategoryBar must use 120ms hover-intent delay for diagonal pointer movement'
+  );
+  assert.ok(
+    categoryBarContent.includes('menuCacheRef') && categoryBarContent.includes('page_size: 4'),
+    'CategoryBar must fetch page_size=4 products per category and cache previews in memory'
+  );
+  assert.ok(
+    categoryBarContent.includes("e.key === 'Escape'"),
+    'CategoryBar must close mega-menu on Escape key press'
   );
 });
 
-test('Unified Sticky Header 3: Category pills implement rounded design, active, and inactive states', () => {
+test('Unified Sticky Header 3: 12-column Rich Dark Mega-Menu renders subcategories, FEATURED OUTLET & PRODUCTS, promo banner, and TOP STORES', () => {
   const categoryBarContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/common/CategoryBar.tsx'),
     'utf-8'
   );
 
-  // Active styling
   assert.ok(
-    categoryBarContent.includes('bg-[#059669] text-white shadow-xs'),
-    'CategoryBar must implement active styling: bg-[#059669] text-white shadow-xs'
+    categoryBarContent.includes('bg-slate-900/98 backdrop-blur-md border-b border-slate-800 shadow-2xl'),
+    'Mega-Menu must use dark slate backdrop-blurred panel styling'
   );
-
-  // Inactive styling
   assert.ok(
-    categoryBarContent.includes('hover:border-emerald-300'),
-    'CategoryBar must implement inactive styling with hover:border-emerald-300'
+    categoryBarContent.includes('max-w-7xl mx-auto p-6 grid grid-cols-12 gap-6'),
+    'Mega-Menu must use centered 12-column grid layout'
   );
-
-  // Rounded pill shape
   assert.ok(
-    categoryBarContent.includes('rounded-full'),
-    'Category pills must use rounded-full pill design'
+    categoryBarContent.includes('col-span-12 lg:col-span-8') &&
+      categoryBarContent.includes('col-span-12 lg:col-span-4'),
+    'Mega-Menu must split into 8-col left showcase and 4-col right sidebar'
+  );
+  assert.ok(
+    categoryBarContent.includes('FEATURED OUTLET &amp; PRODUCTS') &&
+      categoryBarContent.includes('Explore All') &&
+      categoryBarContent.includes('h-44 rounded-xl overflow-hidden') &&
+      categoryBarContent.includes('TOP STORES'),
+    'Mega-Menu must render Featured Outlet & Products, Category Promo Banner, and Top Stores'
   );
 });
 
-test('Unified Sticky Header 4: Main storefront content uses compact pt-2 spacing above hero', () => {
-  const customerLayoutContent = fs.readFileSync(
-    path.resolve(process.cwd(), 'src/components/layout/CustomerLayout.tsx'),
-    'utf-8'
-  );
-  const appContent = fs.readFileSync(
-    path.resolve(process.cwd(), 'src/App.tsx'),
+test('Unified Sticky Header 4: Category pills highlight active and hovered states with emerald accent and chevron rotation', () => {
+  const categoryBarContent = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/common/CategoryBar.tsx'),
     'utf-8'
   );
 
   assert.ok(
-    customerLayoutContent.includes('pt-2'),
-    'CustomerLayout main container must use compact pt-2 top padding'
+    categoryBarContent.includes('bg-[#059669] text-white'),
+    'CategoryBar must highlight active route category pill'
   );
   assert.ok(
-    appContent.includes('pt-2'),
-    'App.tsx main container must use compact pt-2 top padding'
+    categoryBarContent.includes('bg-emerald-500/15') && categoryBarContent.includes('border-emerald-500/40'),
+    'CategoryBar must highlight hovered category tab with emerald pill styling'
+  );
+  assert.ok(
+    categoryBarContent.includes('rotate-180'),
+    'CategoryBar must rotate chevron icon on hovered/expanded tab'
   );
 });
 

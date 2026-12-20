@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-test('AI Assistant Header Redesign 1: Emerald-to-forest gradient, 24px rounded corners, and padding', () => {
+test('OyoPasal Assistant Header 1: Subtle dark emerald-to-slate gradient and clean 24px drawer', () => {
   const conciergeContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/layout/ChatConcierge.tsx'),
     'utf-8'
@@ -11,71 +11,54 @@ test('AI Assistant Header Redesign 1: Emerald-to-forest gradient, 24px rounded c
 
   // Gradient background
   assert.ok(
-    conciergeContent.includes('linear-gradient(90deg, #065F46 0%, #064E3B 100%)'),
-    'Must use exact emerald-to-forest gradient: linear-gradient(90deg, #065F46 0%, #064E3B 100%)'
+    conciergeContent.includes('bg-gradient-to-b from-emerald-950/80 to-slate-900 border-b border-slate-800'),
+    'Header must use subtle dark emerald-to-slate gradient'
   );
 
   // 24px rounded corners
-  assert.ok(
-    conciergeContent.includes('rounded-t-[24px]'),
-    'Header must have rounded top corners of 24px'
-  );
   assert.ok(
     conciergeContent.includes('rounded-[24px]'),
     'Drawer must have 24px rounded corners'
   );
 
-  // Padding 20px 24px
-  assert.ok(
-    conciergeContent.includes('md:py-[20px] md:px-[24px]'),
-    'Header must use 20px 24px padding on desktop'
-  );
-
-  // Subtle curved background accents
-  assert.ok(
-    conciergeContent.includes('<svg') && conciergeContent.includes('opacity-10'),
-    'Header must feature subtle curved background accents'
+  // Zero debug dashed borders
+  assert.equal(
+    conciergeContent.includes('border-dashed'),
+    false,
+    'Chat widget must not contain temporary dashed debug borders'
   );
 });
 
-test('AI Assistant Header Redesign 2: 56x56 mascot, bold Ai Assistant title, and mint-green online indicator', () => {
+test('OyoPasal Assistant Header 2: Green storefront badge, OyoPasal Assistant title, and Active status', () => {
   const conciergeContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/layout/ChatConcierge.tsx'),
     'utf-8'
   );
 
-  // 56x56 mascot container
+  // Green storefront badge
   assert.ok(
-    conciergeContent.includes('md:w-[56px] md:h-[56px]'),
-    'Must include 56x56px mascot container'
-  );
-  assert.ok(
-    conciergeContent.includes('/assets/images/oyopasal_ai_robot_avatar.png'),
-    'Must render robot mascot avatar'
+    conciergeContent.includes('w-10 h-10 rounded-xl bg-emerald-950/90 border border-emerald-500/30 flex items-center justify-center text-emerald-400'),
+    'Header must feature green storefront icon badge'
   );
 
-  // Ai Assistant ✨ title in 26-28px
+  // OyoPasal Assistant title
   assert.ok(
-    conciergeContent.includes('Ai Assistant'),
-    'Must display Ai Assistant title'
+    conciergeContent.includes('OyoPasal Assistant'),
+    'Header must display OyoPasal Assistant title'
   );
   assert.ok(
-    conciergeContent.includes('md:text-[27px]'),
-    'Must use 26-28px typography (27px)'
-  );
-  assert.ok(
-    conciergeContent.includes('text-[#FACC15] fill-[#FACC15]'),
-    'Must display sparkle next to title'
+    conciergeContent.includes('text-base font-semibold text-white'),
+    'Title must use text-base font-semibold text-white'
   );
 
-  // Mint-green online status indicator
+  // Green dot + Active status
   assert.ok(
-    conciergeContent.includes('bg-emerald-400') || conciergeContent.includes('bg-emerald-300'),
-    'Must feature mint-green online indicator'
+    conciergeContent.includes('bg-emerald-400'),
+    'Must feature green Active status indicator dot'
   );
   assert.ok(
-    conciergeContent.includes('Online'),
-    'Must render Online status text'
+    conciergeContent.includes('Active'),
+    'Must render Active status text'
   );
 });
 
@@ -86,7 +69,7 @@ test('AI Assistant Header Redesign 3: Strict negative constraints (no subtitles,
   );
 
   // Extract the header block
-  const headerStart = conciergeContent.indexOf('Redesigned Emerald-to-Forest Gradient Header');
+  const headerStart = conciergeContent.indexOf('OyoPasal Assistant Header');
   const headerEnd = conciergeContent.indexOf('{!isMinimized && (', headerStart);
   assert.ok(headerStart > 0 && headerEnd > headerStart, 'Header block must exist');
 
@@ -123,7 +106,7 @@ test('AI Assistant Header Redesign 4: Right-side controls (Refresh, Collapse, Cl
     'utf-8'
   );
 
-  const headerStart = conciergeContent.indexOf('Redesigned Emerald-to-Forest Gradient Header');
+  const headerStart = conciergeContent.indexOf('OyoPasal Assistant Header');
   const headerEnd = conciergeContent.indexOf('{!isMinimized && (', headerStart);
   const headerBlock = conciergeContent.substring(headerStart, headerEnd);
 

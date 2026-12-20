@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Clean Solid Red Location Pin -->
   <path
-    d="M32 4 C18.4 4 8 14.6 8 27.6 C8 44.8 28 60.2 30.6 62 A2.4 2.4 0 0 0 33.4 62 C36 60.2 56 44.8 56 27.6 C56 14.6 45.6 4 32 4 Z"
-    fill="#F20000"
+    fill="#FF0000"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M32 4C19.85 4 10 13.85 10 26C10 41.2 28.4 58.1 30.85 60.25A1.75 1.75 0 0 0 33.15 60.25C35.6 58.1 54 41.2 54 26C54 13.85 44.15 4 32 4ZM32 16.5A9.5 9.5 0 1 1 32 35.5A9.5 9.5 0 1 1 32 16.5Z"
   />
-  <!-- Solid White Center Circle -->
-  <circle cx="32" cy="26.5" r="11.5" fill="#FFFFFF" />
 </svg>

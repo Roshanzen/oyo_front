@@ -60,7 +60,24 @@ test('AI Assistant Footer Cleanup 2: Input box and chat action controls remain i
     'Must render formatted Markdown inside chat bubbles'
   );
 
-  // Send button
+  // Quick-action pills must replace the old 2x2 grid & banner
+  assert.ok(
+    conciergeContent.includes('Nearby deals') &&
+      conciergeContent.includes('Track my order') &&
+      conciergeContent.includes('Browse stores'),
+    'Must render the 3 sleek quick-action pills'
+  );
+  assert.equal(
+    conciergeContent.includes('Direct AI Shopping'),
+    false,
+    'Must not render Direct AI Shopping header'
+  );
+
+  // Send button with vibrant emerald styling
+  assert.ok(
+    conciergeContent.includes('bg-emerald-500 hover:bg-emerald-400'),
+    'Must use vibrant emerald send button'
+  );
   assert.ok(
     conciergeContent.includes('<Send className="w-4 h-4" />'),
     'Must preserve Send icon button'

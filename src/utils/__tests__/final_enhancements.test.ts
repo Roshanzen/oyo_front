@@ -68,7 +68,8 @@ test('LocationModal previews GPS and search results until explicit Confirm', () 
 
 test('PromotionalCarousel increases hero height proportionally, HomePage removes Top Brands, and ShopByCategorySection matches ProductSection carousel', () => {
   const carouselSrc = fs.readFileSync(resolveFrontPath('src/components/common/PromotionalCarousel.tsx'), 'utf-8');
-  assert.match(carouselSrc, /h-\[144px\] sm:h-\[196px\] md:h-\[248px\] lg:h-\[288px\]/);
+  assert.match(carouselSrc, /h-\[280px\] sm:h-\[360px\] lg:h-\[calc\(100vh-340px\)\]/);
+  assert.match(carouselSrc, /object-cover object-center/);
 
   const homeSrc = fs.readFileSync(resolveFrontPath('src/pages/home/HomePage.tsx'), 'utf-8');
   assert.doesNotMatch(homeSrc, /data-testid="top-brands-section"/);

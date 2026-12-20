@@ -271,21 +271,12 @@ export default function HomePage() {
 
       {/* 1. Nearby Stores Section */}
       {(loading || nearbyStores.length > 0) && (
-        <section className="py-5 sm:py-7 bg-[#F8FAFC] dark:bg-[#0B1120] transition-colors duration-200 select-none">
+        <section className="mt-5 py-4 bg-[#F8FAFC] dark:bg-[#0B1120] transition-colors duration-200 select-none">
           <div className="w-full px-4 sm:px-6 lg:px-10">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between w-full mb-4 sm:mb-5">
-              <div className="w-full sm:w-auto min-w-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-[#059669] dark:text-emerald-400 text-[11px] font-semibold mb-1.5 whitespace-nowrap">
-                  <Store className="w-3.5 h-3.5 shrink-0" />
-                  <span>{t('home.hyperlocalBadge')}</span>
-                </span>
-                <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                  {t('home.nearbyVendorsTitle')}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                  {t('home.nearbyVendorsSub')}
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 w-full mb-4">
+              <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                {t('home.nearbyVendorsTitle')}
+              </h2>
 
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
                 <Link
