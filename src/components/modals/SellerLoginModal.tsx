@@ -91,7 +91,7 @@ export default function SellerLoginModal() {
   return (
     <AnimatePresence>
       {sellerLoginModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto select-none">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto select-none">
           {/* Backdrop with Fade */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -99,7 +99,7 @@ export default function SellerLoginModal() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-pointer"
+            className="fixed inset-0 bg-slate-900/40 dark:bg-slate-950/75 backdrop-blur-xs cursor-pointer"
           />
 
           {/* Modal Container */}
@@ -108,28 +108,28 @@ export default function SellerLoginModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2 }}
-            className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 my-8"
+            className="relative w-full max-w-md max-h-[90vh] overflow-y-auto my-auto bg-white dark:bg-[#0F172A] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 z-10"
           >
             {/* Header */}
-            <div className="relative p-6 pb-5 border-b border-slate-200 bg-slate-50">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-900/20">
+            <div className="relative p-6 pb-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-900/20 shrink-0">
                     <Store className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h2 className="text-lg font-extrabold text-slate-900">
-                      {t('slogin.title')}
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 truncate">
+                      {showForgotNotice ? 'Merchant Password Reset' : t('slogin.title')}
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      Merchant Portal & Inventory Access
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Merchant Portal &amp; Inventory Access
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:text-slate-300 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -217,13 +217,12 @@ export default function SellerLoginModal() {
                 </div>
               )}
 
-              {showForgotNotice && (
+              {showForgotNotice ? (
                 <SellerForgotPasswordPanel
                   defaultIdentifier={identifier}
                   onClose={() => setShowForgotNotice(false)}
                 />
-              )}
-
+              ) : (
               <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
                 <div>
                   <label
@@ -340,6 +339,7 @@ export default function SellerLoginModal() {
                   )}
                 </button>
               </form>
+              )}
 
               {/* Bottom Apply CTA */}
               <div className="pt-4 border-t border-slate-200 text-center">

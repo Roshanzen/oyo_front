@@ -49,10 +49,15 @@ test('AI Assistant Footer Cleanup 2: Input box and chat action controls remain i
     'Must preserve input placeholder'
   );
 
-  // Voice button in input bar
+  // Voice controls must be removed completely from AI chatbot
+  assert.equal(
+    conciergeContent.includes('liveVoice'),
+    false,
+    'Must not include liveVoice controls in AI Assistant'
+  );
   assert.ok(
-    conciergeContent.includes('liveVoice.toggleVoice'),
-    'Must preserve voice toggle button in input bar'
+    conciergeContent.includes('renderFormattedMessage('),
+    'Must render formatted Markdown inside chat bubbles'
   );
 
   // Send button

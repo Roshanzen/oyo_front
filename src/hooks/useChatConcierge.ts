@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context';
 import { chatService, paymentService } from '../services';
 import { ChatOrderPreview, ChatProductOffer, Order } from '../types';
-import { useLiveVoice } from './useLiveVoice';
 
 export interface GroundingMapChunk {
   maps?: {
@@ -249,6 +248,11 @@ export function useChatConcierge() {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
+    const latestOffers = [...messages]
+      .reverse()
+      .find((m) => m.role === 'assistant' && m.recommendedOffers && m.recommendedOffers.length > 0)
+      ?.recommendedOffers;
+
     const newHistory = [...messages, userMsg];
     setMessages(newHistory);
     setInput('');
@@ -257,6 +261,7 @@ export function useChatConcierge() {
     try {
       const data = await chatService.sendChatMessage({
         messages: newHistory.map((m) => ({ role: m.role, content: m.content })),
+        previousOffers: latestOffers,
         userLocation: effectiveLocation,
         language,
       });
@@ -314,102 +319,6 @@ export function useChatConcierge() {
       setLoading(false);
     }
   };
-
-  const liveVoice = useLiveVoice({
-    language,
-    location: effectiveLocation,
-    onOffers: useCallback((offers: ChatProductOffer[]) => {
-      if (offers.length === 0) return;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `voice-offers-${Date.now()}`,
-          role: 'assistant',
-          content:
-            language === 'ne'
-              ? '🎙️ भ्वाइस खोजबाट फेला परेका उत्कृष्ट विकल्पहरू:'
-              : '🎙️ Matched live seller options from your voice request:',
-          recommendedOffers: offers,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        },
-      ]);
-    }, [language]),
-    onOrderPreview: useCallback(
-      (preview: ChatOrderPreview) => {
-        const msgId = `voice-preview-${Date.now()}`;
-        if (!user) {
-          pendingAutoOrderRef.current = { messageId: msgId, preview };
-        }
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: msgId,
-            role: 'assistant',
-            content:
-              language === 'ne'
-                ? '🎙️ भ्वाइस अर्डर विवरण तयार छ:'
-                : '🎙️ Prepared direct order from your voice command:',
-            orderPreview: preview,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ]);
-      },
-      [language, user]
-    ),
-    onPlacedOrder: useCallback(
-      async (order: Order) => {
-        const pendingPayment = await initiateInlinePaymentIfNeeded(order);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `voice-order-${Date.now()}`,
-            role: 'assistant',
-            content:
-              language === 'ne'
-                ? `🎙️ ✅ भ्वाइस कमाण्डबाट अर्डर ${order.order_number} स्वचालित रूपमा राखियो!`
-                : `🎙️ ✅ Voice order ${order.order_number} automatically placed to ${assignedLocationLabel}!`,
-            placedOrder: order,
-            pendingPayment,
-            paymentVerified: order.payment_method === 'CASH_ON_DELIVERY',
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ]);
-        showToast(
-          language === 'ne'
-            ? `भ्वाइस अर्डर ${order.order_number} राखियो!`
-            : `Voice order ${order.order_number} placed!`,
-          'success'
-        );
-      },
-      [assignedLocationLabel, initiateInlinePaymentIfNeeded, language, showToast]
-    ),
-    onCartUpdated: useCallback(() => {
-      refreshCart().catch(() => {});
-    }, [refreshCart]),
-    onTurnTranscripts: useCallback((userText: string, assistantText: string) => {
-      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const appended: ChatMessage[] = [];
-      if (userText) {
-        appended.push({
-          id: `voice-u-${Date.now()}`,
-          role: 'user',
-          content: `🎙️ ${userText}`,
-          timestamp: nowStr,
-        });
-      }
-      if (assistantText) {
-        appended.push({
-          id: `voice-a-${Date.now() + 1}`,
-          role: 'assistant',
-          content: assistantText,
-          timestamp: nowStr,
-        });
-      }
-      if (appended.length > 0) {
-        setMessages((prev) => [...prev, ...appended]);
-      }
-    }, []),
-  });
 
   const handleClearHistory = () => {
     pendingAutoOrderRef.current = null;
@@ -561,6 +470,5 @@ export function useChatConcierge() {
     updateOrderPreview,
     handleConfirmDirectPurchase,
     handleVerifyInlinePayment,
-    liveVoice,
   };
 }

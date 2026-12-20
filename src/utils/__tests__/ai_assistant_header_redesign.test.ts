@@ -117,7 +117,7 @@ test('AI Assistant Header Redesign 3: Strict negative constraints (no subtitles,
   );
 });
 
-test('AI Assistant Header Redesign 4: Right-side controls (Voice pill with yellow waveform, Refresh, Collapse, Close)', () => {
+test('AI Assistant Header Redesign 4: Right-side controls (Refresh, Collapse, Close) and no Voice UI', () => {
   const conciergeContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/layout/ChatConcierge.tsx'),
     'utf-8'
@@ -127,22 +127,16 @@ test('AI Assistant Header Redesign 4: Right-side controls (Voice pill with yello
   const headerEnd = conciergeContent.indexOf('{!isMinimized && (', headerStart);
   const headerBlock = conciergeContent.substring(headerStart, headerEnd);
 
-  // 1. Voice button: Translucent glass pill with yellow waveform icon and white Voice label
-  assert.ok(
-    headerBlock.includes('rounded-full'),
-    'Voice button must be a rounded pill'
-  );
-  assert.ok(
+  // 1. Voice button and AudioLines are completely removed
+  assert.equal(
     headerBlock.includes('AudioLines'),
-    'Voice button must include waveform icon'
+    false,
+    'Header must not include Voice waveform icon'
   );
-  assert.ok(
-    headerBlock.includes('text-[#FACC15]'),
-    'Waveform icon must be yellow (#FACC15)'
-  );
-  assert.ok(
-    headerBlock.includes('Voice'),
-    'Voice button must display Voice label'
+  assert.equal(
+    headerBlock.includes('liveVoice'),
+    false,
+    'Header must not reference liveVoice'
   );
 
   // 2. Refresh icon

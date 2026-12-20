@@ -1,9 +1,10 @@
-import { Address, ChatResponsePayload, Order } from '../types';
+import { Address, ChatProductOffer, ChatResponsePayload, Order } from '../types';
 import { httpClient } from './httpClient';
 
 export const chatService = {
   sendChatMessage(payload: {
     messages: { role: string; content: string }[];
+    previousOffers?: ChatProductOffer[];
     userLocation?: {
       latitude?: number;
       longitude?: number;

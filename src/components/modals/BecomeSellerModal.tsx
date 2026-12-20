@@ -84,7 +84,7 @@ export default function BecomeSellerModal() {
   return (
     <AnimatePresence>
       {becomeSellerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto select-none">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto select-none">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -100,18 +100,18 @@ export default function BecomeSellerModal() {
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: 'spring', damping: 28, stiffness: 350 }}
             data-testid="become-seller-login-modal"
-            className="relative w-full max-w-md bg-white dark:bg-[#0F172A] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 z-10 my-8"
+            className="relative w-full max-w-md max-h-[90vh] overflow-y-auto my-auto bg-white dark:bg-[#0F172A] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 z-10"
           >
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close Seller Login"
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-5 right-5 z-20 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-4 pr-8">
               <div className="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-[#059669] dark:text-emerald-400 flex items-center justify-center shadow-xs shrink-0">
                 <Store className="w-6 h-6" />
               </div>
@@ -120,14 +120,16 @@ export default function BecomeSellerModal() {
                   OyoPasal Partner Portal
                 </span>
                 <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 font-display leading-tight">
-                  Seller Login
+                  {showForgotNotice ? 'Merchant Password Reset' : 'Seller Login'}
                 </h2>
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
-              Sign in with your approved store email, mobile number, or username to manage products, variations, and live orders.
-            </p>
+            {!showForgotNotice && (
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">
+                Sign in with your approved store email, mobile number, or username to manage products, variations, and live orders.
+              </p>
+            )}
 
             {loginError && (
               <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 text-xs font-medium space-y-2">
@@ -152,13 +154,12 @@ export default function BecomeSellerModal() {
               </div>
             )}
 
-            {showForgotNotice && (
+            {showForgotNotice ? (
               <SellerForgotPasswordPanel
                 defaultIdentifier={identifier}
                 onClose={() => setShowForgotNotice(false)}
               />
-            )}
-
+            ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
@@ -248,6 +249,7 @@ export default function BecomeSellerModal() {
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+            )}
 
             <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
               <button

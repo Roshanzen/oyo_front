@@ -144,13 +144,12 @@ export default function SellerAuthView({
           )}
 
           {/* Interactive Forgot Password Panel */}
-          {showForgotNotice && (
+          {showForgotNotice ? (
             <SellerForgotPasswordPanel
               defaultIdentifier={customStoreId}
               onClose={() => setShowForgotNotice(false)}
             />
-          )}
-
+          ) : (
           <form
             onSubmit={(e) => onCustomLogin(e, { rememberMe, otpCode })}
             autoComplete="off"
@@ -273,6 +272,7 @@ export default function SellerAuthView({
               )}
             </button>
           </form>
+          )}
 
           {/* Become a Seller Link */}
           <div className="mt-8 pt-6 border-t border-slate-100 text-center space-y-2">
