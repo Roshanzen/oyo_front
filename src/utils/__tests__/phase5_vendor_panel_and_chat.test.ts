@@ -18,7 +18,8 @@ test('Phase 5.1: SellerAuthView and SellerLoginModal support Remember Me, Forgot
   assert.ok(authView.includes('rememberMe') && authView.includes('Remember me for 30 days'));
   assert.ok(authView.includes('TWO_FACTOR_REQUIRED') && authView.includes('SellerForgotPasswordPanel'));
   assert.ok(loginModal.includes('rememberMe') && loginModal.includes('TWO_FACTOR_REQUIRED') && loginModal.includes('SellerForgotPasswordPanel'));
-  assert.ok(forgotPanel.includes('requestPasswordReset') && forgotPanel.includes('confirmPasswordReset'));
+  assert.ok(forgotPanel.includes('requestSellerForgotPasswordOtp') && forgotPanel.includes('confirmSellerForgotPasswordOtp'));
+  assert.ok(forgotPanel.includes('autoComplete="one-time-code"') && forgotPanel.includes('maskedEmail'));
   assert.ok(hook.includes('remember_me: Boolean(opts?.rememberMe)') && hook.includes('otp_code'));
 });
 

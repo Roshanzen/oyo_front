@@ -131,6 +131,31 @@ export const authService = {
     });
   },
 
+  requestSellerForgotPasswordOtp(identifier: string): Promise<{
+    success: boolean;
+    message: string;
+    masked_email: string;
+    expires_in_minutes?: number;
+  }> {
+    return httpClient.request('/auth/seller/forgot-password/request/', {
+      method: 'POST',
+      body: JSON.stringify({ identifier }),
+      skipAuth: true,
+    });
+  },
+
+  confirmSellerForgotPasswordOtp(data: {
+    identifier: string;
+    otp: string;
+    new_password: string;
+  }): Promise<{ success: boolean; message: string }> {
+    return httpClient.request('/auth/seller/forgot-password/confirm/', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      skipAuth: true,
+    });
+  },
+
   setupTwoFactor(authScope: 'customer' | 'seller' | 'admin' = 'seller'): Promise<{
     success: boolean;
     two_factor_enabled: boolean;

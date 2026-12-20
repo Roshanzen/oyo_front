@@ -289,6 +289,7 @@ class HttpClient {
       endpoint.includes('/auth/register') ||
       endpoint.includes('/auth/login') ||
       endpoint.includes('/auth/password-reset') ||
+      endpoint.includes('/auth/seller/forgot-password') ||
       endpoint.includes('/seller/applications/apply') ||
       endpoint.includes('/seller/applications/track') ||
       endpoint.includes('/seller/activation/');
